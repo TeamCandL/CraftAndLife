@@ -3,15 +3,12 @@
 #include "pch\pch.h"
 #include "MultiMessage.h"
 
-namespace
-{
-	int count = 0;
-}
-
 void NetworkSessionManager::Connect()
 {
-	VCU_LOG("connect呼び出しcount: count ={}", count);
-	count++;
+	if (state_ == State::Connected)
+	{
+		return;
+	}
 
 	bool succeed = transport_.Initialize();
 	VCU_LOG("Initialize結果: {}", succeed);

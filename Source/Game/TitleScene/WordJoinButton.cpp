@@ -53,12 +53,21 @@ void WordJoinButton::Update()
 			return;  // 表示されているならそのまま
 		}
 
-		if (inputWord.size() > 0 && inputPlayerName.size())
+		if (inputWord.size() > 0 && inputPlayerName.size() > 0)
 		{
 			// 何らかしらの入力があったらロビーに進むために接続だけする
 			NetworkSessionManager& networkSessionManager = Get<NetworkSessionManager>();
-			networkSessionManager.SetCurrentState(Connecting);
-			networkSessionManager.Connect();
+			if (networkSessionManager.GetCurrentState() == NetworkSessionManager::State::Disconnected)
+			{
+				networkSessionManager.SetCurrentState(NetworkSessionManager::State::Connecting);
+
+				networkSessionManager.Connect();
+			}
+
+			if (networkSessionManager.GetCurrentState() == NetworkSessionManager::State::Connected)
+			{
+				networkSessionManager.SetJoinRequested(true);
+			}
 
 			Get<SessionManager>().SetJoinRoomName(inputWord);
 			Get<SessionManager>().SetPlayerName(inputPlayerName);

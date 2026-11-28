@@ -42,6 +42,25 @@ void TitleNetworkController::Update()
 			    }
 		    });
 		break;
+	case Connected:
+	{
+		if (networkSessionManager.IsJoinRequested())
+		{
+			VCU_LOG("Connected呼ばれてゆくぅ～");
+
+			Protocol::JoinRoom message{};
+			message.roomName   = Get<SessionManager>().RefStatus().joinRoomName;
+			message.playerName = Get<SessionManager>().RefStatus().name;
+			VCU_LOG("送信する名前: {}", message.playerName);
+			VCU_LOG("送信する合言葉: {}", message.roomName);
+
+			networkSessionManager.SetJoinRequested(false);
+			networkSessionManager.SetCurrentState(CheckJoin);
+			networkSessionManager.Send(message);
+			networkSessionManager.Flush();
+		}
+		break;
+	}
 	case CheckJoin:
 		networkSessionManager.Receive(
 		    [this, &converter, &networkSessionManager](const ENetTransport::Event& _event)
@@ -73,6 +92,9 @@ void TitleNetworkController::Update()
 			    {
 				    Protocol::JoinNG protocol{};
 				    converter.ToMessage(_event.data, protocol);
+
+				    networkSessionManager.SetCurrentState(NetworkSessionManager::State::Connected);
+
 				    SessionManager& session = Get<SessionManager>();
 				    session.SetJoinError(protocol.errorTypes);
 				    for (int32_t error : protocol.errorTypes)
