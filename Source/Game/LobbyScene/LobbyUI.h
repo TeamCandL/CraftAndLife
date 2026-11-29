@@ -17,6 +17,8 @@ struct LobbyUIData
 	GameObject teamNameText{};
 	GameObject playerCountText{};
 
+	GameObject duplicateRoleText{};
+
 	struct PlayerParameter
 	{
 		GameObject playerNameText{};

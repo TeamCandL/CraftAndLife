@@ -1,11 +1,12 @@
 #include "pch\pch.h"
 #include "LobbyUI.h"
+#include "LobbyPlayerRoleSelectButton.h"
 #include <Game/UI/ImageObject.h>
 #include <Game/UI/TextObject.h>
 #include <fstream>
+#include <unordered_set>
 #include <Game/Manager/SessionManager.h>
 #include <Game/PlayScene/Player/PlayerJobType.h>
-#include "LobbyPlayerRoleSelectButton.h"
 
 namespace
 {
@@ -100,6 +101,8 @@ void LobbyUI::Start()
 
 		playerLists[i] = param;
 	}
+
+	duplicateRoleText = GetScene().Instantiate<TextObject>(Vec2{ 520, 790 }, Vec2{ 1080, 135 }, 3, font);
 }
 
 void LobbyUI::Update()
@@ -143,6 +146,29 @@ void LobbyUI::Update()
 	Get<TextObject>(teamNameText).SetContent(status.joinRoomName);
 
 	Get<TextObject>(playerCountText).SetContent(std::format("プレイヤー一覧(最大{}人)", PLAYER_COUNT));
+
+	std::unordered_set<int32_t> selectedRoles;
+	bool hasDuplicateRole = false;
+
+	for (const auto& [playerId, roleId] : status.memberRoles)
+	{
+		if (!selectedRoles.insert(roleId).second)
+		{
+			hasDuplicateRole = true;
+			break;
+		}
+	}
+
+	if (hasDuplicateRole)
+	{
+		// 文字色を赤にする
+		Get<UIText>(duplicateRoleText).color = Color{ 1.0f, 0.0f, 0.0f, 1.0f };
+		Get<TextObject>(duplicateRoleText).SetContent("役職が重複しています！全員異なる役職を選択してください。");
+	}
+	else
+	{
+		Get<TextObject>(duplicateRoleText).SetContent("");
+	}
 }
 
 void LobbyUI::SetTextObjectFromJson(
