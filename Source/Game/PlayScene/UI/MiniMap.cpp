@@ -71,44 +71,122 @@ void MiniMap::Update()
 	// 仲間プレイヤーのアイコン更新
 	// ----------------------------------------
 
-	std::vector<GameObject> otherPlayers = Get<OtherPlayerController>(objOtherPlayerController).GetOtherPlayers();
-
-	auto UpdateIcon = [&](GameObject otherPlayer, auto& icon)
+	if (!objOtherPlayerController.IsEmpty())
 	{
-		if (otherPlayer.IsEmpty())
+		auto& controller   = Get<OtherPlayerController>(objOtherPlayerController);
+		auto& otherPlayers = controller.Data().nameToObjOtherPlayer;
+
+		// アイコンを非表示にする処理
+		auto HideIcon = [&](int slot)
 		{
-			icon.SetPosition(0.0f, 10000.0f);
-			return;
+			switch (slot)
+			{
+			case 0:
+				Get<PlayerIcon2>(objPlayerIcon2).SetPosition(0.0f, 10000.0f);
+				break;
+
+			case 1:
+				Get<PlayerIcon3>(objPlayerIcon3).SetPosition(0.0f, 10000.0f);
+				break;
+
+			case 2:
+				Get<PlayerIcon4>(objPlayerIcon4).SetPosition(0.0f, 10000.0f);
+				break;
+			}
+		};
+
+		// 退出したプレイヤーのアイコン管理を解除
+		std::erase_if(
+		    playerNameToIconSlot,
+		    [&](const auto& entry)
+		    {
+			    if (otherPlayers.find(entry.first) == otherPlayers.end())
+			    {
+				    HideIcon(entry.second);
+				    return true;
+			    }
+
+			    return false;
+		    });
+
+		// 使用中のアイコン番号を確認
+		bool usedSlots[3]{};
+
+		for (const auto& [name, slot] : playerNameToIconSlot)
+		{
+			if (slot >= 0 && slot < 3)
+			{
+				usedSlots[slot] = true;
+			}
 		}
 
-		Vec3 otherPosition = Get<OtherPlayer>(otherPlayer).GetPosition();
+		// 新しいプレイヤーに空いているアイコンを割り当てる
+		for (const auto& [name, playerSet] : otherPlayers)
+		{
+			if (playerNameToIconSlot.find(name) != playerNameToIconSlot.end())
+			{
+				continue;
+			}
 
-		float deltaX = otherPosition.x - playerPosition.x;
-		float deltaZ = otherPosition.z - playerPosition.z;
+			for (int slot = 0; slot < 3; ++slot)
+			{
+				if (!usedSlots[slot])
+				{
+					playerNameToIconSlot[name] = slot;
+					usedSlots[slot]            = true;
+					break;
+				}
+			}
+		}
 
-		float distance = std::sqrt(deltaX * deltaX + deltaZ * deltaZ);
+		// プレイヤーごとにアイコンを更新
+		for (const auto& [name, playerSet] : otherPlayers)
+		{
+			auto slotIt = playerNameToIconSlot.find(name);
 
-		float iconAngle = std::atan2(-deltaZ, deltaX) - playerAngle;
+			if (slotIt == playerNameToIconSlot.end())
+			{
+				continue;
+			}
 
-		constexpr float viewDistance = 50.0f;
-		constexpr float maxRadius    = 130.0f;
-		constexpr float mapScale     = maxRadius / viewDistance;
+			// 一時的に取得できない場合は前の表示位置を維持
+			if (playerSet.objBody.IsEmpty())
+			{
+				continue;
+			}
 
-		float radius = std::min(distance * mapScale, maxRadius);
-		radius       = std::max(radius, 20.0f);
+			Vec3 otherPosition = Get<OtherPlayer>(playerSet.objBody).GetPosition();
 
-		icon.SetPosition(iconAngle, radius);
-	};
+			float deltaX = otherPosition.x - playerPosition.x;
+			float deltaZ = otherPosition.z - playerPosition.z;
 
-	GameObject player1 = otherPlayers.size() > 0 ? otherPlayers[0] : GameObject{};
+			float distance = std::sqrt(deltaX * deltaX + deltaZ * deltaZ);
 
-	GameObject player2 = otherPlayers.size() > 1 ? otherPlayers[1] : GameObject{};
+			float iconAngle = std::atan2(-deltaZ, deltaX) - playerAngle;
 
-	GameObject player3 = otherPlayers.size() > 2 ? otherPlayers[2] : GameObject{};
+			constexpr float viewDistance = 50.0f;
+			constexpr float maxRadius    = 130.0f;
+			constexpr float mapScale     = maxRadius / viewDistance;
 
-	UpdateIcon(player1, Get<PlayerIcon2>(objPlayerIcon2));
-	UpdateIcon(player2, Get<PlayerIcon3>(objPlayerIcon3));
-	UpdateIcon(player3, Get<PlayerIcon4>(objPlayerIcon4));
+			float radius = std::min(distance * mapScale, maxRadius);
+			radius       = std::max(radius, 20.0f);
+
+			switch (slotIt->second)
+			{
+			case 0:
+				Get<PlayerIcon2>(objPlayerIcon2).SetPosition(iconAngle, radius);
+				break;
+
+			case 1:
+				Get<PlayerIcon3>(objPlayerIcon3).SetPosition(iconAngle, radius);
+				break;
+
+			case 2:
+				Get<PlayerIcon4>(objPlayerIcon4).SetPosition(iconAngle, radius);
+				break;
+			}
+		}
+	}
 
 	// ----------------------------------------
 	// 敵アイコンの共通更新処理

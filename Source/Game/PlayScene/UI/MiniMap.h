@@ -1,6 +1,7 @@
 #pragma once
 #include <Game/Game.h>
 #include <unordered_map>
+#include <map>
 
 struct MiniMapData
 {
@@ -27,6 +28,9 @@ struct MiniMapData
 	GameObject objPlayerIcon2{};
 	GameObject objPlayerIcon3{};
 	GameObject objPlayerIcon4{};
+
+	// プレイヤー名と味方アイコン番号を紐付けて管理
+	std::map<std::string, int> playerNameToIconSlot{};
 
 	std::vector<GameObject> points{};
 
