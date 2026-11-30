@@ -19,7 +19,7 @@ void OtherEnemyHpBar::Start()
 	reader.TryGetState(target, "hp", _hp);
 	hp = maxHp = _hp;
 
-	objBackGround = GetScene().Instantiate<OtherEnemyHpBarBg>(ToGameObject(), m_worldPosition);
+	objBackGround = GetScene().Instantiate<OtherEnemyHpBarBg>(this->ToGameObject(), m_worldPosition);
 }
 
 void OtherEnemyHpBar::Update()
