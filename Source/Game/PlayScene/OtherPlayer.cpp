@@ -153,6 +153,7 @@ void OtherPlayer::Update()
 	if (reader.TryGetState(target, "animIndex", animIndex))
 	{
 		// 取得成功
+		VCU_LOG("animIndex取得成功 ID: {}", playerId);
 	}
 	else
 	{
@@ -196,29 +197,31 @@ void OtherPlayer::Update()
 	    transform.position.z,
 	    transform.rotation.y);*/
 
-	if (!isDead)
-	{
-		reader.TryGetState(target, "animIndex", animIndex);
-	}
+	// if (!isDead)
+	//{
+	//	reader.TryGetState(target, "animIndex", animIndex);
+	// }
 
 	// =====================================
 	// 死亡アニメーション
 	// =====================================
 	if (isDead)
 	{
-		animIndex = PlayerAnimType_Die;
+		/*animIndex = PlayerAnimType_Die;
 
 		if (dieAnimTimeSec > 0.0f)
 		{
-			dieAnimTimeSec = std::max(0.0f, dieAnimTimeSec - Get<DeltaTime>());
+		    dieAnimTimeSec = std::max(0.0f, dieAnimTimeSec - Get<DeltaTime>());
 
-			animSpeed = 1.0f;
+		    animSpeed = 1.0f;
 		}
 		else
 		{
-			animSpeed = 0.0f;
-		}
+		    animSpeed = 0.0f;
+		}*/
 		// animSpeed = 0.0f;
+
+		DeadAnim();
 	}
 }
 
@@ -267,4 +270,29 @@ Vec3 OtherPlayer::GetPosition() const
 float OtherPlayer::GetAngleY() const
 {
 	return Vec3{ transform.rotation.ToEuler() }.y;
+}
+
+void OtherPlayer::DeadAnim()
+{
+	VCU_LOG("死亡アニメーション残り時間: {}", liveStatus.dieAnimTimeSec);
+	if (liveStatus.dieAnimTimeSec > 0.0f)
+	{
+		liveStatus.dieAnimTimeSec -= Get<DeltaTime>();
+
+		animIndex = PlayerAnimType_Die;
+		animSpeed = 1.0f;
+
+		if (liveStatus.dieAnimTimeSec <= 0.0f)
+		{
+			liveStatus.dieAnimTimeSec = 0.0f;
+
+			animIndex = PlayerAnimType_Die;
+			animSpeed = 0.0f;
+		}
+	}
+	else
+	{
+		animIndex = PlayerAnimType_Die;
+		animSpeed = 0.0f;
+	}
 }

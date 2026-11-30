@@ -794,10 +794,9 @@ void Player::GiveItem(
 void Player::RegisterStates(
     StateRegistry& registry) const
 {
-	registry.Register({
-	    { "hp", Data().hp },
-	    { "helthState", Data().helthState },
-	});
+	registry.Register("hp", hp);
+	registry.Register("helthState", helthState);
+	registry.Register("animIndex", animIndex);
 }
 
 Vec3 Player::GetPosition() const

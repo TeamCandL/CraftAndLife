@@ -68,6 +68,11 @@ struct OtherPlayerData
 	// 死亡アニメーション再生時間
 	inline static constexpr float DIE_ANIM_TIME_SEC_MAX{ 19.0f / 60.0f };
 	float dieAnimTimeSec{ DIE_ANIM_TIME_SEC_MAX };
+
+	struct LiveStatus
+	{
+		float dieAnimTimeSec{ DIE_ANIM_TIME_SEC_MAX };
+	} liveStatus;  ///< 生存中のステータス
 };
 
 struct OtherPlayer : ObjectBase<OtherPlayerData>, IPlayer
@@ -81,6 +86,8 @@ struct OtherPlayer : ObjectBase<OtherPlayerData>, IPlayer
 
 	Vec3 GetPosition() const override;
 	float GetAngleY() const override;
+
+	void DeadAnim();
 
 	// 死亡状態を取得
 	bool IsDead() const
