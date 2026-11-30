@@ -46,10 +46,6 @@ void OtherPlayer::Start()
 
 void OtherPlayer::Update()
 {
-	ImGui::Begin("OtherPlayer");
-	ImGui::InputInt("jobType", &jobType);
-	ImGui::End();
-
 	SessionManager& sessionManager = Get<SessionManager>();
 
 	if (!sessionManager.HasAllPlayersStatus())
