@@ -30,6 +30,8 @@ struct OtherEnemyData
 		Resource<Model>{ "Model/Enemy/Dragon.fbx" },
 	};
 
+	Resource<Shader> shadowShader{ "Shader/ShadowMap.hlsl" };
+
 	Component<Transform> transform{ Vec3{}, Quaternion::FromEuler(Vec3{ 90.0f, 0.0f, 0.0f }) };  ///< 座標系
 
 	Vec3 targetPosition{};
@@ -53,6 +55,13 @@ struct OtherEnemyData
 	float shrinkDurationSec{ 0.8f };           // 縮小して消滅するまでの時間
 	Vec3 deathStartScale{ 1.0f, 1.0f, 1.0f };  // 死亡演出開始時にスケール
 	Quaternion deathStartRotation{};           // 死亡演出開始時の回転
+
+	// 火炎攻撃SE
+	Resource<Audio> flameSE{ "BGM_SE/Flame.mp3" };
+
+	// 火炎攻撃回数の同期確認用
+	int32_t lastFlameAttackCount{ 0 };
+	bool isFlameAttackCountInitialized{ false };
 };
 
 struct OtherEnemy : ObjectBase<OtherEnemyData>
@@ -65,6 +74,8 @@ struct OtherEnemy : ObjectBase<OtherEnemyData>
 	void Update() override;
 	/// @brief 描画処理
 	void Draw() override;
+
+	void DrawShadowMap() override;
 
 	/// @brief ホストへ敵の被ダメージを通知
 	void SendEnemyDamage(int32_t enemyId, int32_t damage);

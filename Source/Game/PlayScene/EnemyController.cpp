@@ -20,7 +20,8 @@ void EnemyController::AddEnemy(
 	Enemy& enemy = Get<Enemy>(_enemy);
 
 	enemy.SetID(nextEnemyId++);
-	allEnemys.push_back(_enemy);
+	allEnemies.push_back(_enemy);
+	allAliveEnemies.push_back(_enemy);
 
 	// ID割り当て後にステートを登録
 	NetworkActorServer& networkActor = Get<NetworkActorServer>(Data().objNetworkActorServer);
@@ -48,7 +49,7 @@ std::vector<Vec3> EnemyController::GetAllEnemyPosition()
 {
 	std::vector<Vec3> enemyPositions;
 
-	for (const GameObject obj : allEnemys)
+	for (const GameObject obj : allEnemies)
 	{
 		if (obj.IsEmpty())
 		{
@@ -65,7 +66,7 @@ std::vector<float> EnemyController::GetAllEnemyAngleY()
 {
 	std::vector<float> enemyAngles;
 
-	for (const GameObject obj : allEnemys)
+	for (const GameObject obj : allEnemies)
 	{
 		if (obj.IsEmpty())
 			continue;
@@ -80,7 +81,7 @@ std::vector<int32_t> EnemyController::GetAllEnemyId()
 {
 	std::vector<int32_t> enemyIds;
 
-	for (const GameObject obj : allEnemys)
+	for (const GameObject obj : allEnemies)
 	{
 		if (obj.IsEmpty())
 			continue;
@@ -94,7 +95,7 @@ std::vector<EnemyStatus> EnemyController::GetAllEnemyStatus()
 {
 	std::vector<EnemyStatus> allStatus;
 
-	for (const GameObject obj : allEnemys)
+	for (const GameObject obj : allEnemies)
 	{
 		if (obj.IsEmpty())
 			continue;
@@ -109,11 +110,21 @@ std::vector<EnemyStatus> EnemyController::GetAllEnemyStatus()
 	return allStatus;
 }
 
+std::vector<GameObject> EnemyController::GetAllEnemies()
+{
+	return allEnemies;
+}
+
+std::vector<GameObject> EnemyController::GetAllAliveEnemies()
+{
+	return allAliveEnemies;
+}
+
 void EnemyController::DamagedEnemy(
     int32_t enemyId,
     int32_t damage)
 {
-	for (const GameObject& enemyObj : allEnemys)
+	for (const GameObject& enemyObj : allEnemies)
 	{
 		Enemy& enemy = Get<Enemy>(enemyObj);
 
@@ -132,7 +143,7 @@ void EnemyController::DamagedEnemy(
 void EnemyController::RemoveEnemy(
     int32_t enemyId)
 {
-	for (GameObject& enemyObj : allEnemys)
+	for (GameObject& enemyObj : allEnemies)
 	{
 		if (enemyObj.IsEmpty())
 		{
@@ -156,7 +167,7 @@ void EnemyController::RemoveEnemy(
 bool EnemyController::IsExistEnemy(
     int32_t enemyId)
 {
-	for (GameObject& enemyObj : allEnemys)
+	for (GameObject& enemyObj : allEnemies)
 	{
 		if (enemyObj.IsEmpty())
 		{
@@ -181,4 +192,32 @@ void EnemyController::SetNetworkActorServer(
 GameObject EnemyController::GetNetworkActorServer() const
 {
 	return Data().objNetworkActorServer;
+}
+
+void EnemyController::DeadEnemy(
+    GameObject _objEnemy)
+{
+	int32_t targetId = Get<Enemy>(_objEnemy).GetID();
+	for (GameObject objEnemy : allAliveEnemies)
+	{
+		int32_t referenceId = Get<Enemy>(objEnemy).GetID();
+		if (targetId == referenceId)
+		{
+			PopEnemy(targetId);
+		}
+	}
+}
+
+void EnemyController::PopEnemy(
+    int32_t _targetId)
+{
+	for (auto it = allAliveEnemies.begin(); it != allAliveEnemies.end();)
+	{
+		if (Get<Enemy>(*it).GetID() == _targetId)
+		{
+			allAliveEnemies.erase(it);
+			return;
+		}
+		it++;
+	}
 }

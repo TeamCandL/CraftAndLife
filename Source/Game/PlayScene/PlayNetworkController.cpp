@@ -282,15 +282,19 @@ void PlayNetworkController::Update()
 				    converter.ToMessage(_event.data, message);
 
 				    IEntitySystemNetwork& entitySystem = Get<EntitySystem>();
-				    entitySystem.SpawnFromNetwork(
-				        message.entityId,
-				        message.itemId,
-				        Vec3{ message.positionX, message.positionY, message.positionZ },
-				        Vec3{
-				            message.velocityX,
-				            message.velocityY,
-				            message.velocityZ,
-				        });
+				    GameObject spawnedObj              = entitySystem.SpawnFromNetwork(
+                        message.entityId,
+                        message.itemId,
+                        Vec3{ message.positionX, message.positionY, message.positionZ },
+                        Vec3{
+                            message.velocityX,
+                            message.velocityY,
+                            message.velocityZ,
+                        });
+				    if (message.itemId == 26)
+				    {
+					    GetScene().Instantiate<AttachedLoopEffectObject>("Effect/FireBall.efkefc", spawnedObj);
+				    }
 				    break;
 			    }
 			    case ProtocolType::EntityPicked:
@@ -309,7 +313,7 @@ void PlayNetworkController::Update()
 					    VCU_LOG("他人が拾った！！");
 
 				    // エンティティ拾ったときの座標が音聞こえる範囲なら
-				    if (true)  // (Get<Transform>(objPlayer).position - position).Length() <= CanListenDistance
+				    if (true)  // (Get<Transform>(objAllPlayers).position - position).Length() <= CanListenDistance
 				    {
 					    switch (message.itemId)
 					    {
@@ -325,6 +329,10 @@ void PlayNetworkController::Update()
 						    // 矢の着弾の音を鳴らす
 						    Get<AudioManager>().Play(impactSE);
 						    break;
+					    case ITEM_ID_PLAYER_ATTACK_TOOL:
+						    // 矢の着弾の音を鳴らす
+						    Get<AudioManager>().Play(toolDamagedSE);
+						    break;
 					    default:
 						    // それ以外は音なし 他の人がアイテム拾ったときの音とかもできるよ
 						    break;
@@ -336,6 +344,7 @@ void PlayNetworkController::Update()
 					    case ITEM_ID_PLAYER_ATTACK_SWORD:
 					    case ITEM_ID_PLAYER_ATTACK_SWORD_BIG:
 					    case ITEM_ID_PLAYER_ATTACK_ARROW:
+					    case ITEM_ID_PLAYER_ATTACK_TOOL:
 						    GetScene().Instantiate<OnceEffectObject>("Effect/Hit.efkefc", position);
 						    break;
 					    default:

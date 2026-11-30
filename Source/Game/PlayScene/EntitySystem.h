@@ -12,6 +12,8 @@ struct EntitySystemData
 
 	const ItemId ITEM_ID_ENEMY_ATTACK_STRING{ 20 };
 	const ItemId ARROW_ITEM_ID{ 15 };  ///< 矢のアイテムId
+
+	GameObject objEnemyController;
 };
 
 struct EntitySystem : SystemObjectBase<EntitySystem, EntitySystemData>, IEntitySystemNetwork
@@ -44,8 +46,11 @@ struct EntitySystem : SystemObjectBase<EntitySystem, EntitySystemData>, IEntityS
 	/// @param _itemId アイテムID
 	/// @param _position 生成位置
 	/// @param _velocity 初速度
-	void SpawnFromNetwork(const int32_t _entityId, const ItemId _itemId, const Vec3 _position, const Vec3 _velocity)
-	    override;
+	GameObject SpawnFromNetwork(
+	    const int32_t _entityId,
+	    const ItemId _itemId,
+	    const Vec3 _position,
+	    const Vec3 _velocity) override;
 
 	/// @brief ホストであるか設定する
 	/// @param _isHost ホストである true / false
@@ -54,4 +59,18 @@ struct EntitySystem : SystemObjectBase<EntitySystem, EntitySystemData>, IEntityS
 	/// @brief 指定のエンティティの実体を削除する
 	/// @param _entityId エンティティのId
 	void RemoveFromNetwork(const int32_t _entityId) override;
+
+	/// @brief EnemyControllerを付与。
+	/// @param _objEnemyController
+	void SetObjEnemyController(
+	    GameObject _objEnemyController)
+	{
+		objEnemyController = _objEnemyController;
+	}
+
+	/// @brief Entityからの最寄りの敵への向きを取得
+	/// @param _objEnemyController 全ての敵の位置を取得するためにEnemyControllerが必要
+	/// @param _objEnetity 指定するEntityを付与。
+	/// @return Vec3で向きを返してくれるよ（正規化済みの値だからそのまま使えるよ）
+	Vec3 GetFacingTheEnemy(GameObject _objEnemyController, GameObject _objEnetity);
 };

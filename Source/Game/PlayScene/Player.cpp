@@ -24,12 +24,8 @@
 #include <shigaLibrary/SgRandom.h>
 #include <Game/PlayScene/ClearFade.h>
 #include <Game/Common/EffectObject.h>
+#include "Gift/GiftRequestSelector.h"
 
-namespace
-{
-	GameObject objHealingEffect{};  ///< 治療中エフェクトのオブジェクト
-
-}
 void Player::Start()
 {
 #ifdef _DEBUG
@@ -37,7 +33,6 @@ void Player::Start()
 #else
 	filterAddItemOnJob = true;
 #endif  // _DEBUG
-	objHealingEffect = GetScene().Instantiate<EffectObject>("Effect/Resurrecting.efkefc");
 
 	obb.isTrigger = true;
 
@@ -197,6 +192,9 @@ void Player::Update()
 	// プレイヤーの更新処理
 	Get<IPlayerController>(objPlayerController).Update(Data());
 
+	// カメラが操作可能かをセットする
+	Get<IMainCamera>(objMainCamera).SetActiveControl(!IsShownGiftRequestSelector());
+
 	// カメラの更新処理
 	Get<IMainCamera>(objMainCamera).UpdatePositionFromTarget(this->ToGameObject());
 
@@ -227,8 +225,8 @@ void Player::Update()
 	if (isOpenCraftUI == false)
 	{
 		HotBar& hotbar = Get<HotBar>(objHotbar);
-		// 選択スロットのアイテムを投げ捨てる
-		if (Get<AbstructInputSystem>().GetPlayerInput()->IsInteractBegin())
+		// 選択スロットのアイテムを投げ捨てる ギフトリクエスト選択がされていない状態なら可能！
+		if (Get<AbstructInputSystem>().GetPlayerInput()->IsInteractBegin() && !IsShownGiftRequestSelector())
 		{
 			if (hotbar.CanRemoveSelectedItem())
 			{
@@ -266,10 +264,14 @@ void Player::Update()
 		Respawn(maxHP);
 	}
 
+	UpdateGiftRequestSelector();
+
 	if (!objJobController.IsEmpty())
 	{
 		Get<IPlayerJobController>(objJobController).Update(Data());
 	}
+
+	Get<LightManager>().SetPosition(transform.position);
 }
 
 void Player::Draw()
@@ -290,6 +292,21 @@ void Player::Draw()
 
 	const auto& subParts{ models[jobType].Get().subParts };
 
+	for (const auto& parts : subParts)
+	{
+		Get<Dx11Manager>().SetSurface(parts.mesh);
+		Get<Dx11Manager>().SetMaterial(parts.material);
+		Get<Dx11Manager>().SetMaterial(parts.transformMaterial);
+		Get<Dx11Manager>().Draw();
+	}
+}
+
+void Player::DrawShadowMap()
+{
+	Get<Dx11Manager>().SetShader(shadowShader);
+	Get<Dx11Manager>().SetMaterial(transform.GetMaterial());
+
+	const auto& subParts{ models[jobType].Get().subParts };
 	for (const auto& parts : subParts)
 	{
 		Get<Dx11Manager>().SetSurface(parts.mesh);
@@ -762,7 +779,9 @@ void Player::GiveItem(
 		// エフェクトに座標、向きを指定して再生
 		GetScene().Instantiate<OnceEffectObject>("Effect/PlayerDamaged.efkefc", transform.position, toPlayer);
 	}
-	else if (ITEM_INFO._type == ItemType::PlayerAttackArrow || ITEM_INFO._type == ItemType::PlayerAttackSword)
+	else if (
+	    ITEM_INFO._type == ItemType::PlayerAttackArrow || ITEM_INFO._type == ItemType::PlayerAttackSword ||
+	    ITEM_INFO._type == ItemType::PlayerAttackTool)
 	{
 	}
 	else
@@ -798,6 +817,11 @@ void Player::UpdatePickNearestItem()
 		return;  // 生きていないなら取れないよ！！！
 	}
 	GameObject objPick = Get<EntitySystem>().PickNearest(transform.position, entityPickupRadius);
+
+	if (!objPick.IsEmpty() && IsShownGiftRequestSelector())
+	{
+		ShowGiftRequestSelector();
+	}
 }
 
 void Player::TryAddItem(
@@ -874,6 +898,73 @@ void Player::SpawnItem(
 	    transform.Forward() * 3.0f + Vec3::Up() * 2.0f);
 
 	VCU_LOG("objPawn");
+}
+
+void Player::UpdateGiftRequestSelector()
+{
+	auto pPlayerInput = Get<AbstructInputSystem>().GetPlayerInput();
+	if (pPlayerInput->IsMessageBegin())
+	{
+		if (objGiftRequestSelector.IsEmpty())
+		{
+			ShowGiftRequestSelector();
+		}
+		else
+		{
+			giftRequestSelectorPreviousDirection =
+			    Get<GiftRequestSelector>(objGiftRequestSelector).GetSelectorDirection();
+			GetScene().Destroy(objGiftRequestSelector);
+		}
+	}
+	else
+	{
+		if (IsShownGiftRequestSelector())
+		{
+			if (pPlayerInput->IsInteractBegin())
+			{
+				std::optional<ItemId> selectedItemId =
+				    Get<GiftRequestSelector>(objGiftRequestSelector).TryGetSelectedItemId();
+				if (selectedItemId.has_value())  // 選択されているアイテムIdがある！
+				{
+					if (Get<PlayerBag>(objPlayerBag).DiscardItem(*selectedItemId))
+					{
+						SpawnItem(*selectedItemId);
+
+						// アイテムを捨てたときのSE
+						Get<AudioManager>().Play(lostWeaponSE);
+					}
+				}
+
+				ShowGiftRequestSelector();
+			}
+		}
+	}
+}
+
+void Player::ShowGiftRequestSelector()
+{
+	if (!objGiftRequestSelector.IsEmpty())
+	{
+		giftRequestSelectorPreviousDirection = Get<GiftRequestSelector>(objGiftRequestSelector).GetSelectorDirection();
+		GetScene().Destroy(objGiftRequestSelector);
+	}
+
+	std::vector<GiftRequestSelectItemInfo> itemsInfo{};
+
+	static const ItemId CHECK_ITEM_IDS[]{ 7, 8, 10, 14 };
+
+	for (auto itemId : CHECK_ITEM_IDS)
+	{
+		int count = Get<PlayerBag>(objPlayerBag).GetItemCount(itemId);
+		if (count <= 0)
+		{
+			continue;
+		}
+		itemsInfo.emplace_back(itemId, count);
+	}
+
+	objGiftRequestSelector =
+	    GetScene().Instantiate<GiftRequestSelector>(giftRequestSelectorPreviousDirection, std::move(itemsInfo));
 }
 
 std::vector<ItemStack> Player::GetHavingItem()

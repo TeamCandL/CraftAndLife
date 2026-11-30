@@ -60,6 +60,7 @@ void Enemy::Update()
 	{
 		hp = 0;
 		SetAlive(false);
+		Get<EnemyController>(objEnemyController).DeadEnemy(ToGameObject());
 		// DropItem();
 	}
 
@@ -286,7 +287,7 @@ void Enemy::Sensor(
 		/// @brief 生存状態のプレイヤーから追跡対象を決定する
 		{
 			// int32_t playerId{};
-			// if (sessionManager.TryGetPlayerId(objPlayer._name, playerId))
+			// if (sessionManager.TryGetPlayerId(objAllPlayers._name, playerId))
 			//{
 			//	StateTarget target = StateTarget::Player(playerId);
 
@@ -329,6 +330,26 @@ void Enemy::Draw()
 	models[modelIndex].Get().Draw(Get<DeltaTime>(), animIndex);
 
 	const auto& subParts{ models[modelIndex].Get().subParts };
+	for (const auto& parts : subParts)
+	{
+		Get<Dx11Manager>().SetSurface(parts.mesh);
+		Get<Dx11Manager>().SetMaterial(parts.material);
+		Get<Dx11Manager>().SetMaterial(parts.transformMaterial);
+		Get<Dx11Manager>().Draw();
+	}
+}
+
+void Enemy::DrawShadowMap()
+{
+	if (!alive && !isDead)
+		return;
+
+	Get<Dx11Manager>().SetShader(shadowShader);
+	Get<Dx11Manager>().SetMaterial(transform.GetMaterial());
+
+	models[modelIndex].Get().Draw(0, animIndex);
+
+	const auto& subParts{ models[enemyType].Get().subParts };
 	for (const auto& parts : subParts)
 	{
 		Get<Dx11Manager>().SetSurface(parts.mesh);
@@ -402,17 +423,13 @@ void Enemy::AttackCollider(
 		dir = Vec3::Forward();
 	}
 
-	Get<EntitySystem>().Spawn(20, transform.position, dir);
 	if (enemyType == EnemyType::Spider)  // 蜘蛛の糸攻撃！
 	{
 		const ItemId ITEM_ID_SPIDER_STRING{ 20 };
 		Get<EntitySystem>().Spawn(ITEM_ID_SPIDER_STRING, transform.position, dir);
 	}
-	else if (enemyType == EnemyType::Dragon)  //	ドラゴンの火攻撃！
-	{
-		const ItemId ITEM_ID_DRAGON_FIRE{ 26 };
-		Get<EntitySystem>().Spawn(ITEM_ID_DRAGON_FIRE, transform.position, dir);
-	}
+	// ドラゴンの火炎攻撃回数（ネットワーク同期用）
+	int32_t flameAttackCount{ 0 };
 
 	// NOTE: エンティティへ移行しますた
 	// GetScene().Instantiate<EnemyAttackColl>(transform.position, damage, ATTACK_COLL_LIFE_TIME * 40.0f,
@@ -498,6 +515,9 @@ void Enemy::RegisterStates(
 	registry.Register("alive", alive);
 	registry.Register("attacked", attacked);
 	registry.Register("isBoss", isBoss);
+
+	// 火炎攻撃回数を同期
+	registry.Register("flameAttackCount", flameAttackCount);
 }
 
 void Enemy::StartDeathAnimation()

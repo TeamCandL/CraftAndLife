@@ -11,7 +11,8 @@ struct EnemyControllerData
 	{
 	}
 
-	std::vector<GameObject> allEnemys;  ///< 全ての敵の情報を格納する
+	std::vector<GameObject> allEnemies;       ///< 全ての敵の情報を格納する
+	std::vector<GameObject> allAliveEnemies;  ///<	全ての生きている敵を格納する
 	int32_t nextEnemyId = 0;
 
 	GameObject objBossInfo{};               ///< ボスのHPUIのオブジェクト
@@ -39,6 +40,8 @@ struct EnemyController : ObjectBase<EnemyControllerData>
 	std::vector<float> GetAllEnemyAngleY();
 	std::vector<int32_t> GetAllEnemyId();
 	std::vector<EnemyStatus> GetAllEnemyStatus();
+	std::vector<GameObject> GetAllEnemies();
+	std::vector<GameObject> GetAllAliveEnemies();
 
 	/// @brief IDを指定して敵にダメージを与える
 	/// @param enemyId ダメージを受ける敵のID
@@ -54,4 +57,7 @@ struct EnemyController : ObjectBase<EnemyControllerData>
 	void SetNetworkActorServer(GameObject obj);
 
 	GameObject GetNetworkActorServer() const;
+
+	void DeadEnemy(GameObject _objEnemy);
+	void PopEnemy(int32_t _id);
 };

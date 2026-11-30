@@ -1,9 +1,20 @@
 #include "Entity.h"
 #include <Game/PlayScene/ItemSystem.h>
 #include <Game/PlayScene/TerrainSystem.h>
+#include "EnemyController.h"
+#include "Enemy.h"
+#include "EntitySystem.h"
+#include "../../../Library/shigaLibrary/SgMath.h"
+#include <Game/Manager/AudioManager.h>
 
 void Entity::Start()
 {
+	if (itemId == ITEM_ID_PLAYER_ATTACK_FIRE_BALL)
+	{
+		// 火炎攻撃SE
+		Get<AudioManager>().Play(flameSE);
+	}
+
 	model     = Get<ItemSystem>().GetModel(itemId);
 	obb.scale = Get<ItemSystem>().GetInfo(itemId).colliderSize;
 
@@ -39,9 +50,15 @@ void Entity::Start()
 			despawnTimeLeftSec = ITEM_INFO._coolTime;
 		}
 	}
-
+	EntitySystem& entitySystem{ Get<EntitySystem>() };
+	Vec3 fwdToEnemy{};
 	switch (itemId)
 	{
+	case ITEM_ID_PLAYER_ATTACK_SWORD:
+	case ITEM_ID_PLAYER_ATTACK_BIG_SWORD:
+		fwdToEnemy = entitySystem.GetFacingTheEnemy(entitySystem.Data().objEnemyController, ToGameObject());
+		SetForward(fwdToEnemy);
+		break;
 	case ITEM_ID_PLAYER_ATTACK_ARROW:
 		isThrowingItemEntity = true;  // 投げ物
 		break;
@@ -133,6 +150,12 @@ void Entity::Update()
 			velocity *= std::pow(friction, DELTA_TIME);
 		}
 	}
+
+	if (enemyDetected)
+	{
+		Vec3 move{ transform.Forward() * SPPED_OF_TRACKING_ENEMIES };
+		transform.position += move * Get<DeltaTime>();
+	}
 }
 
 void Entity::Draw()
@@ -193,6 +216,30 @@ void Entity::Draw()
 			    }*/
 		    }
 	    });
+}
+
+void Entity::DrawShadowMap()
+{
+	if (picked || despawned)
+	{
+		return;  // 取得されているなら無視
+	}
+	if (model.IsNull())
+	{
+		return;
+	}
+
+	Get<Dx11Manager>().SetShader(shadowShader);
+	Get<Dx11Manager>().SetMaterial(transform.GetMaterial());
+
+	const auto& subParts{ model.Get().subParts };
+	for (const auto& parts : subParts)
+	{
+		Get<Dx11Manager>().SetSurface(parts.mesh);
+		Get<Dx11Manager>().SetMaterial(parts.material);
+		Get<Dx11Manager>().SetMaterial(parts.transformMaterial);
+		Get<Dx11Manager>().Draw();
+	}
 }
 
 void Entity::SetVelocity(
@@ -257,4 +304,22 @@ bool Entity::IsThrowingItemEntity() const
 bool Entity::IsUnderground() const
 {
 	return isUnderground;
+}
+
+void Entity::SetForward(
+    Vec3 _Fwd)
+{
+	if (_Fwd.Length() <= FLT_EPSILON)
+		return;
+
+	transform.rotation = Quaternion::FromLookAtQuaternion(transform.position, transform.position + _Fwd, Vec3::Up());
+	// Vec3 difference    = _Fwd - transform.Forward().Normalize();
+	// const float RotationRatio = 1.0f;
+	// float torque              = difference.y * RotationRatio;
+	// Vec3 angles               = transform.rotation.ToEuler();
+	// angles.x                  = 0.0f;
+	// angles.y                  = torque;
+	// angles.z                  = 0.0f;
+	// transform.rotation        = transform.rotation + Quaternion::FromEuler(angles);
+	enemyDetected = true;
 }

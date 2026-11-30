@@ -3,6 +3,7 @@
 #include "IEntity.h"
 #include "Entity.h"
 #include "Enemy.h"
+#include "EnemyController.h"
 #include "ItemSystem.h"
 #include <Game/Manager/AudioManager.h>
 #include <Game/Manager/SessionManager.h>
@@ -50,7 +51,8 @@ void EntitySystem::Update()
 				// 地面の下にいる！
 
 				if (Get<SessionManager>().RefStatus().imLobbyHost)
-				{  // ホストである
+				{
+					// ホストである
 					// ならアイテム化しちゃう！
 					ItemId collectibleItemid = Get<ItemSystem>().ConvertAttackItemToCollectibleItem(entity.GetItemId());
 
@@ -193,7 +195,7 @@ GameObject EntitySystem::PickNearest(
 	return objMinEntity;
 }
 
-void EntitySystem::SpawnFromNetwork(
+GameObject EntitySystem::SpawnFromNetwork(
     const int32_t _entityId,
     const ItemId _itemId,
     const Vec3 _position,
@@ -203,6 +205,7 @@ void EntitySystem::SpawnFromNetwork(
 
 	Get<IEntity>(objEntities.back()).SetPosition(_position);
 	Get<IEntity>(objEntities.back()).SetVelocity(_velocity);
+	return objEntities.back();
 }
 
 void EntitySystem::SetHost(
@@ -220,4 +223,37 @@ void EntitySystem::RemoveFromNetwork(
 
 	Get<IEntity>(objEntities[_entityId]).Pick();
 	GetScene().Destroy(objEntities[_entityId]);
+}
+
+Vec3 EntitySystem::GetFacingTheEnemy(
+    GameObject _objEnemyController,
+    GameObject _objEntity)
+{
+	if (_objEnemyController.IsEmpty())
+		return Vec3::Zero();
+	EnemyController& enemyController = Get<EnemyController>(_objEnemyController);
+	Entity& entity                   = Get<Entity>(_objEntity);
+	Vec3 Fwd                         = entity.GetForward();
+	Vec3 targetPos{};
+	float targetDist{ -1.0f };
+	if (enemyController.Data().allAliveEnemies.size() > 0)
+	{
+		for (GameObject objEnemy : enemyController.GetAllAliveEnemies())
+		{
+			Enemy& enemy = Get<Enemy>(objEnemy);
+
+			float dist = (enemy.GetPosition() - entity.GetPosition()).Length();
+			if (targetDist == -1.0f || dist < targetDist)
+			{
+				targetDist = dist;
+				targetPos  = enemy.GetPosition();
+			}
+		}
+		if (targetPos != entity.GetPosition())
+		{
+			Fwd = (targetPos - entity.GetPosition()).Normalize();
+		}
+	}
+
+	return Fwd;
 }
