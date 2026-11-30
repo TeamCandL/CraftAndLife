@@ -198,14 +198,8 @@ void EnemyController::DeadEnemy(
     GameObject _objEnemy)
 {
 	int32_t targetId = Get<Enemy>(_objEnemy).GetID();
-	for (GameObject objEnemy : allAliveEnemies)
-	{
-		int32_t referenceId = Get<Enemy>(objEnemy).GetID();
-		if (targetId == referenceId)
-		{
-			PopEnemy(targetId);
-		}
-	}
+
+	PopEnemy(targetId);
 }
 
 void EnemyController::PopEnemy(
@@ -213,11 +207,18 @@ void EnemyController::PopEnemy(
 {
 	for (auto it = allAliveEnemies.begin(); it != allAliveEnemies.end();)
 	{
+		if (it->IsEmpty())
+		{
+			it = allAliveEnemies.erase(it);
+			continue;
+		}
+
 		if (Get<Enemy>(*it).GetID() == _targetId)
 		{
 			allAliveEnemies.erase(it);
 			return;
 		}
-		it++;
+
+		++it;
 	}
 }

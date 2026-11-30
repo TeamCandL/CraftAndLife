@@ -40,6 +40,11 @@ void MiniMap::Start()
 	objPlayerIcon2 = GetScene().Instantiate<PlayerIcon2>();
 	objPlayerIcon3 = GetScene().Instantiate<PlayerIcon3>();
 	objPlayerIcon4 = GetScene().Instantiate<PlayerIcon4>();
+
+	// 初期状態では味方アイコンを非表示にする
+	Get<PlayerIcon2>(objPlayerIcon2).SetPosition(0.0f, 10000.0f);
+	Get<PlayerIcon3>(objPlayerIcon3).SetPosition(0.0f, 10000.0f);
+	Get<PlayerIcon4>(objPlayerIcon4).SetPosition(0.0f, 10000.0f);
 }
 
 void MiniMap::Update()
@@ -150,7 +155,7 @@ void MiniMap::Update()
 			}
 
 			// 一時的に取得できない場合は前の表示位置を維持
-			if (playerSet.objBody.IsEmpty())
+			if (!playerSet.objBody)
 			{
 				continue;
 			}
@@ -277,9 +282,11 @@ void MiniMap::Update()
 
 		auto& allEnemies = enemyController.Data().allAliveEnemies;
 
+		VCU_LOG("ミニマップ：取得した生存敵数 = {}", allEnemies.size());
+
 		for (GameObject objEnemy : allEnemies)
 		{
-			if (objEnemy.IsEmpty())
+			if (!objEnemy)
 				continue;
 
 			Enemy& enemy = Get<Enemy>(objEnemy);
@@ -304,7 +311,7 @@ void MiniMap::Update()
 
 		for (auto& [enemyId, objOtherEnemy] : otherEnemies)
 		{
-			if (objOtherEnemy.IsEmpty())
+			if (!objOtherEnemy)
 				continue;
 
 			OtherEnemy& enemy = Get<OtherEnemy>(objOtherEnemy);
