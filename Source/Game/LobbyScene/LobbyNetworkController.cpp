@@ -41,15 +41,10 @@ void LobbyNetworkController::Update()
 			    {
 			    case ProtocolType::LobbyMembers:
 			    {
-				    SessionManager& session = Get<SessionManager>();
+				    Protocol::LobbyMembers protocol{};
+				    converter.ToMessage(_event.data, protocol);
 
-				    if (!session.HasMemberInfo())
-				    {
-					    Protocol::LobbyMembers protocol{};
-					    converter.ToMessage(_event.data, protocol);
-
-					    session.SetMemberInfo(protocol.members);
-				    }
+				    Get<SessionManager>().SetMemberInfo(protocol.members);
 
 				    break;
 			    }
