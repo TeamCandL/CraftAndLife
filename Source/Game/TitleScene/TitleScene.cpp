@@ -10,6 +10,8 @@
 #include "TitleBGM.h"
 #include "LobbyJoinErrorUI.h"
 
+#include "../PlayScene/Preloader.h"
+
 void TitleScene::Start()
 {
 	Instantiate<GameManager>();
@@ -26,4 +28,6 @@ void TitleScene::Start()
 	Instantiate<WordJoinButton>(objWordInputPanel);
 
 	Instantiate<LobbyJoinErrorUI>();
+
+	Instantiate<Preloader>();
 }

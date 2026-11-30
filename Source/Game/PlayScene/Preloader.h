@@ -3,6 +3,11 @@
 
 struct PreloaderData
 {
+	std::array<Resource<Model>, 5> models{
+		Resource<Model>{ "Model/Enemy/Skeleton.fbx" }, Resource<Model>{ "Model/Enemy/Skeleton.fbx" },
+		Resource<Model>{ "Model/Enemy/Spider.fbx" },   Resource<Model>{ "Model/Enemy/Bat.fbx" },
+		Resource<Model>{ "Model/Enemy/Dragon.fbx" },
+	};
 };
 
 struct Preloader : ObjectBase<PreloaderData>
