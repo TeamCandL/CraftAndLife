@@ -23,6 +23,7 @@ struct OtherEnemyData
 
 	int enemyId{};          ///< 敵ID
 	EnemyType enemyType{};  ///< 今の敵の種類
+	float scale{};          ///< 敵のスケール
 
 	std::array<Resource<Model>, EnemyType_Max> models{
 		Resource<Model>{ "Model/Enemy/Skeleton.fbx" }, Resource<Model>{ "Model/Enemy/Skeleton.fbx" },
