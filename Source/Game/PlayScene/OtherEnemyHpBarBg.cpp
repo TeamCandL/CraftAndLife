@@ -8,8 +8,9 @@ void OtherEnemyHpBarBg::Update()
 {
 	if (!Get<OtherEnemyHpBar>(ownerOtherEnemyHp).IsActive())
 	{
-		SetActive(false);
+		// SetActive(false);
 		DestroyMe();
+		return;
 	}
 }
 
