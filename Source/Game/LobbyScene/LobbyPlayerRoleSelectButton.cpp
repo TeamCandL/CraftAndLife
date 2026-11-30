@@ -3,6 +3,7 @@
 #include <Game/PlayScene/Player/PlayerJobType.h>
 #include <Game/Network/NetworkSessionManager.h>
 #include <Game/Network/Protocols/UpdatePlayerRole.h>
+#include <Game/System/AbstructInputSystem.h>
 
 #include <Game/Manager/SessionManager.h>
 
@@ -30,7 +31,8 @@ void LobbyPlayerRoleSelectButton::Update()
 		VCU_LOG("役職初期化完了: ID={}, RoleID={}", playerId, currentRoleId);
 	}
 
-	if (Get<InputSystem>().GetKeyDown(KeyCode::D))
+	if (Get<InputSystem>().GetKeyDown(KeyCode::D) || Get<InputSystem>().GetKeyDown(KeyCode::Right) ||
+	    Get<AbstructInputSystem>().GetUIInput()->IsMovedRight())
 	{
 		currentRoleId++;
 
@@ -42,7 +44,9 @@ void LobbyPlayerRoleSelectButton::Update()
 		isRoleChange = true;
 		VCU_LOG("役職変更: RoleID={}", currentRoleId);
 	}
-	else if (Get<InputSystem>().GetKeyDown(KeyCode::A))
+	else if (
+	    Get<InputSystem>().GetKeyDown(KeyCode::A) || Get<InputSystem>().GetKeyDown(KeyCode::Left) ||
+	    Get<AbstructInputSystem>().GetUIInput()->IsMovedLeft())
 	{
 		// 前の役職
 		currentRoleId--;

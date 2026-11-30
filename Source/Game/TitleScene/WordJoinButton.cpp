@@ -9,7 +9,7 @@
 void WordJoinButton::Start()
 {
 	// デフォルトのプレイヤー名候補
-	static const std::vector<std::string> defaultNames = { "マツダ",   "ニシカワ", "サトウ", "シガー",
+	static const std::vector<std::string> defaultNames = { "マツダ",   "ニシカワ", "サトウ", "マセルシー",
 		                                                   "コーダン", "クドー",   "れんじ", "Range",
 		                                                   "れんち",   "さる",     "ばなな" };
 
