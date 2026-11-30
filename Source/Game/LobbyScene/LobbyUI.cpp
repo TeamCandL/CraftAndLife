@@ -107,7 +107,9 @@ void LobbyUI::Start()
 
 void LobbyUI::Update()
 {
-	auto status                                 = Get<SessionManager>().RefStatus();
+	auto status = Get<SessionManager>().RefStatus();
+	VCU_LOG("LobbyUI Update: memberNames={}, memberRoles={}", status.memberNames.size(), status.memberRoles.size());
+
 	const std::vector<std::string>& memberNames = status.memberNames;
 	constexpr float fontSize{ PLAYER_PARAMETER_FONT_SIZE };
 	LobbyPlayerRoleSelectButton& roleSelectButton = Get<LobbyPlayerRoleSelectButton>(Data().objRoleSelectButton);

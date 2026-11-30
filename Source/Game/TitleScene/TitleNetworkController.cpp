@@ -5,6 +5,7 @@
 #include <Game/Network/Protocols/JoinRoom.h>
 #include <Game/Network/Protocols/JoinOk.h>
 #include <Game/Network/Protocols/JoinNG.h>
+#include <Game/Network/Protocols/LobbyMembers.h>
 #include <Game/Manager/SessionManager.h>
 #include "../LobbyScene/LobbyScene.h"
 
@@ -111,6 +112,14 @@ void TitleNetworkController::Update()
 						    break;
 					    }
 				    }
+				    break;
+			    }
+			    case ProtocolType::LobbyMembers:
+			    {
+				    Protocol::LobbyMembers protocol{};
+				    converter.ToMessage(_event.data, protocol);
+
+				    Get<SessionManager>().SetMemberInfo(protocol.members);
 				    break;
 			    }
 			    default:

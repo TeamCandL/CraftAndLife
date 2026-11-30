@@ -19,6 +19,9 @@ class SessionManager : public IManager
 	/// @param _name 名前
 	void SetPlayerName(const std::string_view _name);
 
+	/// @brief プレイヤーの登録が登録済みかを判定する
+	bool HasMemberInfo() const;
+
 	/// @brief プレイヤーの役割を設定する
 	/// @param _playerId プレイヤーID
 	/// @param _roleId 役割ID

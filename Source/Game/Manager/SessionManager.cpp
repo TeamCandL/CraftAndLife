@@ -175,6 +175,11 @@ void SessionManager::SetPlayerName(
 	inSessionStatus_.name = _name;
 }
 
+bool SessionManager::HasMemberInfo() const
+{
+	return !inSessionStatus_.memberNames.empty();
+}
+
 void SessionManager::SetPlayerRole(
     int32_t _playerId,
     int32_t _roleId)
