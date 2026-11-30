@@ -6,10 +6,17 @@ void OtherEnemyHpBarBg::Start() {}
 
 void OtherEnemyHpBarBg::Update()
 {
-	if (!Get<OtherEnemyHpBar>(ownerOtherEnemyHp).IsActive())
+
+	OutputDebugStringA("OtherEnemyHpBarBg Update\n");
+
+	auto& hpBar = Get<OtherEnemyHpBar>(ownerOtherEnemyHp);
+
+	if (!hpBar.IsActive())
 	{
-		SetActive(false);
+		OutputDebugStringA("OtherEnemyHpBar Inactive\n");
+		// SetActive(false);
 		DestroyMe();
+		return;
 	}
 }
 

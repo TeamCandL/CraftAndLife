@@ -518,6 +518,7 @@ void Enemy::RegisterStates(
 
 	// 火炎攻撃回数を同期
 	registry.Register("flameAttackCount", flameAttackCount);
+	registry.Register("scale", scale);
 }
 
 void Enemy::StartDeathAnimation()

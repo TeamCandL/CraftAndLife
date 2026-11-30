@@ -175,6 +175,11 @@ void SessionManager::SetPlayerName(
 	inSessionStatus_.name = _name;
 }
 
+bool SessionManager::HasMemberInfo() const
+{
+	return !inSessionStatus_.memberNames.empty();
+}
+
 void SessionManager::SetPlayerRole(
     int32_t _playerId,
     int32_t _roleId)
@@ -276,6 +281,23 @@ void SessionManager::SetLobbyHost(
     bool _imLobbyHost)
 {
 	inSessionStatus_.imLobbyHost = _imLobbyHost;
+}
+
+void SessionManager::SetJoinError(
+    const SizedBuffer<int32_t>& _errors)
+{
+	inSessionStatus_.joinErrorTypes = _errors.get_internal_vector();
+	VCU_LOG("エラータイプセット完了: 件数={}", inSessionStatus_.joinErrorTypes.size());
+
+	for (const auto& error : inSessionStatus_.joinErrorTypes)
+	{
+		VCU_LOG("受信エラータイプ: {}", error);
+	}
+}
+
+void SessionManager::ResetJoinError()
+{
+	inSessionStatus_.joinErrorTypes.clear();
 }
 
 void SessionManager::UpdatePlayers(

@@ -12,6 +12,7 @@ void OtherEnemy::Start()
 {
 	VCU_LOG("OtherEnemy Start: ID={}, Type={}", enemyId, static_cast<int>(enemyType));
 	obb.isTrigger = true;
+	scale         = 1.0f;
 }
 
 void OtherEnemy::Update()
@@ -37,6 +38,8 @@ void OtherEnemy::Update()
 
 		const Quaternion targetRotation = Quaternion::FromEuler(Vec3{ -DirectX::XM_PIDIV2, status.rotation.y, 0.0f });
 
+		SessionStateReader reader{ sessionManager };
+
 		// 初回は即座に合わせる
 		if (!isPositionInitialized)
 		{
@@ -45,6 +48,11 @@ void OtherEnemy::Update()
 
 			previousPosition = targetPosition;
 			previousRotation = targetRotation;
+
+			if (reader.TryGetState(StateTarget::Enemy(enemyId), "scale", scale))
+			{
+				transform.scale = Vec3::One() * scale;
+			}
 
 			isPositionInitialized = true;
 		}
@@ -63,8 +71,6 @@ void OtherEnemy::Update()
 
 		bool alive = true;
 		int32_t hp = 0;
-
-		SessionStateReader reader{ sessionManager };
 
 		/*if (reader.TryGetState(StateTarget::Enemy(enemyId), "hp", hp))
 		{

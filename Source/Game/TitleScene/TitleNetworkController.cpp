@@ -4,6 +4,8 @@
 #include <Game/Manager/SessionManager.h>
 #include <Game/Network/Protocols/JoinRoom.h>
 #include <Game/Network/Protocols/JoinOk.h>
+#include <Game/Network/Protocols/JoinNG.h>
+#include <Game/Network/Protocols/LobbyMembers.h>
 #include <Game/Manager/SessionManager.h>
 #include "../LobbyScene/LobbyScene.h"
 
@@ -31,14 +33,35 @@ void TitleNetworkController::Update()
 		    {
 			    if (_event.type == ENetTransport::EventType::Connected)
 			    {
+				    // ここ後で確認
 				    Protocol::JoinRoom message{};
-				    message.roomName = Get<SessionManager>().RefStatus().joinRoomName;
+				    message.roomName   = Get<SessionManager>().RefStatus().joinRoomName;
+				    message.playerName = Get<SessionManager>().RefStatus().name;
 				    networkSessionManager.SetCurrentState(CheckJoin);
 				    networkSessionManager.Send(message);
 				    networkSessionManager.Flush();
 			    }
 		    });
 		break;
+	case Connected:
+	{
+		if (networkSessionManager.IsJoinRequested())
+		{
+			VCU_LOG("Connected呼ばれてゆくぅ～");
+
+			Protocol::JoinRoom message{};
+			message.roomName   = Get<SessionManager>().RefStatus().joinRoomName;
+			message.playerName = Get<SessionManager>().RefStatus().name;
+			VCU_LOG("送信する名前: {}", message.playerName);
+			VCU_LOG("送信する合言葉: {}", message.roomName);
+
+			networkSessionManager.SetJoinRequested(false);
+			networkSessionManager.SetCurrentState(CheckJoin);
+			networkSessionManager.Send(message);
+			networkSessionManager.Flush();
+		}
+		break;
+	}
 	case CheckJoin:
 		networkSessionManager.Receive(
 		    [this, &converter, &networkSessionManager](const ENetTransport::Event& _event)
@@ -64,6 +87,39 @@ void TitleNetworkController::Update()
 
 				    // Get<SessionManager>().SetPlayerName(protocol.playerName);
 				    Get<SceneManager>().Move<LobbyScene>();
+				    break;
+			    }
+			    case ProtocolType::JoinNG:
+			    {
+				    Protocol::JoinNG protocol{};
+				    converter.ToMessage(_event.data, protocol);
+
+				    networkSessionManager.SetCurrentState(NetworkSessionManager::State::Connected);
+
+				    SessionManager& session = Get<SessionManager>();
+				    session.SetJoinError(protocol.errorTypes);
+				    for (int32_t error : protocol.errorTypes)
+				    {
+					    // エラーメッセージログ出す
+					    switch (static_cast<JoinError>(error))
+					    {
+					    case JoinError::NameDuplicate:
+						    VCU_LOG("プレイヤー名が重複しています");
+						    break;
+
+					    case JoinError::LobbyFull:
+						    VCU_LOG("ロビーが満員です");
+						    break;
+					    }
+				    }
+				    break;
+			    }
+			    case ProtocolType::LobbyMembers:
+			    {
+				    Protocol::LobbyMembers protocol{};
+				    converter.ToMessage(_event.data, protocol);
+
+				    Get<SessionManager>().SetMemberInfo(protocol.members);
 				    break;
 			    }
 			    default:
