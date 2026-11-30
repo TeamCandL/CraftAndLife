@@ -1,5 +1,6 @@
 #pragma once
 #include <Game/Game.h>
+#include <unordered_map>
 
 struct MiniMapData
 {
@@ -21,7 +22,6 @@ struct MiniMapData
 	GameObject objOtherPlayerController{};
 
 	GameObject objEnemyController{};
-
 	GameObject objOtherEnemyController{};
 
 	GameObject objPlayerIcon2{};
@@ -30,9 +30,11 @@ struct MiniMapData
 
 	std::vector<GameObject> points{};
 
-	// 敵アイコン管理
-	std::vector<GameObject> enemyIcons{};
-	std::vector<bool> enemyIconIsBoss{};
+	// 敵の固有IDとアイコンを紐付けて管理
+	std::unordered_map<int32_t, GameObject> enemyIcons{};
+
+	// 敵の固有IDとボス判定を紐付けて管理
+	std::unordered_map<int32_t, bool> enemyIconIsBoss{};
 };
 
 struct MiniMap : ObjectBase<MiniMapData>
