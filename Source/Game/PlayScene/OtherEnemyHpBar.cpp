@@ -41,7 +41,6 @@ void OtherEnemyHpBar::Update()
 	if (hp <= 0)
 	{
 		SetActive(false);
-		DestroyMe();
 	}
 }
 

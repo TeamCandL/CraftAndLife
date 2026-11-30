@@ -14,8 +14,8 @@ void OtherEnemyHpBarBg::Update()
 	if (!hpBar.IsActive())
 	{
 		OutputDebugStringA("OtherEnemyHpBar Inactive\n");
-		// SetActive(false);
 		DestroyMe();
+		GetScene().Destroy(ownerOtherEnemyHp);
 		return;
 	}
 }

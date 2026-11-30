@@ -330,8 +330,8 @@ void PlayNetworkController::Update()
 						    Get<AudioManager>().Play(impactSE);
 						    break;
 					    case ITEM_ID_PLAYER_ATTACK_TOOL:
-						    // 矢の着弾の音を鳴らす
-						    Get<AudioManager>().Play(toolDamagedSE);
+						    // ツール攻撃音（音量30%）
+						    Get<AudioManager>().Play(toolDamagedSE, 0.3f);
 						    break;
 					    default:
 						    // それ以外は音なし 他の人がアイテム拾ったときの音とかもできるよ
