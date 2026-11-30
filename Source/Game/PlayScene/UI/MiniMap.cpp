@@ -238,8 +238,9 @@ void MiniMap::Update()
 			// ボス判定
 			bool isBoss = otherEnemyController.IsBossEnemy(enemyId);
 
+			Transform* enemyTransform = TryGet<Transform>(objOtherEnemy);
 			// 敵位置
-			Vec3 enemyPosition = Get<Transform>(objOtherEnemy).position;
+			Vec3 enemyPosition = enemyTransform ? enemyTransform->position : Vec3{ 0, 0, 0 };
 
 			// アイコン更新
 			UpdateEnemyIcon(id, enemyPosition, isBoss, !enemy.Data().isDead);
