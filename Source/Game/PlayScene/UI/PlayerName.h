@@ -15,7 +15,7 @@ struct PlayerNameData
 	// 背景画像
 	Resource<Texture> texture{ "Image/UI/PlayerName_background.png" };
 
-	Component<UITransform> backgroundTransform{ Vec2::Zero(), Vec2{ 60, 60 }, UILayerOrder{}.WithUser(9999) };
+	Component<UITransform> backgroundTransform{ Vec2::Zero(), Vec2{ 60, 60 }, UILayerOrder{}.WithUser(0) };
 
 	Component<UIImage> image{ texture };
 
@@ -27,7 +27,7 @@ struct PlayerNameData
 		                     .WithFontAlignment(FontAlignment_Center) };
 
 	// 名前のテキスト
-	Component<UITransform> textTransform{ Vec2::Zero(), Vec2{ 207, 60 }, UILayerOrder{}.WithUser(10000) };
+	Component<UITransform> textTransform{ Vec2::Zero(), Vec2{ 207, 60 }, UILayerOrder{}.WithUser(0) };
 
 	Component<UIText> text{ font, Color::WHITE };
 
