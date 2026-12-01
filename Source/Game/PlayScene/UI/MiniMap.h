@@ -25,10 +25,7 @@ struct MiniMapData
 	GameObject objEnemyController{};
 	GameObject objOtherEnemyController{};
 
-	GameObject objPlayerIcon2{};
-	GameObject objPlayerIcon3{};
-	GameObject objPlayerIcon4{};
-
+	std::array<GameObject, 3> objOtherPlayerIcons{};
 	// プレイヤー名と味方アイコン番号を紐付けて管理
 	std::map<std::string, int> playerNameToIconSlot{};
 
@@ -39,6 +36,8 @@ struct MiniMapData
 
 	// 敵の固有IDとボス判定を紐付けて管理
 	std::unordered_map<int32_t, bool> enemyIconIsBoss{};
+
+	int counter{};
 };
 
 struct MiniMap : ObjectBase<MiniMapData>

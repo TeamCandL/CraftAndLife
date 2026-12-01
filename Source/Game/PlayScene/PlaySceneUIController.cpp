@@ -20,9 +20,6 @@
 #include "UI/BossName.h"
 #include "UI/BossHp.h"
 #include "UI/CraftUI.h"
-#include "UI/PlayerIcon2.h"
-#include "UI/PlayerIcon3.h"
-#include "UI/PlayerIcon4.h"
 #include "UI/ChatTextLog.h"
 #include "UI/TutorialUI.h"
 

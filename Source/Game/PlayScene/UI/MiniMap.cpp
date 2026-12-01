@@ -1,9 +1,7 @@
 #include "pch\pch.h"
 #include "MiniMap.h"
 #include "MiniMapPoint.h"
-#include "PlayerIcon2.h"
-#include "PlayerIcon3.h"
-#include "PlayerIcon4.h"
+#include "OtherPlayerIcon.h"
 
 #include "../OtherPlayer.h"
 #include "../OtherPlayerController.h"
@@ -37,14 +35,14 @@ void MiniMap::Start()
 	}
 
 	// 仲間プレイヤー用アイコン
-	objPlayerIcon2 = GetScene().Instantiate<PlayerIcon2>();
-	objPlayerIcon3 = GetScene().Instantiate<PlayerIcon3>();
-	objPlayerIcon4 = GetScene().Instantiate<PlayerIcon4>();
+	objOtherPlayerIcons[0] = GetScene().Instantiate<OtherPlayerIcon>();
+	objOtherPlayerIcons[1] = GetScene().Instantiate<OtherPlayerIcon>();
+	objOtherPlayerIcons[2] = GetScene().Instantiate<OtherPlayerIcon>();
 
 	// 初期状態では味方アイコンを非表示にする
-	Get<PlayerIcon2>(objPlayerIcon2).SetPosition(0.0f, 10000.0f);
-	Get<PlayerIcon3>(objPlayerIcon3).SetPosition(0.0f, 10000.0f);
-	Get<PlayerIcon4>(objPlayerIcon4).SetPosition(0.0f, 10000.0f);
+	Get<OtherPlayerIcon>(objOtherPlayerIcons[0]).SetActivePlayer(false);
+	Get<OtherPlayerIcon>(objOtherPlayerIcons[1]).SetActivePlayer(false);
+	Get<OtherPlayerIcon>(objOtherPlayerIcons[2]).SetActivePlayer(false);
 }
 
 void MiniMap::Update()
@@ -54,7 +52,9 @@ void MiniMap::Update()
 	// ----------------------------------------
 
 	if (objPlayer.IsEmpty())
+	{
 		return;
+	}
 
 	Transform& playerTransform = Get<Transform>(objPlayer);
 
@@ -81,70 +81,49 @@ void MiniMap::Update()
 		auto& controller   = Get<OtherPlayerController>(objOtherPlayerController);
 		auto& otherPlayers = controller.Data().nameToObjOtherPlayer;
 
-		// アイコンを非表示にする処理
-		auto HideIcon = [&](int slot)
-		{
-			switch (slot)
-			{
-			case 0:
-				Get<PlayerIcon2>(objPlayerIcon2).SetPosition(0.0f, 10000.0f);
-				break;
-
-			case 1:
-				Get<PlayerIcon3>(objPlayerIcon3).SetPosition(0.0f, 10000.0f);
-				break;
-
-			case 2:
-				Get<PlayerIcon4>(objPlayerIcon4).SetPosition(0.0f, 10000.0f);
-				break;
-			}
-		};
-
 		// 退出したプレイヤーのアイコン管理を解除
-		std::erase_if(
-		    playerNameToIconSlot,
-		    [&](const auto& entry)
-		    {
-			    if (otherPlayers.find(entry.first) == otherPlayers.end())
-			    {
-				    HideIcon(entry.second);
-				    return true;
-			    }
 
-			    return false;
-		    });
-
-		// 使用中のアイコン番号を確認
-		bool usedSlots[3]{};
-
-		for (const auto& [name, slot] : playerNameToIconSlot)
-		{
-			if (slot >= 0 && slot < 3)
-			{
-				usedSlots[slot] = true;
-			}
-		}
-
-		// 新しいプレイヤーに空いているアイコンを割り当てる
 		for (const auto& [name, playerSet] : otherPlayers)
 		{
-			if (playerNameToIconSlot.find(name) != playerNameToIconSlot.end())
+			if (playerNameToIconSlot.count(name) == 0)
 			{
-				continue;
+				playerNameToIconSlot[name] = counter++;
 			}
-
-			for (int slot = 0; slot < 3; ++slot)
-			{
-				if (!usedSlots[slot])
-				{
-					playerNameToIconSlot[name] = slot;
-					usedSlots[slot]            = true;
-					break;
-				}
-			}
+			Get<OtherPlayerIcon>(objOtherPlayerIcons[playerNameToIconSlot[name]])
+			    .SetActivePlayer(otherPlayers.find(name) != otherPlayers.end());
 		}
 
-		// プレイヤーごとにアイコンを更新
+		//	// 使用中のアイコン番号を確認
+		//	bool usedSlots[3]{};
+
+		//	for (const auto& [name, slot] : playerNameToIconSlot)
+		//	{
+		//		if (slot >= 0 && slot < 3)
+		//		{
+		//			usedSlots[slot] = true;
+		//		}
+		//	}
+
+		//	// 新しいプレイヤーに空いているアイコンを割り当てる
+		//	for (const auto& [name, playerSet] : otherPlayers)
+		//	{
+		//		if (playerNameToIconSlot.find(name) != playerNameToIconSlot.end())
+		//		{
+		//			continue;
+		//		}
+
+		//		for (int slot = 0; slot < 3; ++slot)
+		//		{
+		//			if (!usedSlots[slot])
+		//			{
+		//				playerNameToIconSlot[name] = slot;
+		//				usedSlots[slot]            = true;
+		//				break;
+		//			}
+		//		}
+		//	}
+
+		//	// プレイヤーごとにアイコンを更新
 		for (const auto& [name, playerSet] : otherPlayers)
 		{
 			auto slotIt = playerNameToIconSlot.find(name);
@@ -176,20 +155,7 @@ void MiniMap::Update()
 			float radius = std::min(distance * mapScale, maxRadius);
 			radius       = std::max(radius, 20.0f);
 
-			switch (slotIt->second)
-			{
-			case 0:
-				Get<PlayerIcon2>(objPlayerIcon2).SetPosition(iconAngle, radius);
-				break;
-
-			case 1:
-				Get<PlayerIcon3>(objPlayerIcon3).SetPosition(iconAngle, radius);
-				break;
-
-			case 2:
-				Get<PlayerIcon4>(objPlayerIcon4).SetPosition(iconAngle, radius);
-				break;
-			}
+			Get<OtherPlayerIcon>(objOtherPlayerIcons[slotIt->second]).SetPosition(iconAngle, radius);
 		}
 	}
 
@@ -197,7 +163,7 @@ void MiniMap::Update()
 	// 敵アイコンの共通更新処理
 	// ----------------------------------------
 
-	auto UpdateEnemyIcon = [&](int32_t enemyId, const Vec3& enemyPosition, bool isBoss, bool alive)
+	auto UpdateEnemyIcon = [&](int32_t enemyId, const Vec3& enemyPosition, bool isBoss, bool alive) -> void
 	{
 		auto iconIt = enemyIcons.find(enemyId);
 
