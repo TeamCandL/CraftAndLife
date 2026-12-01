@@ -67,14 +67,16 @@ void Enemy::Update()
 	SessionManager& session = Get<SessionManager>();
 	SessionStateReader readers{ session };
 
-	if (readers.TryGetState(StateTarget::Enemy(GetID()), "alive", alive))
-	{
-		if (!alive)
-		{
-			VCU_LOG("OtherEnemy ID:{} is dead. Destroying...", GetID());
+	bool sessionAlive = true;
 
-			hp = 0;
-			return;
+	if (readers.TryGetState(StateTarget::Enemy(GetID()), "alive", sessionAlive))
+	{
+		if (!sessionAlive)
+		{
+			VCU_LOG("Enemy ID:{} is dead. Starting death process...", GetID());
+
+			hp    = 0;
+			alive = false;
 		}
 	}
 
