@@ -575,6 +575,26 @@ void SessionManager::UpdateEnemies(
 	    });
 }
 
+void SessionManager::UpdateEnemy(
+    int32_t _enemyId,
+    int32_t _enemyType,
+    float _positionX,
+    float _positionY,
+    float _positionZ,
+    float _rotationX,
+    float _rotationY)
+{
+	auto& enemyStatus = inSessionStatus_.enemiesStatus[_enemyId];
+
+	enemyStatus.enemyType = _enemyType;
+
+	enemyStatus.position = Vec3{ _positionX, _positionY, _positionZ };
+
+	enemyStatus.rotation = Vec2{ _rotationX, _rotationY };
+
+	enemyStatus.hasReceivedEnemyInfo = true;
+}
+
 bool SessionManager::IsExistEnemy(
     int _enemyId) const
 {

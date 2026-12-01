@@ -1,161 +1,233 @@
 #include "pch\pch.h"
 #include "MiniMap.h"
 #include "MiniMapPoint.h"
-#include "OtherPlayerIcon.h"
 
-#include "../OtherPlayer.h"
-#include "../OtherPlayerController.h"
+#include "../Player.h"
+#include "../MainCamera.h"
+#include "../EnemyType.h"
 
-#include "../EnemyController.h"
-#include "../Enemy.h"
-#include "../OtherEnemyController.h"
-#include "../OtherEnemy.h"
+#include <Game/Manager/SessionManager.h>
+#include <Game/Manager/SessionManager/SessionStateReader.h>
 
+#include <algorithm>
+#include <cmath>
 #include <unordered_set>
+#include <utility>
+
+namespace
+{
+	constexpr float viewDistance = 50.0f;
+	constexpr float maxRadius    = 130.0f;
+	constexpr float mapScale     = maxRadius / viewDistance;
+
+	const Vec2 miniMapCenterPosition{ 1746, 174 };
+
+	constexpr float hiddenRadius = 10000.0f;
+
+	// ワールド座標からミニマップ上の位置を計算
+	void SetMapPosition(
+	    MiniMapPoint& point,
+	    const Vec3& targetPosition,
+	    const Vec3& playerPosition,
+	    const float playerAngle)
+	{
+		const float deltaX = targetPosition.x - playerPosition.x;
+		const float deltaZ = targetPosition.z - playerPosition.z;
+
+		const float distance = std::sqrt(deltaX * deltaX + deltaZ * deltaZ);
+
+		const float iconAngle = std::atan2(-deltaZ, deltaX) - playerAngle;
+
+		float radius = std::min(distance * mapScale, maxRadius);
+		radius       = std::max(radius, 20.0f);
+
+		point.SetPosition(iconAngle, radius);
+	}
+}  // namespace
 
 void MiniMap::Start()
 {
-	Vec2 centerPosition{ 1746, 174 };
+	// ----------------------------------------
+	// 東西南北のマークを生成
+	// ----------------------------------------
 
 	points.push_back(
-	    GetScene().Instantiate<MiniMapPoint>(Vec2{ 38, 38 }, "Image/UI/mini_map_east.png", centerPosition));
+	    GetScene().Instantiate<MiniMapPoint>(Vec2{ 38, 38 }, "Image/UI/mini_map_east.png", miniMapCenterPosition));
 
 	points.push_back(
-	    GetScene().Instantiate<MiniMapPoint>(Vec2{ 38, 38 }, "Image/UI/mini_map_south.png", centerPosition));
+	    GetScene().Instantiate<MiniMapPoint>(Vec2{ 38, 38 }, "Image/UI/mini_map_south.png", miniMapCenterPosition));
 
 	points.push_back(
-	    GetScene().Instantiate<MiniMapPoint>(Vec2{ 38, 38 }, "Image/UI/mini_map_west.png", centerPosition));
+	    GetScene().Instantiate<MiniMapPoint>(Vec2{ 38, 38 }, "Image/UI/mini_map_west.png", miniMapCenterPosition));
 
 	points.push_back(
-	    GetScene().Instantiate<MiniMapPoint>(Vec2{ 38, 38 }, "Image/UI/mini_map_north.png", centerPosition));
+	    GetScene().Instantiate<MiniMapPoint>(Vec2{ 38, 38 }, "Image/UI/mini_map_north.png", miniMapCenterPosition));
 
 	for (float angle = 0; angle < DirectX::XM_2PI; angle += DirectX::XM_PIDIV2)
 	{
-		Get<MiniMapPoint>(points[static_cast<int>(angle / DirectX::XM_PIDIV2)]).SetPosition(angle, 150);
+		Get<MiniMapPoint>(points[static_cast<int>(angle / DirectX::XM_PIDIV2)]).SetPosition(angle, 150.0f);
 	}
 
-	// 仲間プレイヤー用アイコン
-	objOtherPlayerIcons[0] = GetScene().Instantiate<OtherPlayerIcon>();
-	objOtherPlayerIcons[1] = GetScene().Instantiate<OtherPlayerIcon>();
-	objOtherPlayerIcons[2] = GetScene().Instantiate<OtherPlayerIcon>();
+	// ----------------------------------------
+	// 味方プレイヤー用アイコンを生成
+	// ----------------------------------------
 
-	// 初期状態では味方アイコンを非表示にする
-	Get<OtherPlayerIcon>(objOtherPlayerIcons[0]).SetActivePlayer(false);
-	Get<OtherPlayerIcon>(objOtherPlayerIcons[1]).SetActivePlayer(false);
-	Get<OtherPlayerIcon>(objOtherPlayerIcons[2]).SetActivePlayer(false);
+	for (int i = 0; i < 3; ++i)
+	{
+		objOtherPlayerIcons[i] =
+		    GetScene().Instantiate<MiniMapPoint>(Vec2{ 16, 16 }, "Image/UI/OtherPlayerIcon.png", miniMapCenterPosition);
+
+		Get<MiniMapPoint>(objOtherPlayerIcons[i]).SetPosition(0.0f, hiddenRadius);
+	}
 }
 
 void MiniMap::Update()
 {
 	// ----------------------------------------
-	// 自分のプレイヤーの情報を取得
+	// 自分のプレイヤー情報を取得
 	// ----------------------------------------
 
-	if (objPlayer.IsEmpty())
+	if (!objPlayer)
 	{
 		return;
 	}
 
-	Transform& playerTransform = Get<Transform>(objPlayer);
+	Player& player = Get<Player>(objPlayer);
 
-	Vec3 playerPosition = playerTransform.position;
-	Vec3 angles         = playerTransform.rotation.ToEuler();
+	const Vec3 playerPosition = player.GetPosition();
 
-	float playerAngle = angles.y;
+	// カメラのY角度を取得
+	const GameObject objMainCamera = player.Data().objMainCamera;
+
+	if (!objMainCamera)
+	{
+		return;
+	}
+
+	const float playerAngle = Get<MainCamera>(objMainCamera).GetAngleY();
+
+	SessionManager& sessionManager = Get<SessionManager>();
+
+	SessionStateReader reader{ sessionManager };
 
 	// ----------------------------------------
-	// 東西南北のマークを配置
+	// 東西南北のマークを更新
 	// ----------------------------------------
 
 	for (float angle = 0; angle < DirectX::XM_2PI; angle += DirectX::XM_PIDIV2)
 	{
-		Get<MiniMapPoint>(points[static_cast<int>(angle / DirectX::XM_PIDIV2)]).SetPosition(angle - playerAngle, 150);
+		Get<MiniMapPoint>(points[static_cast<int>(angle / DirectX::XM_PIDIV2)])
+		    .SetPosition(angle - playerAngle, 150.0f);
 	}
 
 	// ----------------------------------------
-	// 仲間プレイヤーのアイコン更新
+	// 味方プレイヤーの情報を取得
 	// ----------------------------------------
 
-	if (!objOtherPlayerController.IsEmpty())
+	std::vector<std::pair<std::string, Vec3>> otherPlayerPositions;
+
+	const std::string& selfName = sessionManager.RefStatus().name;
+
+	sessionManager.ForeachPlayerStatus(
+	    [&](const std::string& name, const InSessionStatus::PlayerStatus& status)
+	    {
+		    if (name == selfName)
+		    {
+			    return;
+		    }
+
+		    otherPlayerPositions.emplace_back(name, status.position);
+	    });
+
+	// ----------------------------------------
+	// 退出したプレイヤーのアイコン管理を解除
+	// ----------------------------------------
+
+	std::unordered_set<std::string> currentPlayerNames;
+
+	for (const auto& [name, position] : otherPlayerPositions)
 	{
-		auto& controller   = Get<OtherPlayerController>(objOtherPlayerController);
-		auto& otherPlayers = controller.Data().nameToObjOtherPlayer;
+		currentPlayerNames.insert(name);
+	}
 
-		// 退出したプレイヤーのアイコン管理を解除
-
-		for (const auto& [name, playerSet] : otherPlayers)
+	for (auto it = playerNameToIconSlot.begin(); it != playerNameToIconSlot.end();)
+	{
+		if (currentPlayerNames.find(it->first) == currentPlayerNames.end())
 		{
-			if (playerNameToIconSlot.count(name) == 0)
+			it = playerNameToIconSlot.erase(it);
+		}
+		else
+		{
+			++it;
+		}
+	}
+
+	// ----------------------------------------
+	// 使用中のアイコン番号を確認
+	// ----------------------------------------
+
+	bool usedSlots[3]{};
+
+	for (const auto& [name, slot] : playerNameToIconSlot)
+	{
+		if (slot >= 0 && slot < 3)
+		{
+			usedSlots[slot] = true;
+		}
+	}
+
+	// ----------------------------------------
+	// 味方プレイヤーのアイコンを更新
+	// ----------------------------------------
+
+	for (const auto& [name, position] : otherPlayerPositions)
+	{
+		auto slotIt = playerNameToIconSlot.find(name);
+
+		// 新しいプレイヤーに空いているアイコンを割り当てる
+		if (slotIt == playerNameToIconSlot.end())
+		{
+			int freeSlot = -1;
+
+			for (int slot = 0; slot < 3; ++slot)
 			{
-				playerNameToIconSlot[name] = counter++;
+				if (!usedSlots[slot])
+				{
+					freeSlot = slot;
+					break;
+				}
 			}
-			Get<OtherPlayerIcon>(objOtherPlayerIcons[playerNameToIconSlot[name]])
-			    .SetActivePlayer(otherPlayers.find(name) != otherPlayers.end());
+
+			if (freeSlot == -1)
+			{
+				continue;
+			}
+
+			playerNameToIconSlot[name] = freeSlot;
+			usedSlots[freeSlot]        = true;
+
+			slotIt = playerNameToIconSlot.find(name);
 		}
 
-		//	// 使用中のアイコン番号を確認
-		//	bool usedSlots[3]{};
+		const int slot = slotIt->second;
 
-		//	for (const auto& [name, slot] : playerNameToIconSlot)
-		//	{
-		//		if (slot >= 0 && slot < 3)
-		//		{
-		//			usedSlots[slot] = true;
-		//		}
-		//	}
-
-		//	// 新しいプレイヤーに空いているアイコンを割り当てる
-		//	for (const auto& [name, playerSet] : otherPlayers)
-		//	{
-		//		if (playerNameToIconSlot.find(name) != playerNameToIconSlot.end())
-		//		{
-		//			continue;
-		//		}
-
-		//		for (int slot = 0; slot < 3; ++slot)
-		//		{
-		//			if (!usedSlots[slot])
-		//			{
-		//				playerNameToIconSlot[name] = slot;
-		//				usedSlots[slot]            = true;
-		//				break;
-		//			}
-		//		}
-		//	}
-
-		//	// プレイヤーごとにアイコンを更新
-		for (const auto& [name, playerSet] : otherPlayers)
+		if (slot < 0 || slot >= 3)
 		{
-			auto slotIt = playerNameToIconSlot.find(name);
+			continue;
+		}
 
-			if (slotIt == playerNameToIconSlot.end())
-			{
-				continue;
-			}
+		SetMapPosition(Get<MiniMapPoint>(objOtherPlayerIcons[slot]), position, playerPosition, playerAngle);
+	}
 
-			// 一時的に取得できない場合は前の表示位置を維持
-			if (!playerSet.objBody)
-			{
-				continue;
-			}
+	// ----------------------------------------
+	// 使用していない味方アイコンを非表示
+	// ----------------------------------------
 
-			Vec3 otherPosition = Get<OtherPlayer>(playerSet.objBody).GetPosition();
-
-			float deltaX = otherPosition.x - playerPosition.x;
-			float deltaZ = otherPosition.z - playerPosition.z;
-
-			float distance = std::sqrt(deltaX * deltaX + deltaZ * deltaZ);
-
-			float iconAngle = std::atan2(-deltaZ, deltaX) - playerAngle;
-
-			constexpr float viewDistance = 50.0f;
-			constexpr float maxRadius    = 130.0f;
-			constexpr float mapScale     = maxRadius / viewDistance;
-
-			float radius = std::min(distance * mapScale, maxRadius);
-			radius       = std::max(radius, 20.0f);
-
-			Get<OtherPlayerIcon>(objOtherPlayerIcons[slotIt->second]).SetPosition(iconAngle, radius);
+	for (int slot = 0; slot < 3; ++slot)
+	{
+		if (!usedSlots[slot])
+		{
+			Get<MiniMapPoint>(objOtherPlayerIcons[slot]).SetPosition(0.0f, hiddenRadius);
 		}
 	}
 
@@ -163,160 +235,93 @@ void MiniMap::Update()
 	// 敵アイコンの共通更新処理
 	// ----------------------------------------
 
-	auto UpdateEnemyIcon = [&](int32_t enemyId, const Vec3& enemyPosition, bool isBoss, bool alive) -> void
-	{
-		auto iconIt = enemyIcons.find(enemyId);
+	std::unordered_set<int32_t> deadEnemyIds;
 
-		// 死亡した敵は非表示
-		if (!alive)
+	sessionManager.ForeachEnemyStatus(
+	    [&](int enemyId, const InSessionStatus::EnemyStatus& enemyStatus)
+	    {
+		    const int32_t id = static_cast<int32_t>(enemyId);
+
+		    // 敵の生存状態を取得
+		    bool alive = false;
+
+		    // ステートがまだ登録されていない敵は処理しない
+		    if (!reader.TryGetState(StateTarget::Enemy(id), "alive", alive))
+		    {
+			    return;
+		    }
+
+		    // 死亡している敵は削除対象にする
+		    if (!alive)
+		    {
+			    deadEnemyIds.insert(id);
+			    return;
+		    }
+
+		    // Dragonだけをボスとして扱う
+		    const bool isBoss = enemyStatus.enemyType == static_cast<int32_t>(EnemyType::Dragon);
+
+		    auto iconIt = enemyIcons.find(id);
+
+		    // ボスと通常敵でアイコンの種類が変わった場合
+		    if (iconIt != enemyIcons.end())
+		    {
+			    auto bossIt = enemyIconIsBoss.find(id);
+
+			    if (bossIt != enemyIconIsBoss.end() && bossIt->second != isBoss)
+			    {
+				    if (iconIt->second)
+				    {
+					    GetScene().Destroy(iconIt->second);
+				    }
+
+				    enemyIcons.erase(iconIt);
+				    enemyIconIsBoss.erase(id);
+
+				    iconIt = enemyIcons.end();
+			    }
+		    }
+
+		    // アイコンが未生成、または削除済みなら生成
+		    if (iconIt == enemyIcons.end() || !iconIt->second)
+		    {
+			    const std::string imagePath = isBoss ? "Image/UI/BossIcon.png" : "Image/UI/EnemyIcon.png";
+
+			    const Vec2 iconSize = isBoss ? Vec2{ 55, 49 } : Vec2{ 16, 16 };
+
+			    GameObject icon = GetScene().Instantiate<MiniMapPoint>(iconSize, imagePath, miniMapCenterPosition);
+
+			    enemyIcons[id]      = icon;
+			    enemyIconIsBoss[id] = isBoss;
+
+			    iconIt = enemyIcons.find(id);
+		    }
+
+		    // 敵アイコンの位置を更新
+		    SetMapPosition(Get<MiniMapPoint>(iconIt->second), enemyStatus.position, playerPosition, playerAngle);
+	    });
+
+	// ----------------------------------------
+	// 死亡した敵のアイコンを削除
+	// ----------------------------------------
+
+	for (const int32_t id : deadEnemyIds)
+	{
+		auto it = enemyIcons.find(id);
+
+		if (it != enemyIcons.end())
 		{
-			if (iconIt != enemyIcons.end() && !iconIt->second.IsEmpty())
+			if (it->second)
 			{
-				Get<MiniMapPoint>(iconIt->second).SetPosition(0.0f, 10000.0f);
+				GetScene().Destroy(it->second);
 			}
 
-			return;
+			enemyIcons.erase(it);
 		}
 
-		// ボスと通常敵でアイコンの種類が変わった場合
-		if (iconIt != enemyIcons.end())
-		{
-			auto bossIt = enemyIconIsBoss.find(enemyId);
-
-			if (bossIt != enemyIconIsBoss.end() && bossIt->second != isBoss)
-			{
-				if (!iconIt->second.IsEmpty())
-				{
-					GetScene().Destroy(iconIt->second);
-				}
-
-				enemyIcons.erase(iconIt);
-				enemyIconIsBoss.erase(enemyId);
-
-				iconIt = enemyIcons.end();
-			}
-		}
-
-		// アイコンが未生成なら生成
-		if (iconIt == enemyIcons.end() || iconIt->second.IsEmpty())
-		{
-			std::string imagePath = isBoss ? "Image/UI/BossIcon.png" : "Image/UI/EnemyIcon.png";
-
-			Vec2 iconSize = isBoss ? Vec2{ 55, 49 } : Vec2{ 16, 16 };
-
-			GameObject icon = GetScene().Instantiate<MiniMapPoint>(iconSize, imagePath, Vec2{ 1746, 174 });
-
-			enemyIcons[enemyId]      = icon;
-			enemyIconIsBoss[enemyId] = isBoss;
-
-			iconIt = enemyIcons.find(enemyId);
-		}
-
-		// プレイヤーからの距離と方向
-		float deltaX = enemyPosition.x - playerPosition.x;
-		float deltaZ = enemyPosition.z - playerPosition.z;
-
-		float distance = std::sqrt(deltaX * deltaX + deltaZ * deltaZ);
-
-		float iconAngle = std::atan2(-deltaZ, deltaX) - playerAngle;
-
-		// ミニマップ表示範囲
-		constexpr float viewDistance = 50.0f;
-		constexpr float maxRadius    = 130.0f;
-		constexpr float mapScale     = maxRadius / viewDistance;
-
-		float radius = std::min(distance * mapScale, maxRadius);
-		radius       = std::max(radius, 20.0f);
-
-		// アイコン配置
-		Get<MiniMapPoint>(iconIt->second).SetPosition(iconAngle, radius);
-	};
-
-	// ----------------------------------------
-	// 今フレーム確認できた敵ID
-	// ----------------------------------------
-
-	std::unordered_set<int32_t> seenEnemyIds;
-
-	// ----------------------------------------
-	// ホスト側：EnemyControllerから敵を取得
-	// ----------------------------------------
-
-	if (!Data().objEnemyController.IsEmpty())
-	{
-		auto& enemyController = Get<EnemyController>(Data().objEnemyController);
-
-		auto& allEnemies = enemyController.Data().allAliveEnemies;
-
-		VCU_LOG("ミニマップ：取得した生存敵数 = {}", allEnemies.size());
-
-		for (GameObject objEnemy : allEnemies)
-		{
-			if (!objEnemy)
-				continue;
-
-			Enemy& enemy = Get<Enemy>(objEnemy);
-
-			int32_t enemyId = enemy.GetID();
-
-			seenEnemyIds.insert(enemyId);
-
-			UpdateEnemyIcon(enemyId, enemy.GetPosition(), enemy.Data().isBoss, enemy.Data().alive);
-		}
-	}
-
-	// ----------------------------------------
-	// ゲスト側：OtherEnemyControllerから敵を取得
-	// ----------------------------------------
-
-	else if (!Data().objOtherEnemyController.IsEmpty())
-	{
-		auto& otherEnemyController = Get<OtherEnemyController>(Data().objOtherEnemyController);
-
-		auto& otherEnemies = otherEnemyController.Data().idToObjOtherEnemy;
-
-		for (auto& [enemyId, objOtherEnemy] : otherEnemies)
-		{
-			if (!objOtherEnemy)
-				continue;
-
-			OtherEnemy& enemy = Get<OtherEnemy>(objOtherEnemy);
-
-			int32_t id = static_cast<int32_t>(enemyId);
-
-			seenEnemyIds.insert(id);
-
-			// ボス判定
-			bool isBoss = otherEnemyController.IsBossEnemy(enemyId);
-
-			Transform* enemyTransform = TryGet<Transform>(objOtherEnemy);
-			// 敵位置
-			Vec3 enemyPosition = enemyTransform ? enemyTransform->position : Vec3{ 0, 0, 0 };
-
-			// アイコン更新
-			UpdateEnemyIcon(id, enemyPosition, isBoss, !enemy.Data().isDead);
-		}
-	}
-
-	// ----------------------------------------
-	// 今フレーム確認できなかった敵を非表示
-	// ----------------------------------------
-
-	for (auto& [enemyId, icon] : enemyIcons)
-	{
-		if (seenEnemyIds.find(enemyId) == seenEnemyIds.end())
-		{
-			if (!icon.IsEmpty())
-			{
-				Get<MiniMapPoint>(icon).SetPosition(0.0f, 10000.0f);
-			}
-		}
+		enemyIconIsBoss.erase(id);
 	}
 }
-
-// ----------------------------------------
-// EnemyController受け取り
-// ----------------------------------------
 
 void MiniMap::SetEnemyController(
     GameObject obj)
@@ -324,12 +329,8 @@ void MiniMap::SetEnemyController(
 	Data().objEnemyController = obj;
 }
 
-// ----------------------------------------
-// OtherEnemyController受け取り
-// ----------------------------------------
-
 void MiniMap::SetOtherEnemyController(
     GameObject obj)
 {
-	Data().objOtherEnemyController = obj;
+	// SessionManagerから敵情報を取得するため使用しない
 }

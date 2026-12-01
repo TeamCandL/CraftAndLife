@@ -1,7 +1,12 @@
+
 #pragma once
+
 #include <Game/Game.h>
+#include <array>
+#include <cstdint>
+#include <string>
 #include <unordered_map>
-#include <map>
+#include <vector>
 
 struct MiniMapData
 {
@@ -22,14 +27,14 @@ struct MiniMapData
 	GameObject objPlayer{};
 	GameObject objOtherPlayerController{};
 
-	GameObject objEnemyController{};
-	GameObject objOtherEnemyController{};
-
-	std::array<GameObject, 3> objOtherPlayerIcons{};
-	// プレイヤー名と味方アイコン番号を紐付けて管理
-	std::map<std::string, int> playerNameToIconSlot{};
-
+	// 東西南北のマーク
 	std::vector<GameObject> points{};
+
+	// 味方プレイヤーのアイコン
+	std::array<GameObject, 3> objOtherPlayerIcons{};
+
+	// プレイヤー名と味方アイコン番号を紐付けて管理
+	std::unordered_map<std::string, int> playerNameToIconSlot{};
 
 	// 敵の固有IDとアイコンを紐付けて管理
 	std::unordered_map<int32_t, GameObject> enemyIcons{};
@@ -37,7 +42,8 @@ struct MiniMapData
 	// 敵の固有IDとボス判定を紐付けて管理
 	std::unordered_map<int32_t, bool> enemyIconIsBoss{};
 
-	int counter{};
+	// ホスト側の敵管理オブジェクト
+	GameObject objEnemyController{};
 };
 
 struct MiniMap : ObjectBase<MiniMapData>
@@ -46,8 +52,6 @@ struct MiniMap : ObjectBase<MiniMapData>
 
 	void Start() override;
 	void Update() override;
-
 	void SetEnemyController(GameObject obj);
-
 	void SetOtherEnemyController(GameObject obj);
 };

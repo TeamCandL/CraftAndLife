@@ -168,6 +168,22 @@ void PlayNetworkController::Update()
 
 				    break;
 			    }
+			    case ProtocolType::UpdateEnemy:
+			    {
+				    Protocol::UpdateEnemy enemyMessage{};
+				    converter.ToMessage(_event.data, enemyMessage);
+
+				    Get<SessionManager>().UpdateEnemy(
+				        enemyMessage.enemyId,
+				        enemyMessage.enemyType,
+				        enemyMessage.positionX,
+				        enemyMessage.positionY,
+				        enemyMessage.positionZ,
+				        enemyMessage.rotationX,
+				        enemyMessage.rotationY);
+
+				    break;
+			    }
 			    case ProtocolType::UpdateEnemyDamage:
 			    {
 				    Protocol::UpdateEnemyDamage message{};
@@ -532,6 +548,16 @@ void PlayNetworkController::Update()
 					    enemy.enemyPosition.y,
 					    enemy.enemyPosition.z);
 
+					// ホスト自身のSessionManagerにも敵情報を登録
+					Get<SessionManager>().UpdateEnemy(
+					    enemyMessage.enemyId,
+					    enemyMessage.enemyType,
+					    enemyMessage.positionX,
+					    enemyMessage.positionY,
+					    enemyMessage.positionZ,
+					    enemyMessage.rotationX,
+					    enemyMessage.rotationY);
+
 					networkSessionManager.Send(enemyMessage);
 				}
 				// vectorからsizedBufferに変換
@@ -623,6 +649,12 @@ void PlayNetworkController::Update()
 
 					for (size_t i = 0; i < values.size(); ++i)
 						enemyStateMessage.values[i] = values[i];
+
+					// ホスト自身のSessionManagerにも敵ステートを登録
+					Get<SessionManager>().UpdateEnemyStates(
+					    enemyStateMessage.enemyStateIds,
+					    enemyStateMessage.stateName,
+					    enemyStateMessage.values);
 
 					networkSessionManager.Send(enemyStateMessage);
 
