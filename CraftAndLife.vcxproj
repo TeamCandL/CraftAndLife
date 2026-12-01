@@ -903,6 +903,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\PlayScene\UI\Gauge4.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\HarvestableGauge.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\HotBar.h" />
+    <ClInclude Include="Source\Game\PlayScene\UI\IMiniMapIcon.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\ListBox.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\MiniMap.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\MiniMapPoint.h" />
