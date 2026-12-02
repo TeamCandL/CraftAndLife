@@ -563,7 +563,7 @@ void Enemy::UpdateDeathAnimation()
 		if (shrinkProgress >= 1.0f)
 		{
 			DropItem();
-			DestroyMe();
+			SetActive(false);
 		}
 	}
 }

@@ -368,6 +368,16 @@ struct Enemy : ObjectBase<EnemyData>
 	{
 		alive = alive_;
 	}
+	/// @brief	生存状態の取得
+	/// @return
+	bool IsAlive() const
+	{
+		return alive;
+	}
+	bool IsBoss() const
+	{
+		return isBoss;
+	}
 	/// @brief アニメーション再生(仮)
 	/// @param animIndex_ アニメーション番号
 	/// @param state_ アニメーションの状態

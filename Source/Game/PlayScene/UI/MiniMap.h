@@ -24,6 +24,9 @@ struct MiniMapData
 
 	Component<UIImage> image{ texture };
 
+	Vec3 playerPosition{};
+	Vec3 angles{};
+
 	GameObject objPlayer{};
 	GameObject objOtherPlayerController{};
 
@@ -44,6 +47,7 @@ struct MiniMapData
 
 	// ホスト側の敵管理オブジェクト
 	GameObject objEnemyController{};
+	GameObject objOtherEnemyController{};
 };
 
 struct MiniMap : ObjectBase<MiniMapData>
@@ -52,6 +56,13 @@ struct MiniMap : ObjectBase<MiniMapData>
 
 	void Start() override;
 	void Update() override;
-	void SetEnemyController(GameObject obj);
-	void SetOtherEnemyController(GameObject obj);
+	/// @brief 敵アイコン更新処理
+	/// @param _id 敵ID
+	/// @param _pos 敵の位置座標
+	/// @param _isBoss 対象がボスか
+	/// @param _isAlive 対象が生きているか
+	void UpdateEnemyIcon(int32_t enemyId, const Vec3& position, bool _isBoss, bool _isAlive);
+
+	void SetEnemyController(GameObject _objEnemyController);
+	void SetOtherEnemyController(GameObject _objOtherEnemyController);
 };
