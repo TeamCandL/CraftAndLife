@@ -1079,6 +1079,7 @@ pre-commit install</Command>
     <None Include="Resource\ConnectionConfig.json" />
     <None Include="Resource\Shader\Camera.hlsli" />
     <None Include="Resource\Shader\Material\DebugOBBMaterial.hlsli" />
+    <None Include="Resource\Shader\Material\FogMaterial.hlsli" />
     <None Include="Resource\Shader\Material\LightMaterial.hlsli" />
     <None Include="Resource\Shader\Material\ModelMaterial.hlsli" />
     <None Include="Resource\Shader\Material\ShadowMapMaterial.hlsli" />
