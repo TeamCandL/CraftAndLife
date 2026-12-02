@@ -2157,6 +2157,7 @@
       <Filter>ヘッダー ファイル</Filter>
     </None>
     <None Include="Resource\Shader\Material\UIImageCircleMaterial.hlsli" />
+    <None Include="Resource\Shader\Material\FogMaterial.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Resource\Resource.rc">
