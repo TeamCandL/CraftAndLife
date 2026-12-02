@@ -254,6 +254,7 @@ void MiniMap::Update()
 		    // 死亡している敵は削除対象にする
 		    if (!alive)
 		    {
+			    Get<IssueManager>().Error(L"敵消えたよ！");
 			    deadEnemyIds.insert(id);
 			    return;
 		    }

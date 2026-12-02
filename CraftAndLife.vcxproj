@@ -456,6 +456,7 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\LobbyScene\LobbyUI.cpp" />
     <ClCompile Include="Source\Game\LobbyScene\MemberElement.cpp" />
     <ClCompile Include="Source\Game\LobbyScene\MemberList.cpp" />
+    <ClCompile Include="Source\Game\Manager\FogManager.cpp" />
     <ClCompile Include="Source\Game\Manager\SessionManager.cpp" />
     <ClCompile Include="Source\Game\Manager\SessionManager\SessionStateReader.cpp" />
     <ClCompile Include="Source\Game\MapTestScene\MapTestScene.cpp" />
@@ -786,6 +787,8 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\Component\UI\UIWorldBinder.h" />
     <ClInclude Include="Source\Game\LobbyScene\LobbyPlayerRoleSelectButton.h" />
     <ClInclude Include="Source\Game\LobbyScene\LobbyUI.h" />
+    <ClInclude Include="Source\Game\Manager\FogManager.h" />
+    <ClInclude Include="Source\Game\Manager\FogManager\FogMaterial.h" />
     <ClInclude Include="Source\Game\Manager\SessionManager\SessionStateReader.h" />
     <ClInclude Include="Source\Game\Manager\SessionManager\StateTarget.h" />
     <ClInclude Include="Source\Game\MapTestScene\MapTestScene.h" />
