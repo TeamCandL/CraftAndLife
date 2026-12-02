@@ -3,8 +3,8 @@
 
 void FogManager::Update()
 {
-	/*Dx11Manager dx11Manager = MaterialRegistry::AddOrGet<>()
-	Get<>().Set*/
+	Dx11Manager& dx11Manager = ManagerRegistry::Ref<Dx11Manager>();
+	dx11Manager.SetMaterial(fogMaterial);
 }
 
 void FogManager::Release() {}
