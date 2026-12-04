@@ -541,8 +541,6 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\PlayScene\UI\HarvestableGauge.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\HotBar.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\ListBox.cpp" />
-    <ClCompile Include="Source\Game\PlayScene\UI\MiniMap.cpp" />
-    <ClCompile Include="Source\Game\PlayScene\UI\MiniMapPoint.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\MyGauge.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\MyName.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\Name1.cpp" />
@@ -908,8 +906,6 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\PlayScene\UI\HotBar.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\IMiniMapIcon.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\ListBox.h" />
-    <ClInclude Include="Source\Game\PlayScene\UI\MiniMap.h" />
-    <ClInclude Include="Source\Game\PlayScene\UI\MiniMapPoint.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\MyGauge.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\MyName.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\Name1.h" />

@@ -1,6 +1,5 @@
 #include "HotBar.h"
 #include "pch\pch.h"
-#include "MiniMapPoint.h"
 #include <Game/System/AbstructInputSystem.h>
 #include <Game/Manager/AudioManager.h>
 
