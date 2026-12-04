@@ -1,6 +1,6 @@
 #include "pch\pch.h"
-#include "MiniMap.h"
-#include "MiniMapPoint.h"
+#include "OldMiniMap.h"
+#include "OldMiniMapPoint.h"
 #include "OtherPlayerIcon.h"
 
 #include "../OtherPlayer.h"
@@ -15,25 +15,22 @@
 
 #include <unordered_set>
 
-void MiniMap::Start()
+void OldMiniMap::Start()
 {
 	Vec2 centerPosition{ 1746, 174 };
 
 	points.push_back(
-	    GetScene().Instantiate<MiniMapPoint>(Vec2{ 38, 38 }, "Image/UI/mini_map_east.png", centerPosition));
-
+	    GetScene().Instantiate<OldMiniMapPoint>(Vec2{ 38, 38 }, "Image/UI/mini_map_east.png", centerPosition));
 	points.push_back(
-	    GetScene().Instantiate<MiniMapPoint>(Vec2{ 38, 38 }, "Image/UI/mini_map_south.png", centerPosition));
-
+	    GetScene().Instantiate<OldMiniMapPoint>(Vec2{ 38, 38 }, "Image/UI/mini_map_south.png", centerPosition));
 	points.push_back(
-	    GetScene().Instantiate<MiniMapPoint>(Vec2{ 38, 38 }, "Image/UI/mini_map_west.png", centerPosition));
-
+	    GetScene().Instantiate<OldMiniMapPoint>(Vec2{ 38, 38 }, "Image/UI/mini_map_west.png", centerPosition));
 	points.push_back(
-	    GetScene().Instantiate<MiniMapPoint>(Vec2{ 38, 38 }, "Image/UI/mini_map_north.png", centerPosition));
+	    GetScene().Instantiate<OldMiniMapPoint>(Vec2{ 38, 38 }, "Image/UI/mini_map_north.png", centerPosition));
 
 	for (float angle = 0; angle < DirectX::XM_2PI; angle += DirectX::XM_PIDIV2)
 	{
-		Get<MiniMapPoint>(points[static_cast<int>(angle / DirectX::XM_PIDIV2)]).SetPosition(angle, 150);
+		Get<OldMiniMapPoint>(points[static_cast<int>(angle / DirectX::XM_PIDIV2)]).SetPosition(angle, 150);
 	}
 
 	// 仲間プレイヤー用アイコン
@@ -47,7 +44,7 @@ void MiniMap::Start()
 	Get<OtherPlayerIcon>(objOtherPlayerIcons[2]).SetActivePlayer(false);
 }
 
-void MiniMap::Update()
+void OldMiniMap::Update()
 {
 	// ----------------------------------------
 	// 自分のプレイヤーの情報を取得
@@ -69,7 +66,7 @@ void MiniMap::Update()
 
 	for (float angle = 0; angle < DirectX::XM_2PI; angle += DirectX::XM_PIDIV2)
 	{
-		Get<MiniMapPoint>(points[static_cast<int>(angle / DirectX::XM_PIDIV2)]).SetPosition(angle - angles.y, 150);
+		Get<OldMiniMapPoint>(points[static_cast<int>(angle / DirectX::XM_PIDIV2)]).SetPosition(angle - angles.y, 150);
 	}
 
 	// ----------------------------------------
@@ -245,7 +242,7 @@ void MiniMap::Update()
 	//	{
 	//		if (!icon.IsEmpty())
 	//		{
-	//			Get<MiniMapPoint>(icon).SetPosition(0.0f, 10000.0f);
+	//			Get<OldMiniMapPoint>(icon).SetPosition(0.0f, 10000.0f);
 	//		}
 	//	}
 	// }
@@ -255,7 +252,7 @@ void MiniMap::Update()
 // EnemyController受け取り
 // ----------------------------------------
 
-void MiniMap::SetEnemyController(
+void OldMiniMap::SetEnemyController(
     GameObject obj)
 {
 	Data().objEnemyController = obj;
@@ -265,7 +262,7 @@ void MiniMap::SetEnemyController(
 // OtherEnemyController受け取り
 // ----------------------------------------
 
-void MiniMap::SetOtherEnemyController(
+void OldMiniMap::SetOtherEnemyController(
     GameObject obj)
 {
 	Data().objOtherEnemyController = obj;
@@ -275,7 +272,7 @@ void MiniMap::SetOtherEnemyController(
 // 敵アイコンの共通更新処理
 // ----------------------------------------
 
-void MiniMap::UpdateEnemyIcon(
+void OldMiniMap::UpdateEnemyIcon(
     int32_t enemyId,
     const Vec3& enemyPosition,
     bool isBoss,
@@ -284,7 +281,7 @@ void MiniMap::UpdateEnemyIcon(
 	if (!isAlive)
 	{
 		VCU_LOG("ミニマップ：敵アイコン削除 enemyId = {}, isBoss = {}", enemyId, isBoss);
-		Get<MiniMapPoint>(enemyIcons[enemyId]).SetPosition(0.0f, -1000000);
+		Get<OldMiniMapPoint>(enemyIcons[enemyId]).SetPosition(0.0f, -1000000);
 		enemyIcons.erase(enemyId);
 		return;
 	}
@@ -317,7 +314,7 @@ void MiniMap::UpdateEnemyIcon(
 
 		Vec2 iconSize = isBoss ? Vec2{ 55, 49 } : Vec2{ 16, 16 };
 
-		enemyIcons[enemyId]      = GetScene().Instantiate<MiniMapPoint>(iconSize, imagePath, Vec2{ 1746, 174 });
+		enemyIcons[enemyId]      = GetScene().Instantiate<OldMiniMapPoint>(iconSize, imagePath, Vec2{ 1746, 174 });
 		enemyIconIsBoss[enemyId] = isBoss;
 
 		iconIt = enemyIcons.find(enemyId);
@@ -341,5 +338,5 @@ void MiniMap::UpdateEnemyIcon(
 	radius       = std::max(radius, 20.0f);
 
 	// アイコン配置
-	Get<MiniMapPoint>(iconIt->second).SetPosition(iconAngle, radius);
+	Get<OldMiniMapPoint>(iconIt->second).SetPosition(iconAngle, radius);
 };

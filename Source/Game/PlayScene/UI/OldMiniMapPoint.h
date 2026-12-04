@@ -2,9 +2,9 @@
 #include <Game/Game.h>
 
 /// @brief ミニマップ上のポイントマークのデータ
-struct MiniMapPointData
+struct OldMiniMapPointData
 {
-	MiniMapPointData(
+	OldMiniMapPointData(
 	    const Vec2 _imageSize,
 	    const std::string& _imagePath,
 	    const Vec2 _miniMapCenterPosition) :
@@ -20,9 +20,9 @@ struct MiniMapPointData
 };
 
 /// @brief ミニマップ上のポイントマーク
-struct MiniMapPoint : ObjectBase<MiniMapPointData>
+struct MiniMapPoint : ObjectBase<OldMiniMapPointData>
 {
-	using ObjectBase<MiniMapPointData>::ObjectBase;
+	using ObjectBase<OldMiniMapPointData>::ObjectBase;
 	/// @brief 極座標系でミニマップ上の座標を指定する
 	/// @param _angle 角度
 	/// @param _radius 半径(ミニマップから画像の中心まで)

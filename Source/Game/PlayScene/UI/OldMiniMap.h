@@ -8,9 +8,9 @@
 #include <unordered_map>
 #include <vector>
 
-struct MiniMapData
+struct OldMiniMapData
 {
-	MiniMapData(
+	OldMiniMapData(
 	    GameObject _objPlayer,
 	    GameObject _objOtherPlayerController)
 	{
@@ -50,9 +50,9 @@ struct MiniMapData
 	GameObject objOtherEnemyController{};
 };
 
-struct MiniMap : ObjectBase<MiniMapData>
+struct MiniMap : ObjectBase<OldMiniMapData>
 {
-	using ObjectBase<MiniMapData>::ObjectBase;
+	using ObjectBase<OldMiniMapData>::ObjectBase;
 
 	void Start() override;
 	void Update() override;
