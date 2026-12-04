@@ -801,6 +801,7 @@ void Player::RegisterStates(
 	registry.Register("hp", hp);
 	registry.Register("helthState", helthState);
 	registry.Register("animIndex", animIndex);
+	registry.Register("animSpeed", animSpeed);
 }
 
 Vec3 Player::GetPosition() const

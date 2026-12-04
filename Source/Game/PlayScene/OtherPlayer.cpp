@@ -202,6 +202,12 @@ void OtherPlayer::Update()
 	//	reader.TryGetState(target, "animIndex", animIndex);
 	// }
 
+	if (!isDead)
+	{
+		reader.TryGetState(target, "animIndex", animIndex);
+		reader.TryGetState(target, "animSpeed", animSpeed);
+	}
+
 	// =====================================
 	// 死亡アニメーション
 	// =====================================
