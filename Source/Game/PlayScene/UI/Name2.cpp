@@ -9,7 +9,7 @@ void Name2::Update()
 {
 	SessionManager& sessionManager = Get<SessionManager>();
 
-	// ヒーラーのプレイヤーIDを取得
+	// タンクのプレイヤーIDを取得
 	int32_t playerId = -1;
 
 	for (const int32_t id : sessionManager.RefStatus().memberId)

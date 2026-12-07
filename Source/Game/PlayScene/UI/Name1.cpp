@@ -9,14 +9,14 @@ void Name1::Update()
 {
 	SessionManager& sessionManager = Get<SessionManager>();
 
-	// ヒーラーのプレイヤーIDを取得
+	// ファイターのプレイヤーIDを取得
 	int32_t playerId = -1;
 
 	for (const int32_t id : sessionManager.RefStatus().memberId)
 	{
 		int32_t roleId = -1;
 
-		if (sessionManager.TryGetPlayerRole(id, roleId) && roleId == PlayerJobType_Healer)
+		if (sessionManager.TryGetPlayerRole(id, roleId) && roleId == PlayerJobType_Fighter)
 		{
 			playerId = id;
 			break;

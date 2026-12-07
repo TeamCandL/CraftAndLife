@@ -24,6 +24,7 @@
 #include <shigaLibrary/SgRandom.h>
 #include <Game/PlayScene/ClearFade.h>
 #include <Game/Common/EffectObject.h>
+#include "Gift/GiftRequestSelector.h"
 
 void Player::Start()
 {
@@ -204,6 +205,9 @@ void Player::Update()
 	// プレイヤーの更新処理
 	Get<IPlayerController>(objPlayerController).Update(Data());
 
+	// カメラが操作可能かをセットする
+	Get<IMainCamera>(objMainCamera).SetActiveControl(!IsShownGiftRequestSelector());
+
 	// カメラの更新処理
 	Get<IMainCamera>(objMainCamera).UpdatePositionFromTarget(this->ToGameObject());
 
@@ -234,8 +238,8 @@ void Player::Update()
 	if (isOpenCraftUI == false)
 	{
 		HotBar& hotbar = Get<HotBar>(objHotbar);
-		// 選択スロットのアイテムを投げ捨てる
-		if (Get<AbstructInputSystem>().GetPlayerInput()->IsInteractBegin())
+		// 選択スロットのアイテムを投げ捨てる ギフトリクエスト選択がされていない状態なら可能！
+		if (Get<AbstructInputSystem>().GetPlayerInput()->IsInteractBegin() && !IsShownGiftRequestSelector())
 		{
 			if (hotbar.CanRemoveSelectedItem())
 			{
@@ -272,6 +276,8 @@ void Player::Update()
 	{
 		Respawn(maxHP);
 	}
+
+	UpdateGiftRequestSelector();
 
 	if (!objJobController.IsEmpty())
 	{
@@ -779,14 +785,20 @@ void Player::GiveItem(
 		// エフェクト再生していく
 		// ダメージエンティティからプレイヤーへの方向を取得。Y成分を除いた水平方向。
 		Vec3 horizontalMask{ 1, 0, 1 };
-		Quaternion toPlayer = Quaternion::FromLookAtQuaternion(
-		    DirectX::XMVectorMultiply(_fromPosition, horizontalMask),
-		    DirectX::XMVectorMultiply(transform.position, horizontalMask),
-		    Vec3::Up());
-		// エフェクトに座標、向きを指定して再生
-		GetScene().Instantiate<OnceEffectObject>("Effect/PlayerDamaged.efkefc", transform.position, toPlayer);
+		Vec3 eyePosition{ DirectX::XMVectorMultiply(_fromPosition, horizontalMask) };
+		Vec3 focusPosition{ DirectX::XMVectorMultiply(transform.position, horizontalMask) };
+
+		if ((focusPosition - eyePosition).Length() > FLT_EPSILON)
+		{
+
+			Quaternion toPlayer = Quaternion::FromLookAtQuaternion(eyePosition, focusPosition, Vec3::Up());
+			// エフェクトに座標、向きを指定して再生
+			GetScene().Instantiate<OnceEffectObject>("Effect/PlayerDamaged.efkefc", transform.position, toPlayer);
+		}
 	}
-	else if (ITEM_INFO._type == ItemType::PlayerAttackArrow || ITEM_INFO._type == ItemType::PlayerAttackSword)
+	else if (
+	    ITEM_INFO._type == ItemType::PlayerAttackArrow || ITEM_INFO._type == ItemType::PlayerAttackSword ||
+	    ITEM_INFO._type == ItemType::PlayerAttackTool)
 	{
 	}
 	else
@@ -799,10 +811,10 @@ void Player::GiveItem(
 void Player::RegisterStates(
     StateRegistry& registry) const
 {
-	registry.Register({
-	    { "hp", Data().hp },
-	    { "helthState", Data().helthState },
-	});
+	registry.Register("hp", hp);
+	registry.Register("helthState", helthState);
+	registry.Register("animIndex", animIndex);
+	registry.Register("animSpeed", animSpeed);
 }
 
 Vec3 Player::GetPosition() const
@@ -822,6 +834,11 @@ void Player::UpdatePickNearestItem()
 		return;  // 生きていないなら取れないよ！！！
 	}
 	GameObject objPick = Get<EntitySystem>().PickNearest(transform.position, entityPickupRadius);
+
+	if (!objPick.IsEmpty() && IsShownGiftRequestSelector())
+	{
+		ShowGiftRequestSelector();
+	}
 }
 
 void Player::TryAddItem(
@@ -898,6 +915,73 @@ void Player::SpawnItem(
 	    transform.Forward() * 3.0f + Vec3::Up() * 2.0f);
 
 	VCU_LOG("objPawn");
+}
+
+void Player::UpdateGiftRequestSelector()
+{
+	auto pPlayerInput = Get<AbstructInputSystem>().GetPlayerInput();
+	if (pPlayerInput->IsMessageBegin())
+	{
+		if (objGiftRequestSelector.IsEmpty())
+		{
+			ShowGiftRequestSelector();
+		}
+		else
+		{
+			giftRequestSelectorPreviousDirection =
+			    Get<GiftRequestSelector>(objGiftRequestSelector).GetSelectorDirection();
+			GetScene().Destroy(objGiftRequestSelector);
+		}
+	}
+	else
+	{
+		if (IsShownGiftRequestSelector())
+		{
+			if (pPlayerInput->IsInteractBegin())
+			{
+				std::optional<ItemId> selectedItemId =
+				    Get<GiftRequestSelector>(objGiftRequestSelector).TryGetSelectedItemId();
+				if (selectedItemId.has_value())  // 選択されているアイテムIdがある！
+				{
+					if (Get<PlayerBag>(objPlayerBag).DiscardItem(*selectedItemId))
+					{
+						SpawnItem(*selectedItemId);
+
+						// アイテムを捨てたときのSE
+						Get<AudioManager>().Play(lostWeaponSE);
+					}
+				}
+
+				ShowGiftRequestSelector();
+			}
+		}
+	}
+}
+
+void Player::ShowGiftRequestSelector()
+{
+	if (!objGiftRequestSelector.IsEmpty())
+	{
+		giftRequestSelectorPreviousDirection = Get<GiftRequestSelector>(objGiftRequestSelector).GetSelectorDirection();
+		GetScene().Destroy(objGiftRequestSelector);
+	}
+
+	std::vector<GiftRequestSelectItemInfo> itemsInfo{};
+
+	static const ItemId CHECK_ITEM_IDS[]{ 7, 8, 10, 14 };
+
+	for (auto itemId : CHECK_ITEM_IDS)
+	{
+		int count = Get<PlayerBag>(objPlayerBag).GetItemCount(itemId);
+		if (count <= 0)
+		{
+			continue;
+		}
+		itemsInfo.emplace_back(itemId, count);
+	}
+
+	objGiftRequestSelector =
+	    GetScene().Instantiate<GiftRequestSelector>(giftRequestSelectorPreviousDirection, std::move(itemsInfo));
 }
 
 std::vector<ItemStack> Player::GetHavingItem()

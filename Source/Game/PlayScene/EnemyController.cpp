@@ -21,6 +21,7 @@ void EnemyController::AddEnemy(
 
 	enemy.SetID(nextEnemyId++);
 	allEnemies.push_back(_enemy);
+	allAliveEnemies.push_back(_enemy);
 
 	// ID割り当て後にステートを登録
 	NetworkActorServer& networkActor = Get<NetworkActorServer>(Data().objNetworkActorServer);
@@ -114,6 +115,11 @@ std::vector<GameObject> EnemyController::GetAllEnemies()
 	return allEnemies;
 }
 
+std::vector<GameObject> EnemyController::GetAllAliveEnemies()
+{
+	return allAliveEnemies;
+}
+
 void EnemyController::DamagedEnemy(
     int32_t enemyId,
     int32_t damage)
@@ -186,4 +192,33 @@ void EnemyController::SetNetworkActorServer(
 GameObject EnemyController::GetNetworkActorServer() const
 {
 	return Data().objNetworkActorServer;
+}
+
+void EnemyController::DeadEnemy(
+    GameObject _objEnemy)
+{
+	int32_t targetId = Get<Enemy>(_objEnemy).GetID();
+
+	PopEnemy(targetId);
+}
+
+void EnemyController::PopEnemy(
+    int32_t _targetId)
+{
+	for (auto it = allAliveEnemies.begin(); it != allAliveEnemies.end();)
+	{
+		if (it->IsEmpty())
+		{
+			it = allAliveEnemies.erase(it);
+			continue;
+		}
+
+		if (Get<Enemy>(*it).GetID() == _targetId)
+		{
+			allAliveEnemies.erase(it);
+			return;
+		}
+
+		++it;
+	}
 }

@@ -8,6 +8,9 @@
 #include "TitleLogoStartGuide.h"
 #include "TitlePageContlroller.h"
 #include "TitleBGM.h"
+#include "LobbyJoinErrorUI.h"
+
+#include "../PlayScene/Preloader.h"
 
 void TitleScene::Start()
 {
@@ -23,4 +26,8 @@ void TitleScene::Start()
 
 	GameObject objWordInputPanel = Instantiate<WordInputPanel>();
 	Instantiate<WordJoinButton>(objWordInputPanel);
+
+	Instantiate<LobbyJoinErrorUI>();
+
+	Instantiate<Preloader>();
 }

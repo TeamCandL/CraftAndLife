@@ -46,10 +46,6 @@ void OtherPlayer::Start()
 
 void OtherPlayer::Update()
 {
-	ImGui::Begin("OtherPlayer");
-	ImGui::InputInt("jobType", &jobType);
-	ImGui::End();
-
 	SessionManager& sessionManager = Get<SessionManager>();
 
 	if (!sessionManager.HasAllPlayersStatus())
@@ -157,6 +153,7 @@ void OtherPlayer::Update()
 	if (reader.TryGetState(target, "animIndex", animIndex))
 	{
 		// 取得成功
+		VCU_LOG("animIndex取得成功 ID: {}", playerId);
 	}
 	else
 	{
@@ -200,9 +197,15 @@ void OtherPlayer::Update()
 	    transform.position.z,
 	    transform.rotation.y);*/
 
+	// if (!isDead)
+	//{
+	//	reader.TryGetState(target, "animIndex", animIndex);
+	// }
+
 	if (!isDead)
 	{
 		reader.TryGetState(target, "animIndex", animIndex);
+		reader.TryGetState(target, "animSpeed", animSpeed);
 	}
 
 	// =====================================
@@ -210,19 +213,21 @@ void OtherPlayer::Update()
 	// =====================================
 	if (isDead)
 	{
-		animIndex = PlayerAnimType_Die;
+		/*animIndex = PlayerAnimType_Die;
 
 		if (dieAnimTimeSec > 0.0f)
 		{
-			dieAnimTimeSec = std::max(0.0f, dieAnimTimeSec - Get<DeltaTime>());
+		    dieAnimTimeSec = std::max(0.0f, dieAnimTimeSec - Get<DeltaTime>());
 
-			animSpeed = 1.0f;
+		    animSpeed = 1.0f;
 		}
 		else
 		{
-			animSpeed = 0.0f;
-		}
+		    animSpeed = 0.0f;
+		}*/
 		// animSpeed = 0.0f;
+
+		DeadAnim();
 	}
 }
 
@@ -251,9 +256,9 @@ void OtherPlayer::DrawShadowMap()
 	Get<Dx11Manager>().SetShader(shadowShader);
 	Get<Dx11Manager>().SetMaterial(transform.GetMaterial());
 
-	models[role].Get().Draw(0, animIndex);
+	modelsFbx[role].Get().Draw(0, animIndex);
 
-	const auto& subParts{ models[role].Get().subParts };
+	const auto& subParts{ modelsFbx[role].Get().subParts };
 	for (const auto& parts : subParts)
 	{
 		Get<Dx11Manager>().SetSurface(parts.mesh);
@@ -271,4 +276,29 @@ Vec3 OtherPlayer::GetPosition() const
 float OtherPlayer::GetAngleY() const
 {
 	return Vec3{ transform.rotation.ToEuler() }.y;
+}
+
+void OtherPlayer::DeadAnim()
+{
+	VCU_LOG("死亡アニメーション残り時間: {}", liveStatus.dieAnimTimeSec);
+	if (liveStatus.dieAnimTimeSec > 0.0f)
+	{
+		liveStatus.dieAnimTimeSec -= Get<DeltaTime>();
+
+		animIndex = PlayerAnimType_Die;
+		animSpeed = 1.0f;
+
+		if (liveStatus.dieAnimTimeSec <= 0.0f)
+		{
+			liveStatus.dieAnimTimeSec = 0.0f;
+
+			animIndex = PlayerAnimType_Die;
+			animSpeed = 0.0f;
+		}
+	}
+	else
+	{
+		animIndex = PlayerAnimType_Die;
+		animSpeed = 0.0f;
+	}
 }

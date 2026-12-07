@@ -225,8 +225,35 @@ void EntitySystem::RemoveFromNetwork(
 	GetScene().Destroy(objEntities[_entityId]);
 }
 
-Vec3 EntitySystem::SetForwardToEnemy(
-    GameObject _objEnemyController)
+Vec3 EntitySystem::GetFacingTheEnemy(
+    GameObject _objEnemyController,
+    GameObject _objEntity)
 {
-	return Vec3::Zero();
+	if (_objEnemyController.IsEmpty())
+		return Vec3::Zero();
+	EnemyController& enemyController = Get<EnemyController>(_objEnemyController);
+	Entity& entity                   = Get<Entity>(_objEntity);
+	Vec3 Fwd                         = entity.GetForward();
+	Vec3 targetPos{};
+	float targetDist{ -1.0f };
+	if (enemyController.Data().allAliveEnemies.size() > 0)
+	{
+		for (GameObject objEnemy : enemyController.GetAllAliveEnemies())
+		{
+			Enemy& enemy = Get<Enemy>(objEnemy);
+
+			float dist = (enemy.GetPosition() - entity.GetPosition()).Length();
+			if (targetDist == -1.0f || dist < targetDist)
+			{
+				targetDist = dist;
+				targetPos  = enemy.GetPosition();
+			}
+		}
+		if (targetPos != entity.GetPosition())
+		{
+			Fwd = (targetPos - entity.GetPosition()).Normalize();
+		}
+	}
+
+	return Fwd;
 }

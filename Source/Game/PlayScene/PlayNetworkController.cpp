@@ -21,6 +21,7 @@
 #include <Game/Network/Protocols/EntityPicked.h>
 #include <Game/Network/Protocols/PlayerRespawned.h>
 #include <Game/Network/Protocols/TextChated.h>
+#include <Game/Network/Protocols/UpdatedPlayerRole.h>
 #include <Game/PlayScene/Player.h>
 #include <Game/PlayScene/Enemy.h>
 #include <Game/PlayScene/EnemyController.h>
@@ -164,6 +165,22 @@ void PlayNetworkController::Update()
 				        enemyMessage.enemyTypes,
 				        enemyMessage.positions,
 				        enemyMessage.rotations);
+
+				    break;
+			    }
+			    case ProtocolType::UpdateEnemy:
+			    {
+				    Protocol::UpdateEnemy enemyMessage{};
+				    converter.ToMessage(_event.data, enemyMessage);
+
+				    Get<SessionManager>().UpdateEnemy(
+				        enemyMessage.enemyId,
+				        enemyMessage.enemyType,
+				        enemyMessage.positionX,
+				        enemyMessage.positionY,
+				        enemyMessage.positionZ,
+				        enemyMessage.rotationX,
+				        enemyMessage.rotationY);
 
 				    break;
 			    }
@@ -312,7 +329,7 @@ void PlayNetworkController::Update()
 					    VCU_LOG("他人が拾った！！");
 
 				    // エンティティ拾ったときの座標が音聞こえる範囲なら
-				    if (true)  // (Get<Transform>(objPlayer).position - position).Length() <= CanListenDistance
+				    if (true)  // (Get<Transform>(objAllPlayers).position - position).Length() <= CanListenDistance
 				    {
 					    switch (message.itemId)
 					    {
@@ -328,6 +345,10 @@ void PlayNetworkController::Update()
 						    // 矢の着弾の音を鳴らす
 						    Get<AudioManager>().Play(impactSE);
 						    break;
+					    case ITEM_ID_PLAYER_ATTACK_TOOL:
+						    // ツール攻撃音（音量30%）
+						    Get<AudioManager>().Play(toolDamagedSE, 0.3f);
+						    break;
 					    default:
 						    // それ以外は音なし 他の人がアイテム拾ったときの音とかもできるよ
 						    break;
@@ -339,6 +360,7 @@ void PlayNetworkController::Update()
 					    case ITEM_ID_PLAYER_ATTACK_SWORD:
 					    case ITEM_ID_PLAYER_ATTACK_SWORD_BIG:
 					    case ITEM_ID_PLAYER_ATTACK_ARROW:
+					    case ITEM_ID_PLAYER_ATTACK_TOOL:
 						    GetScene().Instantiate<OnceEffectObject>("Effect/Hit.efkefc", position);
 						    break;
 					    default:
@@ -526,6 +548,16 @@ void PlayNetworkController::Update()
 					    enemy.enemyPosition.y,
 					    enemy.enemyPosition.z);
 
+					// ホスト自身のSessionManagerにも敵情報を登録
+					Get<SessionManager>().UpdateEnemy(
+					    enemyMessage.enemyId,
+					    enemyMessage.enemyType,
+					    enemyMessage.positionX,
+					    enemyMessage.positionY,
+					    enemyMessage.positionZ,
+					    enemyMessage.rotationX,
+					    enemyMessage.rotationY);
+
 					networkSessionManager.Send(enemyMessage);
 				}
 				// vectorからsizedBufferに変換
@@ -617,6 +649,12 @@ void PlayNetworkController::Update()
 
 					for (size_t i = 0; i < values.size(); ++i)
 						enemyStateMessage.values[i] = values[i];
+
+					// ホスト自身のSessionManagerにも敵ステートを登録
+					Get<SessionManager>().UpdateEnemyStates(
+					    enemyStateMessage.enemyStateIds,
+					    enemyStateMessage.stateName,
+					    enemyStateMessage.values);
 
 					networkSessionManager.Send(enemyStateMessage);
 

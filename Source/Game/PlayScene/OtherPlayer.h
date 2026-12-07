@@ -25,7 +25,13 @@ struct OtherPlayerData
 	Component<StaticOBB> obb{};
 	Component<OBBRenderer> obbRenderer{};
 
-	std::array<Resource<ModelFbx>, PlayerRoleType_Max> models{
+	std::array<Resource<Model>, PlayerRoleType_Max> models{
+		"Model/kenny/kenney_mini-characters/Models/FBX format/character-female-b.fbx",
+		"Model/kenny/kenney_mini-characters/Models/FBX format/character-male-b.fbx",
+		"Model/kenny/kenney_mini-characters/Models/FBX format/character-male-f.fbx",
+		"Model/kenny/kenney_mini-characters/Models/FBX format/character-female-f.fbx",
+	};
+	std::array<Resource<ModelFbx>, PlayerRoleType_Max> modelsFbx{
 		"Model/kenny/kenney_mini-characters/Models/FBX format/character-female-b.fbx",
 		"Model/kenny/kenney_mini-characters/Models/FBX format/character-male-b.fbx",
 		"Model/kenny/kenney_mini-characters/Models/FBX format/character-male-f.fbx",
@@ -62,6 +68,11 @@ struct OtherPlayerData
 	// 死亡アニメーション再生時間
 	inline static constexpr float DIE_ANIM_TIME_SEC_MAX{ 19.0f / 60.0f };
 	float dieAnimTimeSec{ DIE_ANIM_TIME_SEC_MAX };
+
+	struct LiveStatus
+	{
+		float dieAnimTimeSec{ DIE_ANIM_TIME_SEC_MAX };
+	} liveStatus;  ///< 生存中のステータス
 };
 
 struct OtherPlayer : ObjectBase<OtherPlayerData>, IPlayer
@@ -75,6 +86,8 @@ struct OtherPlayer : ObjectBase<OtherPlayerData>, IPlayer
 
 	Vec3 GetPosition() const override;
 	float GetAngleY() const override;
+
+	void DeadAnim();
 
 	// 死亡状態を取得
 	bool IsDead() const

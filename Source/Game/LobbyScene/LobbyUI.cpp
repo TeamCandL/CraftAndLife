@@ -1,10 +1,13 @@
 #include "pch\pch.h"
 #include "LobbyUI.h"
+#include "LobbyPlayerRoleSelectButton.h"
 #include <Game/UI/ImageObject.h>
 #include <Game/UI/TextObject.h>
 #include <fstream>
+#include <unordered_set>
 #include <Game/Manager/SessionManager.h>
 #include <Game/PlayScene/Player/PlayerJobType.h>
+
 namespace
 {
 
@@ -98,13 +101,19 @@ void LobbyUI::Start()
 
 		playerLists[i] = param;
 	}
+
+	duplicateRoleText = GetScene().Instantiate<TextObject>(Vec2{ 520, 790 }, Vec2{ 1080, 135 }, 3, font);
 }
 
 void LobbyUI::Update()
 {
-	auto status                                 = Get<SessionManager>().RefStatus();
+	auto status = Get<SessionManager>().RefStatus();
+	VCU_LOG("LobbyUI Update: memberNames={}, memberRoles={}", status.memberNames.size(), status.memberRoles.size());
+
 	const std::vector<std::string>& memberNames = status.memberNames;
 	constexpr float fontSize{ PLAYER_PARAMETER_FONT_SIZE };
+	LobbyPlayerRoleSelectButton& roleSelectButton = Get<LobbyPlayerRoleSelectButton>(Data().objRoleSelectButton);
+	int currentRoleId                             = roleSelectButton.GetCurrentRoleId();
 	for (int i = 0; i < memberNames.size(); i++)
 	{
 		// プレイヤー名
@@ -119,12 +128,49 @@ void LobbyUI::Update()
 		Get<TextObject>(playerLists[i].jobLabelText).SetContent("ジョブ");
 
 		// ジョブ名
-		Get<TextObject>(playerLists[i].jobNameText).SetContent(GetJobName(status.memberId[i]));
+		if (memberNames[i] == status.name && roleSelectButton.IsInitialized())
+		{
+			VCU_LOG("自分の役職表示: Index={}, Name={}, currentRoleId={}", i, memberNames[i], currentRoleId);
+			Get<TextObject>(playerLists[i].jobNameText)
+			    .SetContent(GetJobName(static_cast<PlayerJobType>(currentRoleId)));
+		}
+		else
+		{
+			VCU_LOG(
+			    "他プレイヤーの役職表示: Index={}, Name={}, memberRole={}",
+			    i,
+			    memberNames[i],
+			    static_cast<int>(status.memberRoles[i]));
+			Get<TextObject>(playerLists[i].jobNameText).SetContent(GetJobName(status.memberRoles[i]));
+		}
 	}
 	// ルーム名
 	Get<TextObject>(teamNameText).SetContent(status.joinRoomName);
 
 	Get<TextObject>(playerCountText).SetContent(std::format("プレイヤー一覧(最大{}人)", PLAYER_COUNT));
+
+	std::unordered_set<int32_t> selectedRoles;
+	bool hasDuplicateRole = false;
+
+	for (const auto& [playerId, roleId] : status.memberRoles)
+	{
+		if (!selectedRoles.insert(roleId).second)
+		{
+			hasDuplicateRole = true;
+			break;
+		}
+	}
+
+	if (hasDuplicateRole)
+	{
+		// 文字色を赤にする
+		Get<UIText>(duplicateRoleText).color = Color{ 1.0f, 0.0f, 0.0f, 1.0f };
+		Get<TextObject>(duplicateRoleText).SetContent("役職が重複しています！全員異なる役職を選択してください。");
+	}
+	else
+	{
+		Get<TextObject>(duplicateRoleText).SetContent("");
+	}
 }
 
 void LobbyUI::SetTextObjectFromJson(

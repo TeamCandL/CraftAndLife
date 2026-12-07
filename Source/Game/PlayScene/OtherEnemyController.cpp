@@ -48,9 +48,9 @@ void OtherEnemyController::Update()
 	// セッション内の敵情報をもとにほかプレイヤー側の敵を管理
 	std::erase_if(
 	    idToObjOtherEnemy,
-	    [](const auto& idAndObj)
+	    [](const auto& pair)
 	    {
-		    return idAndObj.second.IsEmpty();
+		    return !pair.second;
 	    });
 
 	sessionManager.ForeachEnemyStatus(

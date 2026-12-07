@@ -4,6 +4,7 @@
 #include "Player.h"
 #include "Enemy.h"
 #include "EnemyController.h"
+#include "EntitySystem.h"
 #include "OtherEnemyController.h"
 #include "DayController.h"
 #include "UI/MiniMap.h"
@@ -12,9 +13,9 @@
 void NetworkActorServer::Start()
 {
 	// プレイヤーのステートを登録
-	// if (!Data().isPlayerStateRegistered && !Data().objPlayer.IsEmpty())
+	// if (!Data().isPlayerStateRegistered && !Data().objAllPlayers.IsEmpty())
 	//{
-	//	Player& player = Get<Player>(Data().objPlayer);
+	//	Player& player = Get<Player>(Data().objAllPlayers);
 	//	player.RegisterStates(Data().playerStateRegistry);
 
 	//	Data().isPlayerStateRegistered = true;
@@ -68,6 +69,16 @@ void NetworkActorServer::Update()
 		if (dayController.IsNight())
 		{
 			CreateEnemies();
+		}
+
+		//	※Mキー・Yキー押しすぎ注意！！！蜘蛛が生成されます！！！！！
+		if (Get<InputSystem>().GetKeyDown(KeyCode::M) && IsSpawnEnemies())
+		{
+			CreateEnemy(EnemyType::Spider, Vec3{ 0, 0, 0 });
+		}
+		if (Get<InputSystem>().GetKey(KeyCode::Y) && IsSpawnEnemies())
+		{
+			CreateEnemy(EnemyType::Spider, Vec3{ 0, 0, 0 });
 		}
 
 #elif 0
@@ -144,6 +155,7 @@ void NetworkActorServer::CreateEnemies()
 	if (Data().objEnemyController.IsEmpty())
 	{
 		Data().objEnemyController = GetScene().Instantiate<EnemyController>(objPlaySceneUIController);
+		Get<EntitySystem>().SetObjEnemyController(objEnemyController);
 
 		// NetworkActorServerを設定
 		Get<EnemyController>(Data().objEnemyController).SetNetworkActorServer(ToGameObject());

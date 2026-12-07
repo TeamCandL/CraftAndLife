@@ -60,20 +60,23 @@ void Enemy::Update()
 	{
 		hp = 0;
 		SetAlive(false);
+		Get<EnemyController>(objEnemyController).DeadEnemy(ToGameObject());
 		// DropItem();
 	}
 
 	SessionManager& session = Get<SessionManager>();
 	SessionStateReader readers{ session };
 
-	if (readers.TryGetState(StateTarget::Enemy(GetID()), "alive", alive))
-	{
-		if (!alive)
-		{
-			VCU_LOG("OtherEnemy ID:{} is dead. Destroying...", GetID());
+	bool sessionAlive = true;
 
-			hp = 0;
-			return;
+	if (readers.TryGetState(StateTarget::Enemy(GetID()), "alive", sessionAlive))
+	{
+		if (!sessionAlive)
+		{
+			VCU_LOG("Enemy ID:{} is dead. Starting death process...", GetID());
+
+			hp    = 0;
+			alive = false;
 		}
 	}
 
@@ -286,7 +289,7 @@ void Enemy::Sensor(
 		/// @brief 生存状態のプレイヤーから追跡対象を決定する
 		{
 			// int32_t playerId{};
-			// if (sessionManager.TryGetPlayerId(objPlayer._name, playerId))
+			// if (sessionManager.TryGetPlayerId(objAllPlayers._name, playerId))
 			//{
 			//	StateTarget target = StateTarget::Player(playerId);
 
@@ -422,7 +425,6 @@ void Enemy::AttackCollider(
 		dir = Vec3::Forward();
 	}
 
-	Get<EntitySystem>().Spawn(20, transform.position, dir);
 	if (enemyType == EnemyType::Spider)  // 蜘蛛の糸攻撃！
 	{
 		const ItemId ITEM_ID_SPIDER_STRING{ 20 };
@@ -431,12 +433,10 @@ void Enemy::AttackCollider(
 	else if (enemyType == EnemyType::Dragon)  // ドラゴンの火攻撃！
 	{
 		const ItemId ITEM_ID_DRAGON_FIRE{ 26 };
-
-		// 火炎攻撃SE
-		Get<AudioManager>().Play(flameSE);
-
 		Get<EntitySystem>().Spawn(ITEM_ID_DRAGON_FIRE, transform.position, dir);
 	}
+	// ドラゴンの火炎攻撃回数（ネットワーク同期用）
+	int32_t flameAttackCount{ 0 };
 
 	// NOTE: エンティティへ移行しますた
 	// GetScene().Instantiate<EnemyAttackColl>(transform.position, damage, ATTACK_COLL_LIFE_TIME * 40.0f,
@@ -522,6 +522,10 @@ void Enemy::RegisterStates(
 	registry.Register("alive", alive);
 	registry.Register("attacked", attacked);
 	registry.Register("isBoss", isBoss);
+
+	// 火炎攻撃回数を同期
+	registry.Register("flameAttackCount", flameAttackCount);
+	registry.Register("scale", scale);
 }
 
 void Enemy::StartDeathAnimation()
@@ -559,7 +563,7 @@ void Enemy::UpdateDeathAnimation()
 		if (shrinkProgress >= 1.0f)
 		{
 			DropItem();
-			DestroyMe();
+			SetActive(false);
 		}
 	}
 }

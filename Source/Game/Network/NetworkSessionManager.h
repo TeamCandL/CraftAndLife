@@ -12,6 +12,7 @@ class NetworkSessionManager : public IManager
 	{
 		Disconnected,
 		Connecting,
+		Connected,
 		CheckJoin,
 		InLobbyNotReady,
 		InLobbyWaiting,
@@ -57,11 +58,23 @@ class NetworkSessionManager : public IManager
 		state_ = _state;
 	}
 
+	void SetJoinRequested(
+	    bool _value)
+	{
+		isJoinRequested_ = _value;
+	}
+
+	bool IsJoinRequested() const
+	{
+		return isJoinRequested_;
+	}
+
   private:
 	ENetTransport transport_{};
 	State state_{ State::Disconnected };
 	inline static const size_t CHANNLEL_MAX{ 2 };
 	std::array<std::vector<std::vector<char>>, CHANNLEL_MAX> sendBinaryMessages{};
+	bool isJoinRequested_ = false;
 };
 
 #include "NetworkSessionManager.inl"

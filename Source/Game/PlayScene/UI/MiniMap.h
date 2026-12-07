@@ -1,5 +1,12 @@
+
 #pragma once
+
 #include <Game/Game.h>
+#include <array>
+#include <cstdint>
+#include <string>
+#include <unordered_map>
+#include <vector>
 
 struct MiniMapData
 {
@@ -17,22 +24,30 @@ struct MiniMapData
 
 	Component<UIImage> image{ texture };
 
+	Vec3 playerPosition{};
+	Vec3 angles{};
+
 	GameObject objPlayer{};
 	GameObject objOtherPlayerController{};
 
-	GameObject objEnemyController{};
-
-	GameObject objOtherEnemyController{};
-
-	GameObject objPlayerIcon2{};
-	GameObject objPlayerIcon3{};
-	GameObject objPlayerIcon4{};
-
+	// 東西南北のマーク
 	std::vector<GameObject> points{};
 
-	// 敵アイコン管理
-	std::vector<GameObject> enemyIcons{};
-	std::vector<bool> enemyIconIsBoss{};
+	// 味方プレイヤーのアイコン
+	std::array<GameObject, 3> objOtherPlayerIcons{};
+
+	// プレイヤー名と味方アイコン番号を紐付けて管理
+	std::unordered_map<std::string, int> playerNameToIconSlot{};
+
+	// 敵の固有IDとアイコンを紐付けて管理
+	std::unordered_map<int32_t, GameObject> enemyIcons{};
+
+	// 敵の固有IDとボス判定を紐付けて管理
+	std::unordered_map<int32_t, bool> enemyIconIsBoss{};
+
+	// ホスト側の敵管理オブジェクト
+	GameObject objEnemyController{};
+	GameObject objOtherEnemyController{};
 };
 
 struct MiniMap : ObjectBase<MiniMapData>
@@ -41,8 +56,13 @@ struct MiniMap : ObjectBase<MiniMapData>
 
 	void Start() override;
 	void Update() override;
+	/// @brief 敵アイコン更新処理
+	/// @param _id 敵ID
+	/// @param _pos 敵の位置座標
+	/// @param _isBoss 対象がボスか
+	/// @param _isAlive 対象が生きているか
+	void UpdateEnemyIcon(int32_t enemyId, const Vec3& position, bool _isBoss, bool _isAlive);
 
-	void SetEnemyController(GameObject obj);
-
-	void SetOtherEnemyController(GameObject obj);
+	void SetEnemyController(GameObject _objEnemyController);
+	void SetOtherEnemyController(GameObject _objOtherEnemyController);
 };

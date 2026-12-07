@@ -6,11 +6,13 @@
 #include "EnemyHpBar.h"
 #include "Enemy.h"
 #include "StateRegistry.h"
+#include <Game/Manager/AudioManager.h>
 
 void OtherEnemy::Start()
 {
 	VCU_LOG("OtherEnemy Start: ID={}, Type={}", enemyId, static_cast<int>(enemyType));
 	obb.isTrigger = true;
+	scale         = 1.0f;
 }
 
 void OtherEnemy::Update()
@@ -36,6 +38,8 @@ void OtherEnemy::Update()
 
 		const Quaternion targetRotation = Quaternion::FromEuler(Vec3{ -DirectX::XM_PIDIV2, status.rotation.y, 0.0f });
 
+		SessionStateReader reader{ sessionManager };
+
 		// 初回は即座に合わせる
 		if (!isPositionInitialized)
 		{
@@ -44,6 +48,11 @@ void OtherEnemy::Update()
 
 			previousPosition = targetPosition;
 			previousRotation = targetRotation;
+
+			if (reader.TryGetState(StateTarget::Enemy(enemyId), "scale", scale))
+			{
+				transform.scale = Vec3::One() * scale;
+			}
 
 			isPositionInitialized = true;
 		}
@@ -63,12 +72,38 @@ void OtherEnemy::Update()
 		bool alive = true;
 		int32_t hp = 0;
 
-		SessionStateReader reader{ sessionManager };
-
 		/*if (reader.TryGetState(StateTarget::Enemy(enemyId), "hp", hp))
 		{
 		    VCU_LOG("OtherEnemy ID:{} HP取得成功: {}", enemyId, hp);
 		}*/
+
+		// ドラゴンの火炎攻撃を検知
+		if (enemyType == EnemyType::Dragon)
+		{
+			int32_t currentFlameAttackCount = 0;
+
+			if (reader.TryGetState(StateTarget::Enemy(enemyId), "flameAttackCount", currentFlameAttackCount))
+			{
+				// 初回取得時は現在値を記録するだけ
+				if (!isFlameAttackCountInitialized)
+				{
+					lastFlameAttackCount          = currentFlameAttackCount;
+					isFlameAttackCountInitialized = true;
+				}
+				// 攻撃回数が増えていたらSEを再生
+				else if (currentFlameAttackCount > lastFlameAttackCount)
+				{
+					int32_t attackCount = currentFlameAttackCount - lastFlameAttackCount;
+
+					for (int32_t i = 0; i < attackCount; ++i)
+					{
+						Get<AudioManager>().Play(flameSE);
+					}
+
+					lastFlameAttackCount = currentFlameAttackCount;
+				}
+			}
+		}
 
 		if (reader.TryGetState(StateTarget::Enemy(enemyId), "alive", alive))
 		{

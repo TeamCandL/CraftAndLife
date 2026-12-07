@@ -1,14 +1,20 @@
 #include "pch\pch.h"
-#include "PlayerIcon4.h"
+#include "OtherPlayerIcon.h"
 
-void PlayerIcon4::Start() {}
+void OtherPlayerIcon::Start() {}
 
-void PlayerIcon4::Update() {}
+void OtherPlayerIcon::Update() {}
 
-void PlayerIcon4::SetPosition(
+// ミニマップ上のアイコンの位置を設定する
+void OtherPlayerIcon::SetPosition(
     const float _angle,
     const float _radius)
 {
+	if (!isActivePlayer)
+	{
+		return;  // 非アクティブなら無視ざます
+	}
+
 	transform.position.x = std::cosf(_angle) * _radius + miniMapCenterPosition.x - (transform.scale.x * 0.5f);
 
 	transform.position.y = std::sinf(_angle) * _radius + miniMapCenterPosition.y - (transform.scale.y * 0.5f);

@@ -19,6 +19,9 @@ class SessionManager : public IManager
 	/// @param _name 名前
 	void SetPlayerName(const std::string_view _name);
 
+	/// @brief プレイヤーの登録が登録済みかを判定する
+	bool HasMemberInfo() const;
+
 	/// @brief プレイヤーの役割を設定する
 	/// @param _playerId プレイヤーID
 	/// @param _roleId 役割ID
@@ -39,8 +42,15 @@ class SessionManager : public IManager
 	void SetJoinRoomName(const std::string_view _name);
 
 	/// @brief 自分がロビーのホストかどうかの設定をする
-	/// @pram _isLobbyHost　ホストかどうか
+	/// @pram _isLobbyHost ホストかどうか
 	void SetLobbyHost(bool _isLobbyHost);
+
+	/// @brief ロビーにjoinするときにjoinNGを返されたときのエラーIDをセットする
+	/// @pram _errors エラーIDの配列
+	void SetJoinError(const SizedBuffer<int32_t>& _errors);
+
+	///  @brief RefStatusでInSessionStatus取得するとき書き換えができないためエラー内容をクリアにする関数
+	void ResetJoinError();
 
 	/// @brief ワールド内の全プレイヤーを更新する
 	/// @param _names プレイヤー名
@@ -58,7 +68,7 @@ class SessionManager : public IManager
 	/// @return プレイヤーステータスの参照
 	const InSessionStatus::PlayerStatus& RefPlayerStatus(const std::string& _playerName) const;
 
-	/// @brief 指定のプレイヤーが存在しているかを取得
+	/// @brief 指定したプレイヤーが存在しているかを取得
 	/// @param _playerName 指定のプレイヤー名
 	/// @return 存在している true / false
 	bool IsExistPlayer(const std::string& _playerName) const;
@@ -102,6 +112,23 @@ class SessionManager : public IManager
 	    SizedBuffer<int32_t>& _enemyTypes,
 	    SizedBuffer<float>& _positions,
 	    SizedBuffer<float>& _rotations);
+
+	/// @brief 受信した1体分の敵情報を更新する
+	/// @param _enemyId 敵ID
+	/// @param _enemyType 敵の種類
+	/// @param _positionX X座標
+	/// @param _positionY Y座標
+	/// @param _positionZ Z座標
+	/// @param _rotationX X回転
+	/// @param _rotationY Y回転
+	void UpdateEnemy(
+	    int32_t _enemyId,
+	    int32_t _enemyType,
+	    float _positionX,
+	    float _positionY,
+	    float _positionZ,
+	    float _rotationX,
+	    float _rotationY);
 
 	/// @brief 指定した敵が存在するか
 	/// @param _enemyId ステージに存在してる敵のID

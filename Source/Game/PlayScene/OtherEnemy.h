@@ -23,6 +23,7 @@ struct OtherEnemyData
 
 	int enemyId{};          ///< 敵ID
 	EnemyType enemyType{};  ///< 今の敵の種類
+	float scale{};          ///< 敵のスケール
 
 	std::array<Resource<Model>, EnemyType_Max> models{
 		Resource<Model>{ "Model/Enemy/Skeleton.fbx" }, Resource<Model>{ "Model/Enemy/Skeleton.fbx" },
@@ -55,6 +56,13 @@ struct OtherEnemyData
 	float shrinkDurationSec{ 0.8f };           // 縮小して消滅するまでの時間
 	Vec3 deathStartScale{ 1.0f, 1.0f, 1.0f };  // 死亡演出開始時にスケール
 	Quaternion deathStartRotation{};           // 死亡演出開始時の回転
+
+	// 火炎攻撃SE
+	Resource<Audio> flameSE{ "BGM_SE/Flame.mp3" };
+
+	// 火炎攻撃回数の同期確認用
+	int32_t lastFlameAttackCount{ 0 };
+	bool isFlameAttackCountInitialized{ false };
 };
 
 struct OtherEnemy : ObjectBase<OtherEnemyData>

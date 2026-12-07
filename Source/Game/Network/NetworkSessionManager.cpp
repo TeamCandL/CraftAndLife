@@ -5,14 +5,20 @@
 
 void NetworkSessionManager::Connect()
 {
+	if (state_ == State::Connected)
+	{
+		return;
+	}
+
 	bool succeed = transport_.Initialize();
+	VCU_LOG("Initialize結果: {}", succeed);
 	VCU_ASSERT(succeed && "ENetTransportの初期化に失敗");
 
 	static const fs::path CONNECTION_JSON_FILE{ "ConnectionConfig.json" };
 
 	json connectionJson{};
 	std::ifstream ifs{ CONNECTION_JSON_FILE };
-
+	VCU_LOG("connect結果: {}", succeed);
 	VCU_ASSERT((ifs && ifs.is_open()) && "接続設定のjsonファイルが開けなかった");
 
 	ifs >> connectionJson;
@@ -70,6 +76,11 @@ void NetworkSessionManager::Flush()
 		for (auto& binary : sendBinaryMessages[i])
 		{
 			package.Add(binary);
+		}
+
+		if (package.GetCount() == 0)
+		{
+			continue;
 		}
 
 		std::vector<char> binary = package.Dump();

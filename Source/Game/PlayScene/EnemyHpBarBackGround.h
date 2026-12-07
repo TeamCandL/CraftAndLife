@@ -7,7 +7,8 @@ struct EnemyHpBarBgData
 {
 	EnemyHpBarBgData() = default;
 	EnemyHpBarBgData(
-	    const Vec3& initialPos)
+	    const Vec3& initialPos) :
+	    m_worldPosition(initialPos)
 	{
 	}
 	EnemyHpBarBgData(
@@ -19,12 +20,12 @@ struct EnemyHpBarBgData
 	}
 
 	const int32_t BG_WIDTH{ 210 };  // 背景の最大幅
-	const int32_t BG_HEIGHT{ 44 };  // 背景の高さ
+	const int32_t BG_HEIGHT{ 36 };  // 背景の高さ
 	// --- 背景用（後ろ・レイヤー9999） ---
 	Resource<Texture> bgTexture{ "Image/UI/EnemyHpBack.png" };
 	Component<UITransform> backgroundTransform{ Vec2{ -BG_WIDTH / 2, -BG_HEIGHT / 2 },
 		                                        Vec2{ BG_WIDTH, BG_HEIGHT },
-		                                        UILayerOrder{ 1 }.WithUser(9999) };
+		                                        UILayerOrder{ 1 }.WithUser(0) };
 	Component<UIImage> backgroundImage{ bgTexture };
 	Component<Transform> transform{};
 	Component<UIWorldBinder> uiWorldBinder{ backgroundTransform, transform, 10.0f };
