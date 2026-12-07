@@ -1,6 +1,6 @@
-#include "MiniMapPoint.h"
+#include "OldMiniMapPoint.h"
 
-void MiniMapPoint::SetPosition(
+void OldMiniMapPoint::SetPosition(
     const float _angle,
     const float _radius)
 {
@@ -9,7 +9,7 @@ void MiniMapPoint::SetPosition(
 	transform.position.y = std::sinf(_angle) * _radius + miniMapCenterPosition.y - (transform.scale.y * 0.5f);
 }
 
-void MiniMapPoint::Start()
+void OldMiniMapPoint::Start()
 {
 	// transform.position = miniMapCenterPosition - (transform.scale * 0.5f);
 }

@@ -10,8 +10,7 @@ class IMiniMapIcon
 	/// @brief ですとらくた
 	virtual ~IMiniMapIcon() = default;
 
-	/// @brief 表示する
-	virtual void Show() = 0;
-	/// @brief 隠す
-	virtual void Hide() = 0;
+	/// @brief UI座標系を取得する
+	/// @return UI座標系
+	// virtual UITransform& GetTransform() = 0;
 };
