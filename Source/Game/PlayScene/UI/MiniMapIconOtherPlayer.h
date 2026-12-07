@@ -14,6 +14,4 @@ struct MiniMapIconOtherPlayerData
 struct MiniMapIconOtherPlayer : ObjectBase<MiniMapIconOtherPlayerData>, IMiniMapIcon
 {
 	using ObjectBase<MiniMapIconOtherPlayerData>::ObjectBase;
-
-	UITransform& GetTransform();
 };

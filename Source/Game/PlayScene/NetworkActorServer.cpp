@@ -104,7 +104,7 @@ void NetworkActorServer::Update()
 			// ミニマップにゲスト側の敵管理オブジェクトを渡す
 			PlaySceneUIController& uiController = Get<PlaySceneUIController>(objPlaySceneUIController);
 
-			// Get<MiniMap>(uiController.Data().objMiniMap).SetOtherEnemyController(Data().objOtherEnemyController);
+			Get<MiniMap>(uiController.Data().objMiniMap).SetOtherEnemyController(Data().objOtherEnemyController);
 		}
 	}
 }
@@ -161,8 +161,8 @@ void NetworkActorServer::CreateEnemies()
 		Get<EnemyController>(Data().objEnemyController).SetNetworkActorServer(ToGameObject());
 
 		// ミニマップに敵管理オブジェクトを渡す
-		/*Get<MiniMap>(Get<PlaySceneUIController>(Data().objPlaySceneUIController).Data().objMiniMap)
-		    .SetEnemyController(Data().objEnemyController);*/
+		Get<MiniMap>(Get<PlaySceneUIController>(Data().objPlaySceneUIController).Data().objMiniMap)
+		    .SetEnemyController(Data().objEnemyController);
 	}
 
 	// 敵を生成（同じ種類も複数生成可能）

@@ -35,9 +35,7 @@ struct MiniMapIconDirData
 };
 
 /// @brief ミニマップアイコン(方角)
-struct MiniMapIconDir : ObjectBase<MiniMapIconDirData>
+struct MiniMapIconDir : ObjectBase<MiniMapIconDirData>, IMiniMapIcon
 {
 	using ObjectBase<MiniMapIconDirData>::ObjectBase;
-
-	UITransform& GetTransform();
 };

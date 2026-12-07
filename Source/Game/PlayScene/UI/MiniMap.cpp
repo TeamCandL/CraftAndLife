@@ -3,6 +3,14 @@
 #include "MiniMapIconEnemy.h"
 #include "MiniMapIconOtherPlayer.h"
 #include "IMiniMapIcon.h"
+#include "../OtherPlayerController.h"
+#include "../OtherPlayer.h"
+#include "../EnemyController.h"
+#include "../OtherEnemyController.h"
+#include "../Enemy.h"
+#include "../OtherEnemy.h"
+#include <Game/Manager/SessionManager.h>
+#include <Game/Manager/SessionManager/SessionStateReader.h>
 
 void MiniMap::Start()
 {
@@ -10,15 +18,187 @@ void MiniMap::Start()
 	{
 		objIcons.push_back(GetScene().Instantiate<MiniMapIconDir>(direction));
 	}
-	GetScene().Instantiate<MiniMapIconOtherPlayer>();
-	GetScene().Instantiate<MiniMapIconEnemy>();
+
+	for (size_t i = 0; i < OTHER_PLAYERS_MAX; i++)
+	{
+		objIcons.push_back(GetScene().Instantiate<MiniMapIconOtherPlayer>());
+	}
 }
 
 void MiniMap::Update()
 {
+	if (objPlayer.IsEmpty())
+	{
+		return;
+	}
+
+	Transform& playerTransform = Get<Transform>(objPlayer);
+
+	Vec3 playerPosition = playerTransform.position;
+	Vec2 playerAngles   = playerTransform.rotation.ToEuler();
+
 	index = 0;
+	static const auto SAFE_REF_ENEMY_ICON =
+	    [this](const size_t _index, const MiniMapIconEnemyType _enemyType) -> GameObject&
+	{
+		while (objIcons.size() <= _index)
+		{
+			objIcons.push_back(GetScene().Instantiate<MiniMapIconEnemy>(_enemyType));
+		}
+
+		Get<MiniMapIconEnemy>(objIcons[_index]).ChangeEnemyType(_enemyType);
+
+		return objIcons[_index];
+	};
+
+	static const auto CONVERT_TO_MINIMAP_POS = [&playerPosition,
+	                                            &playerAngles](const Vec3 _position) -> std::pair<float, float>
+	{
+		float deltaX = _position.x - playerPosition.x;
+		float deltaZ = _position.z - playerPosition.z;
+
+		float distance = std::sqrt(deltaX * deltaX + deltaZ * deltaZ);
+
+		float iconAngle = std::atan2(-deltaZ, deltaX) - playerAngles.y;
+
+		constexpr float viewDistance = 50.0f;
+		constexpr float maxRadius    = 130.0f;
+		constexpr float mapScale     = maxRadius / viewDistance;
+
+		float radius = std::min(distance * mapScale, maxRadius);
+		radius       = std::max(radius, 20.0f);
+
+		return { iconAngle, radius };
+	};
+
+	static const auto REMOVE_DEAD_ICONS = [this]
+	{
+		const size_t USED_SIZE = index;  // 使われているサイズ
+		for (; index < objIcons.size(); index++)
+		{
+			GetScene().Destroy(objIcons[index]);
+			// SetPosition(Get<UITransform>(), 0.0, 100000);
+		}
+		objIcons.resize(USED_SIZE);
+	};
+
 	for (; index < MiniMapDirection_Max; index++)
 	{
-		Get<IMiniMapIcon>(objIcons[index]);
+		SetPosition(Get<UITransform>(objIcons[index]), DirectX::XM_PIDIV2 * index - playerAngles.y, 150);
 	}
+
+	auto& controller   = Get<OtherPlayerController>(objOtherPlayerController);
+	auto& otherPlayers = controller.Data().nameToObjOtherPlayer;
+
+	size_t nextIndex = index + OTHER_PLAYERS_MAX;
+	for (const auto& [name, playerSet] : otherPlayers)
+	{
+		Vec3 otherPosition = Get<OtherPlayer>(playerSet.objBody).GetPosition();
+
+		auto [angle, radius] = CONVERT_TO_MINIMAP_POS(otherPosition);
+		SetPosition(Get<UITransform>(objIcons[index]), angle, radius);
+
+		index++;
+	}
+	for (; index < nextIndex; index++)
+	{
+		SetPosition(Get<UITransform>(objIcons[index]), 0.0, 100000);
+	}
+
+	// ----------------------------------------
+	// ホスト側：EnemyControllerから敵を取得
+	// ----------------------------------------
+
+	if (!objEnemyController.IsEmpty())
+	{
+		EnemyController& enemyController = Get<EnemyController>(objEnemyController);
+
+		std::vector<GameObject> allEnemies = enemyController.GetAllEnemies();
+
+		VCU_LOG("ミニマップ：取得した生存敵数 = {}", allEnemies.size());
+
+		for (GameObject objEnemy : allEnemies)
+		{
+			if (!objEnemy)
+			{
+				continue;
+			}
+
+			Enemy& enemy = Get<Enemy>(objEnemy);
+			bool isAlive = enemy.GetHp() > 0;
+
+			auto [angle, radius] = CONVERT_TO_MINIMAP_POS(enemy.GetPosition());
+			if (!isAlive)
+			{
+				angle  = 0.0f;
+				radius = 10000;
+			}
+
+			UITransform* pUITransform = TryGet<UITransform>(SAFE_REF_ENEMY_ICON(index, enemy.IsBoss()));
+			if (pUITransform)  // 生成直後はnullptrになるよ
+			{
+				SetPosition(*pUITransform, angle, radius);
+			}
+			index++;
+		}
+	}
+
+	// ----------------------------------------
+	// ゲスト側：OtherEnemyControllerから敵を取得
+	// ----------------------------------------
+
+	else if (!Data().objOtherEnemyController.IsEmpty())
+	{
+		OtherEnemyController& otherEnemyController = Get<OtherEnemyController>(Data().objOtherEnemyController);
+
+		auto& otherEnemies = otherEnemyController.Data().idToObjOtherEnemy;
+
+		for (auto& [enemyId, objOtherEnemy] : otherEnemies)
+		{
+			if (!objOtherEnemy)
+			{
+				continue;  // 空っぽなら無視する
+			}
+
+			OtherEnemy& otherEnemy = Get<OtherEnemy>(objOtherEnemy);
+
+			// ボス判定
+			bool isBoss = otherEnemyController.IsBossEnemy(enemyId);
+
+			SessionManager& sessionManager = Get<SessionManager>();
+			SessionStateReader reader{ sessionManager };  // TODO: SessionStateReader ってなーに
+			const InSessionStatus::EnemyStatus& status =
+			    sessionManager.RefStatus().enemiesStatus.at(otherEnemy.Data().enemyId);
+			StateTarget target = StateTarget::Enemy(otherEnemy.Data().enemyId);
+			int32_t _hp        = 0;
+			bool isAlive       = reader.TryGetState(target, "hp", _hp);  // TODO: TryGetStateの戻り値は無視していいんだ…
+
+			isAlive = isAlive && _hp > 0;
+
+			auto [angle, radius] = CONVERT_TO_MINIMAP_POS(otherEnemy.Data().transform.position);
+			if (!isAlive)
+			{
+				angle  = 0.0f;
+				radius = 10000;
+			}
+			UITransform* pUITransform = TryGet<UITransform>(SAFE_REF_ENEMY_ICON(index, isBoss));
+			if (pUITransform)
+			{
+				SetPosition(*pUITransform, angle, radius);
+			}
+			index++;
+		}
+	}
+
+	// ほかの使っていないアイコンは消す
+	REMOVE_DEAD_ICONS();
+}
+
+void MiniMap::SetPosition(
+    UITransform& _transform,
+    const float _angle,
+    const float _radius)
+{
+	_transform.position = { std::cosf(_angle) * _radius + centerPosition.x - (_transform.scale.x * 0.5f),
+		                    std::sinf(_angle) * _radius + centerPosition.y - (_transform.scale.y * 0.5f) };
 }

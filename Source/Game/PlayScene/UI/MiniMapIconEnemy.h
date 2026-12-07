@@ -34,5 +34,10 @@ struct MiniMapIconEnemy : ObjectBase<MiniMapIconEnemyData>, IMiniMapIcon
 {
 	using ObjectBase<MiniMapIconEnemyData>::ObjectBase;
 
-	UITransform& GetTransform() override;
+	void ChangeEnemyType(
+	    const MiniMapIconEnemyType _type)
+	{
+		image.texture   = textures[_type];
+		transform.scale = (_type == MiniMapEnemyType_Normal) ? Vec2{ 16, 16 } : Vec2{ 55, 49 };
+	}
 };
