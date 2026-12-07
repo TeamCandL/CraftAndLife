@@ -7,15 +7,15 @@
 
 struct BagItemStack
 {
-	// ƒoƒbƒO“à‚É‚¨‚¯‚éA‹ó‚ÌƒAƒCƒeƒ€˜g‚ÌIDBƒoƒbƒO‚ğƒ\[ƒg‚·‚é“s‡ãAItemIdŒ^‚ÌÅ‘å’l‚Éİ’è‚µ‚Ä‚¢‚éB
+	// ãƒãƒƒã‚°å†…ã«ãŠã‘ã‚‹ã€ç©ºã®ã‚¢ã‚¤ãƒ†ãƒ æ ã®IDã€‚ãƒãƒƒã‚°ã‚’ã‚½ãƒ¼ãƒˆã™ã‚‹éƒ½åˆä¸Šã€ItemIdå‹ã®æœ€å¤§å€¤ã«è¨­å®šã—ã¦ã„ã‚‹ã€‚
 	static constexpr ItemId EMPTY_STACK_ITEM_ID{ std::numeric_limits<ItemId>::max() };
 	ItemId id{ EMPTY_STACK_ITEM_ID };
 	int count{ 0 };
-	// ƒAƒCƒeƒ€‚ÌÅ‘åƒXƒ^ƒbƒN”
+	// ã‚¢ã‚¤ãƒ†ãƒ ã®æœ€å¤§ã‚¹ã‚¿ãƒƒã‚¯æ•°
 	int maxStack{ 64 };
 	bool selected{ false };
-	/// @brief ‹ó‚©”Û‚©
-	/// @return ‹ó‚È‚çtrue
+	/// @brief ç©ºã‹å¦ã‹
+	/// @return ç©ºãªã‚‰true
 	bool IsEmpty() const
 	{
 		return count <= 0 || id == EMPTY_STACK_ITEM_ID;
@@ -32,13 +32,13 @@ struct BagItemStack
 	GameObject itemCountText{};
 };
 
-// ƒNƒ‰ƒtƒg‚ÌA‘fŞ‚Ì[‘«ó‹µ(‘«‚è‚Ä‚¢‚é‚©A‚¢‚­‚ç“ü‚Á‚Ä‚¢‚é‚©)‚ğ‚Ü‚Æ‚ß‚½\‘¢‘Ì
+// ã‚¯ãƒ©ãƒ•ãƒˆæ™‚ã®ã€ç´ æã®å……è¶³çŠ¶æ³(è¶³ã‚Šã¦ã„ã‚‹ã‹ã€ã„ãã‚‰å…¥ã£ã¦ã„ã‚‹ã‹)ã‚’ã¾ã¨ã‚ãŸæ§‹é€ ä½“
 struct CraftMaterialRequirement
 {
-	ItemId id;          // ƒAƒCƒeƒ€‚ÌID
-	bool isSufficient;  // ŒÂ”‚ª‘«‚è‚Ä‚¢‚é‚©
-	int ownedCount;     // ƒoƒbƒO‚É“ü‚Á‚Ä‚¢‚éŒÂ”
-	int requiredCount;  // ƒNƒ‰ƒtƒg‚É•K—v‚ÈŒÂ”
+	ItemId id;          // ã‚¢ã‚¤ãƒ†ãƒ ã®ID
+	bool isSufficient;  // å€‹æ•°ãŒè¶³ã‚Šã¦ã„ã‚‹ã‹
+	int ownedCount;     // ãƒãƒƒã‚°ã«å…¥ã£ã¦ã„ã‚‹å€‹æ•°
+	int requiredCount;  // ã‚¯ãƒ©ãƒ•ãƒˆã«å¿…è¦ãªå€‹æ•°
 };
 
 struct PlayerBagData
@@ -48,24 +48,24 @@ struct PlayerBagData
   protected:
 	std::vector<BagItemStack> items;
 
-	// ƒoƒbƒO‚Ì‰Šú—e—Ê
+	// ãƒãƒƒã‚°ã®åˆæœŸå®¹é‡
 	int initialCapacity{ 20 };
 
-	// ƒNƒ‰ƒtƒg¬Œ÷E¸”sSE
+	// ã‚¯ãƒ©ãƒ•ãƒˆæˆåŠŸãƒ»å¤±æ•—SE
 	Resource<Audio> craftingSE{ "BGM_SE/Crafting.mp3" };
 	Resource<Audio> mistakeSE{ "BGM_SE/Mistake.mp3" };
 
 	Vec2 begin{ 425, 624 };
 	Vec2 itemStackImageSize{ 90, 90 };
-	// ƒXƒ^ƒbƒN‚Ì’†SÀ•W(ƒpƒlƒ‹‚Æ‚Ì‘Š‘ÎÀ•W)
+	// ã‚¹ã‚¿ãƒƒã‚¯ã®ä¸­å¿ƒåº§æ¨™(ãƒ‘ãƒãƒ«ã¨ã®ç›¸å¯¾åº§æ¨™)
 	Vec2 stackCenter{ 67, 64 };
-	// ƒXƒ^ƒbƒN‚ÌƒAƒCƒeƒ€”‚ÌÀ•W(ƒpƒlƒ‹‚Æ‚Ì‘Š‘ÎÀ•W)
+	// ã‚¹ã‚¿ãƒƒã‚¯ã®ã‚¢ã‚¤ãƒ†ãƒ æ•°ã®åº§æ¨™(ãƒ‘ãƒãƒ«ã¨ã®ç›¸å¯¾åº§æ¨™)
 	Vec2 leftSlotItemCountBegin{ 67, 58 };
-	// ”ñ‘I‘ğ‚ÌƒXƒƒbƒg‰æ‘œ‚ÌƒTƒCƒY
+	// éé¸æŠæ™‚ã®ã‚¹ãƒ­ãƒƒãƒˆç”»åƒã®ã‚µã‚¤ã‚º
 	int slotEmptyImageExtents{ 90 };
-	// ‘I‘ğ‚ÌƒXƒƒbƒg‰æ‘œ‚ÌƒTƒCƒY
+	// é¸æŠæ™‚ã®ã‚¹ãƒ­ãƒƒãƒˆç”»åƒã®ã‚µã‚¤ã‚º
 	int slotSelectedImageExtents{ 110 };
-	// 1s‚É•\¦‚·‚éƒAƒCƒeƒ€‚ÌƒXƒ^ƒbƒN”B‚»‚êˆÈ~‚Í‰üs‚³‚ê‚é
+	// 1è¡Œã«è¡¨ç¤ºã™ã‚‹ã‚¢ã‚¤ãƒ†ãƒ ã®ã‚¹ã‚¿ãƒƒã‚¯æ•°ã€‚ãã‚Œä»¥é™ã¯æ”¹è¡Œã•ã‚Œã‚‹
 	int oneLineStackCount{ 10 };
 	Resource<Texture> stackBackgroundTexture{ "Image/UI/slot_empty.png" };
 	Resource<Texture> stackSelectedBackgroundTexture{ "Image/UI/slot_selected.png" };
@@ -85,44 +85,41 @@ struct PlayerBag : ObjectBase<PlayerBagData>
 
 	std::vector<ItemStack> GetItemStacks();
 
-	/// @brief ƒoƒbƒO‚Ì—e—Ê‚ğŠg’£
-	/// @param _capacity Šg’£‚·‚é—e—Ê
+	/// @brief ãƒãƒƒã‚°ã®å®¹é‡ã‚’æ‹¡å¼µ
+	/// @param _capacity æ‹¡å¼µã™ã‚‹å®¹é‡
 	void ExpansionCapacity(const unsigned int _capacity);
 
-	/// @brief ƒAƒCƒeƒ€‚ªƒNƒ‰ƒtƒg‰Â”\‚©‚Ç‚¤‚©”»’è
-	/// @param _id ƒNƒ‰ƒtƒg‚µ‚½‚¢ƒAƒCƒeƒ€‚ÌID
-	/// @return ƒNƒ‰ƒtƒg‰Â”\‚È‚çtrue
+	/// @brief ã‚¢ã‚¤ãƒ†ãƒ ãŒã‚¯ãƒ©ãƒ•ãƒˆå¯èƒ½ã‹ã©ã†ã‹åˆ¤å®š
+	/// @param _id ã‚¯ãƒ©ãƒ•ãƒˆã—ãŸã„ã‚¢ã‚¤ãƒ†ãƒ ã®ID
+	/// @return ã‚¯ãƒ©ãƒ•ãƒˆå¯èƒ½ãªã‚‰true
 	bool CanCraft(const ItemId _id);
 
-	/// @brief ƒAƒCƒeƒ€‚ª’Ç‰Á‰Â”\‚©”»’è
+	/// @brief ã‚¢ã‚¤ãƒ†ãƒ ãŒè¿½åŠ å¯èƒ½ã‹åˆ¤å®š
 	/// @param _id
 	/// @return
 	bool CanAddItem(const ItemId _id);
 
-	/// @brief ID‚ğw’è‚µ‚ÄƒNƒ‰ƒtƒg
+	/// @brief IDã‚’æŒ‡å®šã—ã¦ã‚¯ãƒ©ãƒ•ãƒˆ
 	/// @param _id
 	bool TryCraft(const ItemId _id);
 
-	/// @brief ƒoƒbƒO‚ÉƒAƒCƒeƒ€‚ğ’Ç‰Á‚·‚é
-	/// @param _id ’Ç‰Á‚·‚éID
-	/// @param _count ’Ç‰Á‚·‚éƒAƒCƒeƒ€‚ÌŒÂ”
+	/// @brief ãƒãƒƒã‚°ã«ã‚¢ã‚¤ãƒ†ãƒ ã‚’è¿½åŠ ã™ã‚‹
+	/// @param _id è¿½åŠ ã™ã‚‹ID
+	/// @param _count è¿½åŠ ã™ã‚‹ã‚¢ã‚¤ãƒ†ãƒ ã®å€‹æ•°
 	void AddItem(const ItemId _id);
 
-	/// @brief w’è‚µ‚½ƒAƒCƒeƒ€‚ÌƒNƒ‰ƒtƒg‚É•K—v‚È‘fŞ‚Ì[‘«ó‹µ‚Ì”z—ñ‚ğ•Ô‚·
+	/// @brief æŒ‡å®šã—ãŸã‚¢ã‚¤ãƒ†ãƒ ã®ã‚¯ãƒ©ãƒ•ãƒˆã«å¿…è¦ãªç´ æã®å……è¶³çŠ¶æ³ã®é…åˆ—ã‚’è¿”ã™
 	/// @param _craftItemId
-	/// @return ItemInfo‚Ì vector<CraftInfo> _craftInfo‚Æ“¯‚¶‡”Ô‚ÅŠi”[‚³‚ê‚½A‘fŞ‚Ì[‘«ó‹µ
+	/// @return ItemInfoã® vector<CraftInfo> _craftInfoã¨åŒã˜é †ç•ªã§æ ¼ç´ã•ã‚ŒãŸã€ç´ æã®å……è¶³çŠ¶æ³
 	std::vector<CraftMaterialRequirement> GetCraftRequirements(const ItemId _craftItemId);
 
-	/// @brief w’è‚µ‚½Id‚ÌƒAƒCƒeƒ€‚ğ”jŠü‚·‚éB”jŠü‚·‚éŒÂ”‚Íˆê‚Â
+	/// @brief æŒ‡å®šã—ãŸIdã®ã‚¢ã‚¤ãƒ†ãƒ ã‚’ç ´æ£„ã™ã‚‹ã€‚ç ´æ£„ã™ã‚‹å€‹æ•°ã¯ä¸€ã¤
 	/// @param _id
-	/// @return ”jŠü‚É¬Œ÷‚µ‚½ê‡true/¸”s‚µ‚½ê‡false
+	/// @return ç ´æ£„ã«æˆåŠŸã—ãŸå ´åˆtrue/å¤±æ•—ã—ãŸå ´åˆfalse
 	bool DiscardItem(const ItemId _id);
 	void ClearItems();
-	/// @brief w’è‚µ‚½Id‚ÌƒAƒCƒeƒ€‚ğ”jŠü‚·‚éB”jŠü‚·‚éŒÂ”‚Íˆê‚Â
-	/// @param _id
-	/// @return ”jŠü‚É¬Œ÷‚µ‚½ê‡true/¸”s‚µ‚½ê‡false
-	bool DiscardItem(const ItemId _id);
-	/// @brief w’è‚µ‚½Id‚ÌƒAƒCƒeƒ€‚ÌŒÂ”‚ğ•Ô‚·B–³‚¢‚È‚ç0
+
+	/// @brief æŒ‡å®šã—ãŸIdã®ã‚¢ã‚¤ãƒ†ãƒ ã®å€‹æ•°ã‚’è¿”ã™ã€‚ç„¡ã„ãªã‚‰0
 	/// @param _id
 	/// @return
 	int GetItemCount(const ItemId _id);
@@ -131,9 +128,9 @@ struct PlayerBag : ObjectBase<PlayerBagData>
 	void UpdateUI();
 	void Sort();
 	/// @brief
-	/// ƒNƒ‰ƒtƒg‚É•K—v‚ÈğŒ‚ğ–‚½‚µ‚Ä‚¢‚éƒAƒCƒeƒ€‚ÌƒXƒƒbƒg‚ğŒŸõ‚µ‚ÄAŒ©‚Â‚©‚ê‚Î‚»‚ÌƒCƒ“ƒfƒbƒNƒX‚ğ•Ô‚·BŒ©‚Â‚©‚ç‚È‚¯‚ê‚Î-1‚ğ•Ô‚·
-	/// @param _craftInfo ƒNƒ‰ƒtƒg‚É•K—v‚ÈƒAƒCƒeƒ€‚Ìî•ñ
-	/// @return ƒXƒƒbƒg‚Ö‚ÌƒCƒ“ƒfƒbƒNƒXBŒ©‚Â‚©‚ç‚È‚¯‚ê‚Î-1
+	/// ã‚¯ãƒ©ãƒ•ãƒˆã«å¿…è¦ãªæ¡ä»¶ã‚’æº€ãŸã—ã¦ã„ã‚‹ã‚¢ã‚¤ãƒ†ãƒ ã®ã‚¹ãƒ­ãƒƒãƒˆã‚’æ¤œç´¢ã—ã¦ã€è¦‹ã¤ã‹ã‚Œã°ãã®ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã‚’è¿”ã™ã€‚è¦‹ã¤ã‹ã‚‰ãªã‘ã‚Œã°-1ã‚’è¿”ã™
+	/// @param _craftInfo ã‚¯ãƒ©ãƒ•ãƒˆã«å¿…è¦ãªã‚¢ã‚¤ãƒ†ãƒ ã®æƒ…å ±
+	/// @return ã‚¹ãƒ­ãƒƒãƒˆã¸ã®ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã€‚è¦‹ã¤ã‹ã‚‰ãªã‘ã‚Œã°-1
 	int FindCraftMaterialSlot(const CraftInfo& _craftInfo) const;
 	void ResetItemStack(BagItemStack& _stack);
 	void CreateStackUI(BagItemStack& _stack);

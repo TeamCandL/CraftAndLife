@@ -41,7 +41,7 @@ void PlayerBag::Update()
 	static ItemId id{ 0 };
 	static bool isOpen{ false };
 	auto& status = Get<SessionManager>().RefStatus();
-	// ƒfƒoƒbƒO—p ƒoƒbƒOŠJ•Â ƒRƒƒ“ƒgƒAƒEƒg‚µ‚Ä‚¢‚é‚¯‚ÇAíœ‚µ‚È‚¢‚Å‚­‚¾‚³‚¢
+	// ãƒ‡ãƒãƒƒã‚°ç”¨ ãƒãƒƒã‚°é–‹é–‰ ã‚³ãƒ¡ãƒ³ãƒˆã‚¢ã‚¦ãƒˆã—ã¦ã„ã‚‹ã‘ã©ã€å‰Šé™¤ã—ãªã„ã§ãã ã•ã„
 	// if (Get<InputSystem>().GetKeyDown(KeyCode::U))
 	//{
 	//	SetActiveAll(isOpen);
@@ -49,14 +49,14 @@ void PlayerBag::Update()
 	//}
 	// UpdateUI();
 #ifdef USE_IMGUI
-	// ƒfƒoƒbƒO—p‚ÌUI
+	// ãƒ‡ãƒãƒƒã‚°ç”¨ã®UI
 	ImGui::Begin(std::format("Bag:{}", status.name.c_str()).c_str());
 	if (ImGui::Button("ExpansiionCapa"))
 	{
 		ExpansionCapacity(10);
 	}
 
-	// ƒAƒCƒeƒ€’Ç‰Á—p‚ÌUI(ƒfƒoƒbƒO)
+	// ã‚¢ã‚¤ãƒ†ãƒ è¿½åŠ ç”¨ã®UI(ãƒ‡ãƒãƒƒã‚°)
 	ImGui::InputInt("ID", &id);
 	if (ImGui::Button("Add Item"))
 	{
@@ -95,12 +95,12 @@ std::vector<ItemStack> PlayerBag::GetItemStacks()
                     return _stack.id == id;
                 });
 
-			// Šù‚É“¯‚¶ƒAƒCƒeƒ€‚ª“ü‚Á‚Ä‚¢‚é‚È‚ç‰ÁZ
+			// æ—¢ã«åŒã˜ã‚¢ã‚¤ãƒ†ãƒ ãŒå…¥ã£ã¦ã„ã‚‹ãªã‚‰åŠ ç®—
 			if (itr != itemStacks.end())
 			{
 				itr->count += item.count;
 			}
-			// –³‚¢‚È‚çV‚½‚É’Ç‰Á
+			// ç„¡ã„ãªã‚‰æ–°ãŸã«è¿½åŠ 
 			else
 			{
 				itemStacks.emplace_back(id, item.count);
@@ -114,7 +114,7 @@ void PlayerBag::ExpansionCapacity(
     const unsigned _capacity)
 {
 	size_t sizePrev = items.size();
-	// ƒoƒbƒO‚Ì—e—Ê‚ğŠg’£BV‹KƒXƒƒbƒg‚Í‹ó‚Ìó‘Ô‚Å’Ç‰Á‚·‚é
+	// ãƒãƒƒã‚°ã®å®¹é‡ã‚’æ‹¡å¼µã€‚æ–°è¦ã‚¹ãƒ­ãƒƒãƒˆã¯ç©ºã®çŠ¶æ…‹ã§è¿½åŠ ã™ã‚‹
 	items.resize(items.size() + _capacity);
 	for (int i = sizePrev - 1; i < items.size(); i++)
 	{
@@ -144,7 +144,7 @@ bool PlayerBag::CanAddItem(
 	if (itemType == ItemType::Weapons)
 		return false;
 
-	// “¯‚¶ID‚ÌƒAƒCƒeƒ€‚Ì”ÍˆÍ‚ğæ“¾
+	// åŒã˜IDã®ã‚¢ã‚¤ãƒ†ãƒ ã®ç¯„å›²ã‚’å–å¾—
 	auto [begin, end] = std::equal_range(
 	    items.begin(),
 	    items.end(),
@@ -154,7 +154,7 @@ bool PlayerBag::CanAddItem(
 		    return _a.id < _b.id;
 	    });
 
-	// “¯‚¶ID‚ÌƒAƒCƒeƒ€‚ÌƒXƒƒbƒg‚ğ‘–¸
+	// åŒã˜IDã®ã‚¢ã‚¤ãƒ†ãƒ ã®ã‚¹ãƒ­ãƒƒãƒˆã‚’èµ°æŸ»
 	for (auto itr = begin; itr != end; itr++)
 	{
 		const int max          = itr->maxStack;
@@ -164,14 +164,14 @@ bool PlayerBag::CanAddItem(
 			continue;
 		}
 
-		// ƒXƒƒbƒg‚ÌƒXƒ^ƒbƒN”‚ªÅ‘åƒXƒ^ƒbƒN”‚ğ’´‚¦‚È‚¢
+		// ã‚¹ãƒ­ãƒƒãƒˆã®ã‚¹ã‚¿ãƒƒã‚¯æ•°ãŒæœ€å¤§ã‚¹ã‚¿ãƒƒã‚¯æ•°ã‚’è¶…ãˆãªã„
 		if (currentCount < max)
 		{
 			return true;
 		}
 	}
 
-	// ‹óƒXƒƒbƒg‚ğŒŸõ
+	// ç©ºã‚¹ãƒ­ãƒƒãƒˆã‚’æ¤œç´¢
 	auto emptySlot = std::find(items.begin(), items.end(), BagItemStack{});
 	if (emptySlot != items.end())
 	{
@@ -186,7 +186,7 @@ bool PlayerBag::TryCraft(
 	ItemInfo itemInfo      = Get<ItemSystem>().GetInfo(_id);
 	const auto& craftInfos = itemInfo._craftInfo;
 
-	// ƒNƒ‰ƒtƒg‚ÅÁ”ï‚·‚éƒAƒCƒeƒ€
+	// ã‚¯ãƒ©ãƒ•ãƒˆã§æ¶ˆè²»ã™ã‚‹ã‚¢ã‚¤ãƒ†ãƒ 
 	struct ItemConsumption
 	{
 		int slotIndex;
@@ -194,20 +194,20 @@ bool PlayerBag::TryCraft(
 	};
 	std::vector<ItemConsumption> stackUsedCraftTmps;
 
-	// ƒNƒ‰ƒtƒg‚É•K—v‚ÈƒAƒCƒeƒ€‚ª‘µ‚Á‚Ä‚¢‚é‚©Šm”F
+	// ã‚¯ãƒ©ãƒ•ãƒˆã«å¿…è¦ãªã‚¢ã‚¤ãƒ†ãƒ ãŒæƒã£ã¦ã„ã‚‹ã‹ç¢ºèª
 	for (const CraftInfo& craftInfo : craftInfos)
 	{
 		int idx = FindCraftMaterialSlot(craftInfo);
 		if (idx == -1)
 		{
-			// ‘fŞ•s‘«F¸”s‰¹
+			// ç´ æä¸è¶³ï¼šå¤±æ•—éŸ³
 			Get<AudioManager>().Play(mistakeSE);
 			return false;
 		}
 		stackUsedCraftTmps.push_back(ItemConsumption{ .slotIndex = idx, .useItemCount = craftInfo._value });
 	}
 
-	// ÀÛ‚Éì¬(Á”ï‚ğ”½‰f)
+	// å®Ÿéš›ã«ä½œæˆ(æ¶ˆè²»ã‚’åæ˜ )
 	for (auto& reservation : stackUsedCraftTmps)
 	{
 		if (reservation.slotIndex < 0 || reservation.slotIndex >= items.size())
@@ -227,7 +227,7 @@ bool PlayerBag::TryCraft(
 
 	Sort();
 
-	// ƒNƒ‰ƒtƒg¬Œ÷‰¹
+	// ã‚¯ãƒ©ãƒ•ãƒˆæˆåŠŸéŸ³
 	Get<AudioManager>().Play(craftingSE);
 
 	return true;
@@ -240,9 +240,9 @@ void PlayerBag::AddItem(
 	if (itemType == ItemType::Weapons)
 		return;
 
-	// Šù‚É“¯‚¶ID‚ÌƒAƒCƒeƒ€‚ª‘¶İ‚·‚éê‡‚ÍAƒXƒ^ƒbƒN‰Â”\‚ÈƒXƒƒbƒg‚É’Ç‰Á‚·‚é
+	// æ—¢ã«åŒã˜IDã®ã‚¢ã‚¤ãƒ†ãƒ ãŒå­˜åœ¨ã™ã‚‹å ´åˆã¯ã€ã‚¹ã‚¿ãƒƒã‚¯å¯èƒ½ãªã‚¹ãƒ­ãƒƒãƒˆã«è¿½åŠ ã™ã‚‹
 
-	// “¯‚¶ID‚ÌƒAƒCƒeƒ€‚Ì”ÍˆÍ‚ğæ“¾
+	// åŒã˜IDã®ã‚¢ã‚¤ãƒ†ãƒ ã®ç¯„å›²ã‚’å–å¾—
 	auto [begin, end] = std::equal_range(
 	    items.begin(),
 	    items.end(),
@@ -252,10 +252,10 @@ void PlayerBag::AddItem(
 		    return _a.id < _b.id;
 	    });
 
-	// ’Ç‰Á‚·‚éƒAƒCƒeƒ€‚Ìc‚èŒÂ”
+	// è¿½åŠ ã™ã‚‹ã‚¢ã‚¤ãƒ†ãƒ ã®æ®‹ã‚Šå€‹æ•°
 	int remain = 1;
 
-	// “¯‚¶ID‚ÌƒAƒCƒeƒ€‚ÌƒXƒƒbƒg‚ğ‘–¸
+	// åŒã˜IDã®ã‚¢ã‚¤ãƒ†ãƒ ã®ã‚¹ãƒ­ãƒƒãƒˆã‚’èµ°æŸ»
 	for (auto itr = begin; itr != end; itr++)
 	{
 		if (remain == 0)
@@ -270,14 +270,14 @@ void PlayerBag::AddItem(
 			continue;
 		}
 
-		// ƒXƒƒbƒg‚ÌƒXƒ^ƒbƒN” + ’Ç‰Á•ª‚ª Å‘åƒXƒ^ƒbƒN”‚ğ’´‚¦‚éê‡‚Í
-		// Å‘å”‚Ü‚Å’Ç‰Á‚µ‚ÄAc‚è‚ğŸ‚ÌƒXƒƒbƒg‚É’Ç‰Á‚·‚é
+		// ã‚¹ãƒ­ãƒƒãƒˆã®ã‚¹ã‚¿ãƒƒã‚¯æ•° + è¿½åŠ åˆ†ãŒ æœ€å¤§ã‚¹ã‚¿ãƒƒã‚¯æ•°ã‚’è¶…ãˆã‚‹å ´åˆã¯
+		// æœ€å¤§æ•°ã¾ã§è¿½åŠ ã—ã¦ã€æ®‹ã‚Šã‚’æ¬¡ã®ã‚¹ãƒ­ãƒƒãƒˆã«è¿½åŠ ã™ã‚‹
 		if (currentCount + remain > max)
 		{
 			itr->count = max;
 			remain -= max - currentCount;
 		}
-		// ƒXƒƒbƒg‚ÌƒXƒ^ƒbƒN” + ’Ç‰Á•ª‚ª Å‘åƒXƒ^ƒbƒN”‚ğ’´‚¦‚È‚¢‚Ì‚Å‚»‚Ì‚Ü‚Ü’Ç‰Á
+		// ã‚¹ãƒ­ãƒƒãƒˆã®ã‚¹ã‚¿ãƒƒã‚¯æ•° + è¿½åŠ åˆ†ãŒ æœ€å¤§ã‚¹ã‚¿ãƒƒã‚¯æ•°ã‚’è¶…ãˆãªã„ã®ã§ãã®ã¾ã¾è¿½åŠ 
 		else
 		{
 			itr->count += remain;
@@ -285,14 +285,14 @@ void PlayerBag::AddItem(
 		}
 	}
 
-	// ’Ç‰Á‚·‚éƒAƒCƒeƒ€‚Ìc‚èŒÂ”‚ª‚ ‚éê‡‚ÍA‹ó‚ÌƒXƒƒbƒg‚É’Ç‰Á‚·‚é
+	// è¿½åŠ ã™ã‚‹ã‚¢ã‚¤ãƒ†ãƒ ã®æ®‹ã‚Šå€‹æ•°ãŒã‚ã‚‹å ´åˆã¯ã€ç©ºã®ã‚¹ãƒ­ãƒƒãƒˆã«è¿½åŠ ã™ã‚‹
 	if (remain > 0)
 	{
 		BagItemStack emptyStack{};
-		// ‹óƒXƒƒbƒg‚ÌˆÊ’u‚ğæ“¾
+		// ç©ºã‚¹ãƒ­ãƒƒãƒˆã®ä½ç½®ã‚’å–å¾—
 		auto emptySlotBegin = std::find(items.begin(), items.end(), emptyStack);
 
-		// æ“ª‚Ì‹óƒXƒƒbƒg‚©‚ç‡‚É’Ç‰Á‚µ‚Ä‚¢‚­
+		// å…ˆé ­ã®ç©ºã‚¹ãƒ­ãƒƒãƒˆã‹ã‚‰é †ã«è¿½åŠ ã—ã¦ã„ã
 		for (auto itr = emptySlotBegin; itr != items.end(); itr++)
 		{
 			if (remain == 0)
@@ -300,7 +300,7 @@ void PlayerBag::AddItem(
 
 			itr->id = _id;
 
-			// ƒXƒƒbƒg‚ÌÅ‘åƒXƒ^ƒbƒN”‚ğ’´‚¦‚éê‡‚ÍAÅ‘å”‚Ü‚Å’Ç‰Á‚µ‚Äc‚è‚ÍŸƒXƒƒbƒg‚É’Ç‰Á
+			// ã‚¹ãƒ­ãƒƒãƒˆã®æœ€å¤§ã‚¹ã‚¿ãƒƒã‚¯æ•°ã‚’è¶…ãˆã‚‹å ´åˆã¯ã€æœ€å¤§æ•°ã¾ã§è¿½åŠ ã—ã¦æ®‹ã‚Šã¯æ¬¡ã‚¹ãƒ­ãƒƒãƒˆã«è¿½åŠ 
 			if (remain > itr->maxStack)
 			{
 				itr->count = itr->maxStack;
@@ -325,7 +325,7 @@ std::vector<CraftMaterialRequirement> PlayerBag::GetCraftRequirements(
 
 	for (auto& craftInfo : craftInfos)
 	{
-		// ƒoƒbƒO“à‚©‚çAƒAƒCƒeƒ€‚ÌŠ”‚ğŒvZ
+		// ãƒãƒƒã‚°å†…ã‹ã‚‰ã€ã‚¢ã‚¤ãƒ†ãƒ ã®æ‰€æŒæ•°ã‚’è¨ˆç®—
 		auto range = std::equal_range(
 		    items.begin(),
 		    items.end(),
@@ -344,7 +344,7 @@ std::vector<CraftMaterialRequirement> PlayerBag::GetCraftRequirements(
 			    return sum + _stack.count;
 		    });
 
-		// ‘«‚è‚Ä‚¢‚é‚©A‚¢‚­‚Â‚Á‚Ä‚¢‚é‚©‚È‚Ç•Ô‚·
+		// è¶³ã‚Šã¦ã„ã‚‹ã‹ã€ã„ãã¤æŒã£ã¦ã„ã‚‹ã‹ãªã©è¿”ã™
 		CraftMaterialRequirement material{ .id            = craftInfo._id,
 			                               .isSufficient  = (totalOwnCount >= craftInfo._value),
 			                               .ownedCount    = totalOwnCount,
@@ -365,29 +365,29 @@ bool PlayerBag::DiscardItem(
 	    {
 		    return _itemStack.id == _id;
 	    });
-	// ”jŠü‚µ‚½‚¢ƒAƒCƒeƒ€‚ğ‚Á‚Ä‚¢‚È‚¢ê‡
+	// ç ´æ£„ã—ãŸã„ã‚¢ã‚¤ãƒ†ãƒ ã‚’æŒã£ã¦ã„ãªã„å ´åˆ
 	if (foundItemStack == items.end())
 	{
 		return false;
 	}
 	const int DISCARD_COUNT{ 1 };
-	// ”jŠü‚µ‚½‚¢”‚æ‚èŠ”‚ª­‚È‚¢ê‡
+	// ç ´æ£„ã—ãŸã„æ•°ã‚ˆã‚Šæ‰€æŒæ•°ãŒå°‘ãªã„å ´åˆ
 	if (foundItemStack->count < DISCARD_COUNT)
 	{
 		return false;
 	}
 
-	// ƒAƒCƒeƒ€”‚ğŒ¸‚ç‚·
+	// ã‚¢ã‚¤ãƒ†ãƒ æ•°ã‚’æ¸›ã‚‰ã™
 	foundItemStack->count -= DISCARD_COUNT;
-	// ”jŠü‚µ‚½Œ‹‰Ê‚»‚ÌƒXƒƒbƒg‚ª‹ó‚É‚È‚Á‚½‚çA‹óó‘Ô‚É‚·‚é
+	// ç ´æ£„ã—ãŸçµæœãã®ã‚¹ãƒ­ãƒƒãƒˆãŒç©ºã«ãªã£ãŸã‚‰ã€ç©ºçŠ¶æ…‹ã«ã™ã‚‹
 	if (foundItemStack->count == 0)
 	{
 		foundItemStack->Reset();
-		// ƒoƒbƒO‚Ì’†g‚ğƒ\[ƒg‚·‚é
+		// ãƒãƒƒã‚°ã®ä¸­èº«ã‚’ã‚½ãƒ¼ãƒˆã™ã‚‹
 		Sort();
 	}
 
-	// ƒoƒbƒO“à‚ÌƒAƒCƒeƒ€‚ğ”jŠü‚·‚é‚Ì‚É¬Œ÷!
+	// ãƒãƒƒã‚°å†…ã®ã‚¢ã‚¤ãƒ†ãƒ ã‚’ç ´æ£„ã™ã‚‹ã®ã«æˆåŠŸ!
 	return true;
 }
 
@@ -407,9 +407,9 @@ void PlayerBag::UpdateUI()
 		const Vec2 offset = { slotEmptyImageExtents * (i % oneLineStackCount),
 			                  slotEmptyImageExtents * (i / oneLineStackCount) };
 		const Vec2 center = { begin.x + stackCenter.x + offset.x, begin.y + stackCenter.y + offset.y };
-		// TODO: ƒXƒƒbƒg‚ª‘I‘ğ‚³‚ê‚Ä‚¢‚é‚©
+		// TODO: ã‚¹ãƒ­ãƒƒãƒˆãŒé¸æŠã•ã‚Œã¦ã„ã‚‹ã‹
 
-		// ‘I‘ğó‘Ô‚É‚æ‚Á‚Ä‰æ‘œ‚ğ•Ï‚¦‚é
+		// é¸æŠçŠ¶æ…‹ã«ã‚ˆã£ã¦ç”»åƒã‚’å¤‰ãˆã‚‹
 		auto& item = items[i];
 		if (item.selected)
 		{
@@ -428,7 +428,7 @@ void PlayerBag::UpdateUI()
 			backgroundTransform.scale                  = Vec2{ slotEmptyImageExtents, slotEmptyImageExtents };
 		}
 
-		// NOTE: ƒQ[ƒ€ƒ‹[ƒv‚É‚æ‚éXV‡”Ô‚ÌŠÖŒWãA‚±‚±‚Åƒ[ƒ‹ƒhs—ñ‚ğŒvZ‚·‚é•K—v‚ ‚è
+		// NOTE: ã‚²ãƒ¼ãƒ ãƒ«ãƒ¼ãƒ—ã«ã‚ˆã‚‹æ›´æ–°é †ç•ªã®é–¢ä¿‚ä¸Šã€ã“ã“ã§ãƒ¯ãƒ¼ãƒ«ãƒ‰è¡Œåˆ—ã‚’è¨ˆç®—ã™ã‚‹å¿…è¦ã‚ã‚Š
 		CalculateUIWorld(item);
 		ItemId id                      = item.id == BagItemStack::EMPTY_STACK_ITEM_ID ? EMPTY_ITEM_ID : item.id;
 		Resource<Texture> itemImageRes = Get<ItemSystem>().GetInfo(id)._imageId;
@@ -440,7 +440,7 @@ void PlayerBag::UpdateUI()
 		transform.position     = Vec2{ center.x - itemSizeHalf, center.y - itemSizeHalf };
 		transform.scale        = Vec2{ itemSize, itemSize };
 
-		// ƒXƒƒbƒg‚ÌƒAƒCƒeƒ€”‚ÌƒeƒLƒXƒg
+		// ã‚¹ãƒ­ãƒƒãƒˆã®ã‚¢ã‚¤ãƒ†ãƒ æ•°ã®ãƒ†ã‚­ã‚¹ãƒˆ
 		std::string itemCountStr = "";
 		ItemType type            = Get<ItemSystem>().GetInfo(id)._type;
 
@@ -451,42 +451,6 @@ void PlayerBag::UpdateUI()
 		Get<UITransform>(item.itemCountText).position = center;
 		Get<UIText>(item.itemCountText).content       = itemCountStr;
 	}
-}
-
-bool PlayerBag::DiscardItem(
-    const ItemId _id)
-{
-	auto foundItemStack = std::find_if(
-	    items.begin(),
-	    items.end(),
-	    [_id](const BagItemStack& _itemStack)
-	    {
-		    return _itemStack.id == _id;
-	    });
-	// ”jŠü‚µ‚½‚¢ƒAƒCƒeƒ€‚ğ‚Á‚Ä‚¢‚È‚¢ê‡
-	if (foundItemStack == items.end())
-	{
-		return false;
-	}
-	const int DISCARD_COUNT{ 1 };
-	// ”jŠü‚µ‚½‚¢”‚æ‚èŠ”‚ª­‚È‚¢ê‡
-	if (foundItemStack->count < DISCARD_COUNT)
-	{
-		return false;
-	}
-
-	// ƒAƒCƒeƒ€”‚ğŒ¸‚ç‚·
-	foundItemStack->count -= DISCARD_COUNT;
-	// ”jŠü‚µ‚½Œ‹‰Ê‚»‚ÌƒXƒƒbƒg‚ª‹ó‚É‚È‚Á‚½‚çA‹óó‘Ô‚É‚·‚é
-	if (foundItemStack->count == 0)
-	{
-		foundItemStack->Reset();
-		// ƒoƒbƒO‚Ì’†g‚ğƒ\[ƒg‚·‚é
-		Sort();
-	}
-
-	// ƒoƒbƒO“à‚ÌƒAƒCƒeƒ€‚ğ”jŠü‚·‚é‚Ì‚É¬Œ÷!
-	return true;
 }
 
 int PlayerBag::GetItemCount(
@@ -505,7 +469,7 @@ int PlayerBag::GetItemCount(
 
 void PlayerBag::Sort()
 {
-	// ƒAƒCƒeƒ€ID‚Ì¸‡‚Åƒ\[ƒgA“¯‚¶ID‚Ìê‡‚ÍŒÂ”‚Ì~‡‚Åƒ\[ƒg
+	// ã‚¢ã‚¤ãƒ†ãƒ IDã®æ˜‡é †ã§ã‚½ãƒ¼ãƒˆã€åŒã˜IDã®å ´åˆã¯å€‹æ•°ã®é™é †ã§ã‚½ãƒ¼ãƒˆ
 	std::sort(
 	    items.begin(),
 	    items.end(),
@@ -538,13 +502,13 @@ int PlayerBag::FindCraftMaterialSlot(
 		    return _craftInfo._id == _itemStack.id;
 	    });
 
-	// ƒAƒCƒeƒ€‚Á‚Ä‚È‚¢
+	// ã‚¢ã‚¤ãƒ†ãƒ æŒã£ã¦ãªã„
 	if (foundItemStack == items.end())
 	{
 		return -1;
 	}
 
-	// ŒÂ”‚ª‘«‚ç‚È‚¢
+	// å€‹æ•°ãŒè¶³ã‚‰ãªã„
 	if (foundItemStack->count < _craftInfo._value)
 	{
 		return -1;
