@@ -56,8 +56,8 @@ void Player::Start()
 	objPlayerBag = GetScene().Instantiate<PlayerBag>();
 
 	//  ホットバー作成
-	objHotbar = GetScene().Instantiate<HotBar>();
-
+	objHotbar      = GetScene().Instantiate<HotBar>();
+	objSlideHotBar = GetScene().Instantiate<SlideHotBar>();
 	// ホットバーが選択するアイテムが切り替わった際に呼ばれるコールバックをセット
 	Get<HotBar>(objHotbar).SetOnChangedSelectedItemCallback(
 	    [this]()
@@ -67,7 +67,15 @@ void Player::Start()
 		    Get<PlayerHand>(objPlayerHand).SetItem(hotbar.GetSelectedItemId());
 		    VCU_LOG("change selected item");
 	    });
-
+	Get<SlideHotBar>(objSlideHotBar)
+	    .SetOnChangedSelectedItemCallback(
+	        [this]()
+	        {
+		        // 選択中のアイテムをプレイヤーの手にセット
+		        SlideHotBar& hotbar = Get<SlideHotBar>(objSlideHotBar);
+		        Get<PlayerHand>(objPlayerHand).SetItem(hotbar.GetSelectedItemId());
+		        VCU_LOG("change selected item");
+	        });
 	// ジョブ割り振り
 	if (!isJobAssigned)
 	{

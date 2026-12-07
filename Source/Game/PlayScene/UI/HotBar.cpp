@@ -13,6 +13,28 @@ const unsigned int BIT_FLAG(
 
 namespace
 {
+	constexpr size_t USABLE_LANE{ 0 };
+	constexpr size_t MATERIAL_LANE{ 1 };
+	int GetLaneIdx(
+	    ItemType _type)
+	{
+		switch (_type)
+		{
+		case ItemType::Weapons:
+		case ItemType::Tools:
+		case ItemType::WeaponBow:
+		case ItemType::Shield:
+			return 0;
+		case ItemType::Arrow:
+		case ItemType::Consumables:
+		case ItemType::Medicals:
+			return 1;
+		default:
+			return -1;
+		}
+		return -1;
+	}
+
 	constexpr size_t WEAPON_SLOT_INDEX{ 0 };
 	constexpr size_t TOOL_SLOT_INDEX{ 1 };
 	constexpr size_t CONSUMABLE_SLOT_INDEX{ 2 };
@@ -524,4 +546,104 @@ void SlotItem::Reset()
 	image.texture                                        = Get<ItemSystem>().GetInfo(id)._imageId;
 	Get<SlotItemCount>(objItemCount).Data().text.content = "";
 	count                                                = 0;
+}
+
+void SlideHotBar::Start() {}
+
+void SlideHotBar::Update()
+{
+	auto uiInput = Get<AbstructInputSystem>().GetUIInput();
+	if (Get<InputSystem>().GetKeyDown(KeyCode::I) || uiInput->IsMovedLeftTab())
+	{
+		MoveFocusToLeft();
+		// SEを再生
+		Get<AudioManager>().Play(moveHotbarSlotSE);
+
+		OnChangedSelectedItem();
+	}
+	if (Get<InputSystem>().GetKeyDown(KeyCode::O) || uiInput->IsMovedRightTab())
+	{
+		MoveFocusToRight();
+		// SEを再生
+		Get<AudioManager>().Play(moveHotbarSlotSE);
+		OnChangedSelectedItem();
+	}
+}
+
+void SlideHotBar::SetItem(
+    ItemId _id)
+{
+	int idx = GetLaneIdx(Get<ItemSystem>().GetInfo(_id)._type);
+	if (idx == -1)
+		return;
+
+	if (USABLE_LANE == idx)
+	{
+		SetItemToLane(_id, usableLane);
+	}
+	else if (MATERIAL_LANE == idx)
+	{
+		SetItemToLane(_id, materialLane);
+	}
+}
+
+void SlideHotBar::SetItemToLane(
+    ItemId _id,
+    ItemLane& _lane)
+{
+	auto& lane = _lane.lane;
+	auto itr   = std::find_if(
+        lane.begin(),
+        lane.end(),
+        [_id](ItemStack& _stack)
+        {
+            _stack.id == _id;
+        });
+	if (itr == lane.end())
+	{
+		lane.push_back(ItemStack{ .id = _id, .count = 1 });
+		return;
+	}
+	ItemId id     = itr->id;
+	ItemInfo info = Get<ItemSystem>().GetInfo(_id);
+	if (CannotStack(info._type) == false)
+	{
+		itr->count += 1;
+	}
+}
+
+void SlideHotBar::MoveFocusToRight()
+{
+	MoveFocusImpl(1);
+}
+
+void SlideHotBar::MoveFocusToLeft()
+{
+	MoveFocusImpl(-1);
+}
+
+ItemId SlideHotBar::GetSelectedItemId()
+{
+	return usableLane.lane[usableLane.idx].id;
+}
+
+void SlideHotBar::MoveFocusImpl(
+    int _dir)
+{
+	if (_dir == 0)
+		return;
+	ItemLane& lane = currentLane == 0 ? usableLane : materialLane;
+
+	// 移動前の選択スロットを保存
+	int previousSlotIdx = lane.idx;
+
+	// 選択スロットを移動
+	lane.idx += _dir;
+	lane.idx = (lane.idx + lane.lane.size()) % lane.lane.size();
+}
+
+void SlideHotBar::OnChangedSelectedItem()
+{
+	if (onChangeSelectedItem)
+		onChangeSelectedItem();
 }

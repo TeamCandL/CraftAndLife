@@ -49,6 +49,49 @@ struct Slot : ObjectBase<SlotData>
 	void CalculateUIWorld();
 };
 
+struct SlideHotBarData
+{
+	Resource<Texture> slotTexture{ "Image/UI/slot_empty.png" };
+	// ホットスロット移動音
+	Resource<Audio> moveHotbarSlotSE{ "BGM_SE/Move Hotbar Slot.mp3" };
+	std::function<void()> onChangeSelectedItem{ nullptr };
+	GameObject leftSlot{};
+	GameObject rightSlot{};
+	GameObject centerSlot{};
+
+	GameObject leftArrow{};
+	GameObject rightArrow{};
+
+	struct ItemLane
+	{
+		std::vector<ItemStack> lane{};
+		int idx{ 0 };
+	};
+	ItemLane usableLane;
+	ItemLane materialLane;
+	int currentLane{ 1 };
+};
+struct SlideHotBar : ObjectBase<SlideHotBarData>
+{
+	/// @brief 開始処理
+	void Start() override;
+	/// @brief 更新処理
+	void Update() override;
+	void SetItem(ItemId _id);
+	void SetItemToLane(ItemId _id, ItemLane& _lane);
+	template <typename T> void SetOnChangedSelectedItemCallback(T&& _func);
+
+	/// @brief スロットのフォーカスを右に進める
+	void MoveFocusToRight();
+	/// @brief スロットのフォーカスを左に進める
+	void MoveFocusToLeft();
+	/// @brief 現在選択中のスロットのアイテムを返す
+	/// @return
+	ItemId GetSelectedItemId();
+
+	void MoveFocusImpl(int _dir);
+	void OnChangedSelectedItem();
+};
 struct HotBarData
 {
 	// パネルの画像リソース
@@ -156,6 +199,17 @@ struct HotBar : ObjectBase<HotBarData>
 
 template <typename T>
 inline void HotBar::SetOnChangedSelectedItemCallback(
+    T&& _func)
+{
+	static_assert(std::is_invocable_v<T>);
+	if constexpr (std::is_invocable_v<T>)
+	{
+		onChangeSelectedItem = std::forward<T>(_func);
+	}
+}
+
+template <typename T>
+inline void SlideHotBar::SetOnChangedSelectedItemCallback(
     T&& _func)
 {
 	static_assert(std::is_invocable_v<T>);

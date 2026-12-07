@@ -53,6 +53,7 @@ struct PlayerData
 	GameObject objPlayerHand{};        ///< プレイヤーの手持ち
 	GameObject objPlayerBag{};
 	GameObject objHotbar{};
+	GameObject objSlideHotBar{};
 	GameObject objOtherPlayerController{};  ///< 他プレイヤーのコントローラーオブジェクト
 	GameObject objGiftRequestSelector{};    ///< ギフトリクエストオブジェクト
 	PlayerRoleType role{ PlayerRoleType_Max };
