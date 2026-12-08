@@ -89,14 +89,14 @@ void PlayerHand::Start()
 
 	transformAnimator.animations["idleMedicals"] = { TransformAnimationKey{
 		0.0f,
-		Vec3{ 0.003000f, 0.002000f, 0.001000f },
-		Quaternion::FromEuler(Vec3{ 1.476950f, -0.159000f, -3.073822f }),
+		Vec3{ 0.003000f, 0.004000f, 0.001000f },
+		Quaternion::FromEuler(Vec3{ -1.545857f, -2.494725f, 2.108013f }),
 		Vec3{ 0.005000f, 0.005000f, 0.005000f } } };
 
 	transformAnimator.animations["usingMedicals"] = {
-		TransformAnimationKey{ 0.00f,
-		                       Vec3{ 0.003000f, 0.002000f, 0.001000f },
-		                       Quaternion::FromEuler(Vec3{ 0.810997f, -2.760000f, -0.106622f }),
+		TransformAnimationKey{ 0.0f,
+		                       Vec3{ 0.003000f, 0.004000f, 0.001000f },
+		                       Quaternion::FromEuler(Vec3{ -1.545857f, -2.494725f, 2.108013f }),
 		                       Vec3{ 0.005000f, 0.005000f, 0.005000f } },
 		TransformAnimationKey{ 0.03f,
 		                       Vec3{ 0.003000f, 0.002000f, 0.001000f },
@@ -118,9 +118,9 @@ void PlayerHand::Start()
 		                       Vec3{ 0.003000f, 0.003000f, 0.001000f },
 		                       Quaternion::FromEuler(Vec3{ 0.202000f, 2.529001f, 0.871000f }),
 		                       Vec3{ 0.005000f, 0.005000f, 0.005000f } },
-		TransformAnimationKey{ 0.18f,
-		                       Vec3{ 0.003000f, 0.002000f, 0.001000f },
-		                       Quaternion::FromEuler(Vec3{ 0.810997f, -2.760000f, -0.106622f }),
+		TransformAnimationKey{ 0.0f,
+		                       Vec3{ 0.003000f, 0.004000f, 0.001000f },
+		                       Quaternion::FromEuler(Vec3{ -1.545857f, -2.494725f, 2.108013f }),
 		                       Vec3{ 0.005000f, 0.005000f, 0.005000f } },
 	};
 
