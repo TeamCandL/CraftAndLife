@@ -27,6 +27,7 @@ void EnemyController::AddEnemy(
 	NetworkActorServer& networkActor = Get<NetworkActorServer>(Data().objNetworkActorServer);
 
 	networkActor.EnemyStateRegistries(_enemy);
+	networkActor.AddRegisteredEnemy();
 
 	if (enemy.Data().isBoss)
 	{

@@ -28,6 +28,8 @@ struct MiniMapData
 
 	GameObject objEnemyController{};       ///< ホスト側の敵管理オブジェクト
 	GameObject objOtherEnemyController{};  ///< ゲスト側の敵管理オブジェクト
+
+	bool isEnemyRegistrationCompleted{ false };
 };
 
 /// @brief ミニマップオブジェクト
@@ -51,5 +53,11 @@ struct MiniMap : ObjectBase<MiniMapData>
 	    const GameObject _obj)
 	{
 		objEnemyController = _obj;
+	}
+
+	void SetEnemyRegistrationCompleted(
+	    bool completed)
+	{
+		Data().isEnemyRegistrationCompleted = completed;
 	}
 };

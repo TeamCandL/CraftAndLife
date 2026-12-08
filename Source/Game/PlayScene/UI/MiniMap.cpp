@@ -117,6 +117,12 @@ void MiniMap::Update()
 
 		VCU_LOG("ミニマップ：取得した生存敵数 = {}", allEnemies.size());
 
+		if (!Data().isEnemyRegistrationCompleted)
+		{
+			VCU_LOG("ミニマップ：敵の登録が完了していないので、敵のアイコンを生成しない");
+			return;
+		}
+
 		for (GameObject objEnemy : allEnemies)
 		{
 			if (!objEnemy)
@@ -152,6 +158,11 @@ void MiniMap::Update()
 		OtherEnemyController& otherEnemyController = Get<OtherEnemyController>(Data().objOtherEnemyController);
 
 		auto& otherEnemies = otherEnemyController.Data().idToObjOtherEnemy;
+
+		if (!Data().isEnemyRegistrationCompleted)
+		{
+			return;
+		}
 
 		for (auto& [enemyId, objOtherEnemy] : otherEnemies)
 		{
