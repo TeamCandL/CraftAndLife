@@ -52,7 +52,6 @@ struct PlayerData
 	GameObject objJobController{};     ///< 役職固有の操作
 	GameObject objPlayerHand{};        ///< プレイヤーの手持ち
 	GameObject objPlayerBag{};
-	GameObject objHotbar{};
 	GameObject objSlideHotBar{};
 	GameObject objOtherPlayerController{};  ///< 他プレイヤーのコントローラーオブジェクト
 	GameObject objGiftRequestSelector{};    ///< ギフトリクエストオブジェクト

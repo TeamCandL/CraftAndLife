@@ -2,6 +2,8 @@
 #include <Game/Game.h>
 #include <bitset>
 #include <Game/PlayScene/ItemSystem.h>
+#include <Game/UI/ImageObject.h>
+#include <Game/UI/TextObject.h>
 
 struct SlotItemCountData
 {
@@ -68,7 +70,7 @@ struct CarouselHotBarData
 
 	ItemLane usableLane;
 	ItemLane materialLane;
-	int currentLane{ 1 };
+	int currentLane{ 0 };
 };
 struct CarouselHotBar : ObjectBase<CarouselHotBarData>
 {
@@ -76,6 +78,7 @@ struct CarouselHotBar : ObjectBase<CarouselHotBarData>
 	void Start() override;
 	/// @brief 更新処理
 	void Update() override;
+	void UpdateSlot();
 	void UpdateUI();
 	void SetItem(ItemId _id);
 	void SetItemToLane(ItemId _id);
@@ -104,6 +107,8 @@ struct CarouselHotBar : ObjectBase<CarouselHotBarData>
 	void ClearAllSlotItem();
 
 	bool CanRemoveItem(ItemType _itemType, int _count = 0);
+	bool CanRemoveItem(ItemId _id);
+	void RemoveItem(ItemId _id);
 	void RemoveItem(ItemType _itemType, int _count = 0);
 
 	SlotItemData& GetSlotItemData(int _idx);

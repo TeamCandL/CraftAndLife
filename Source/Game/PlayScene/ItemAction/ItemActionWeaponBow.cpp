@@ -4,7 +4,7 @@
 #include "../PlayerHand.h"
 #include "../EntitySystem.h"
 #include "../MainCamera.h"
-#include "../UI/HotBar.h"
+#include "../UI/CarouselHotBar.h"
 #include <Game/Manager/AudioManager.h>
 
 /// @brief 弓を発射する
@@ -16,16 +16,16 @@ void ItemActionWeaponBow::Action(
 	EntitySystem& entitySystem = Get<EntitySystem>();
 	Vec3 firePositionFrom      = _playerHandData.transform.WorldPosition();
 	Vec3 firePositionTo        = Get<MainCamera>(_playerData.objMainCamera).GetFocusPosition();
-	HotBar& hotBar             = Get<HotBar>(_playerData.objHotbar);
+	CarouselHotBar& hotBar     = Get<CarouselHotBar>(_playerData.objSlideHotBar);
 
 	if (stringTimeSec >= tripleFireTimeThresholdSec)
 	{
 		Vec3 right = _playerData.transform.Right();
 
 		// 矢を1本以上発射できるか確認
-		if (!hotBar.CanRemoveConsumableItem())
+		if (!hotBar.CanRemoveItem(_itemId))
 			return;
-		hotBar.RemoveConsumableItem();
+		hotBar.RemoveItem(_itemId);
 
 		// 中央の矢
 		entitySystem.Spawn(
@@ -37,9 +37,9 @@ void ItemActionWeaponBow::Action(
 		Get<AudioManager>().Play(shootArrowSE);
 
 		// 左側の矢
-		if (!hotBar.CanRemoveConsumableItem())
+		if (!hotBar.CanRemoveItem(_itemId))
 			return;
-		hotBar.RemoveConsumableItem();
+		hotBar.RemoveItem(_itemId);
 
 		entitySystem.Spawn(
 		    ITEM_ID_PLAYER_ATTACK_ARROW,
@@ -47,9 +47,9 @@ void ItemActionWeaponBow::Action(
 		    (firePositionTo - firePositionFrom + right * -TRIPLE_FIRE_DISTANCEX).Normalize() * FIRE_SPEED_PER_SEC);
 
 		// 右側の矢
-		if (!hotBar.CanRemoveConsumableItem())
+		if (!hotBar.CanRemoveItem(_itemId))
 			return;
-		hotBar.RemoveConsumableItem();
+		hotBar.RemoveItem(_itemId);
 
 		entitySystem.Spawn(
 		    ITEM_ID_PLAYER_ATTACK_ARROW,
@@ -60,9 +60,9 @@ void ItemActionWeaponBow::Action(
 	}
 	else
 	{
-		if (!hotBar.CanRemoveConsumableItem())
+		if (!hotBar.CanRemoveItem(_itemId))
 			return;
-		hotBar.RemoveConsumableItem();
+		hotBar.RemoveItem(_itemId);
 
 		VCU_LOG("1本");
 

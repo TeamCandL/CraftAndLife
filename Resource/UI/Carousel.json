@@ -1,0 +1,396 @@
+{
+  "image 1": {
+    "name": "image 1",
+    "type": "RECTANGLE",
+    "x": 0,
+    "y": 0,
+    "width": 1920,
+    "height": 1080
+  },
+  "image 10": {
+    "name": "image 10",
+    "type": "RECTANGLE",
+    "x": 0,
+    "y": 0,
+    "width": 1920,
+    "height": 1080
+  },
+  "image 11": {
+    "name": "image 11",
+    "type": "RECTANGLE",
+    "x": 0,
+    "y": 0,
+    "width": 1920,
+    "height": 1080
+  },
+  "carousel": {
+    "name": "carousel",
+    "type": "GROUP",
+    "x": 1479,
+    "y": 696,
+    "width": 394.6,
+    "height": 353,
+    "children": {
+      "lane_change": {
+        "name": "lane_change",
+        "type": "GROUP",
+        "x": 1645,
+        "y": 696,
+        "width": 115,
+        "height": 103,
+        "children": {
+          "arrow": {
+            "name": "arrow",
+            "type": "GROUP",
+            "x": 1645,
+            "y": 715,
+            "width": 59.7,
+            "height": 29.5,
+            "children": {
+              "Vector": {
+                "name": "Vector",
+                "type": "VECTOR",
+                "x": 1649,
+                "y": 718,
+                "width": 51.7,
+                "height": 23.5
+              }
+            }
+          },
+          "square": {
+            "name": "square",
+            "type": "GROUP",
+            "x": 1645,
+            "y": 749,
+            "width": 78,
+            "height": 50,
+            "children": {
+              "Rectangle 75": {
+                "name": "Rectangle 75",
+                "type": "VECTOR",
+                "x": 1675,
+                "y": 749,
+                "width": 48,
+                "height": 38
+              },
+              "Rectangle 76": {
+                "name": "Rectangle 76",
+                "type": "VECTOR",
+                "x": 1645,
+                "y": 761,
+                "width": 48,
+                "height": 38
+              }
+            }
+          },
+          "button": {
+            "name": "button",
+            "type": "GROUP",
+            "x": 1712,
+            "y": 696,
+            "width": 48,
+            "height": 48,
+            "children": {
+              "Vector": {
+                "name": "Vector",
+                "type": "VECTOR",
+                "x": 1712,
+                "y": 696,
+                "width": 48,
+                "height": 48
+              }
+            }
+          }
+        }
+      },
+      "left": {
+        "name": "left",
+        "type": "GROUP",
+        "x": 1479,
+        "y": 815,
+        "width": 119,
+        "height": 163,
+        "children": {
+          "arrow": {
+            "name": "arrow",
+            "type": "GROUP",
+            "x": 1479,
+            "y": 900,
+            "width": 23.6,
+            "height": 70.8,
+            "children": {
+              "Vector": {
+                "name": "Vector",
+                "type": "VECTOR",
+                "x": 1481.7,
+                "y": 905.8,
+                "width": 18.2,
+                "height": 59.1
+              }
+            }
+          },
+          "Frame 45": {
+            "name": "Frame 45",
+            "type": "FRAME",
+            "x": 1479,
+            "y": 815,
+            "width": 119,
+            "height": 163
+          },
+          "button": {
+            "name": "button",
+            "type": "GROUP",
+            "x": 1508,
+            "y": 836,
+            "width": 68,
+            "height": 32,
+            "children": {
+              "Vector": {
+                "name": "Vector",
+                "type": "VECTOR",
+                "x": 1508,
+                "y": 836,
+                "width": 68,
+                "height": 32
+              }
+            }
+          },
+          "slot": {
+            "name": "slot",
+            "type": "GROUP",
+            "x": 1508,
+            "y": 888,
+            "width": 90,
+            "height": 90,
+            "children": {
+              "Vector": {
+                "name": "Vector",
+                "type": "VECTOR",
+                "x": 1519.3,
+                "y": 899.3,
+                "width": 67.5,
+                "height": 67.5
+              }
+            }
+          },
+          "icon": {
+            "name": "icon",
+            "type": "RECTANGLE",
+            "x": 1521,
+            "y": 901,
+            "width": 64,
+            "height": 64
+          }
+        }
+      },
+      "right": {
+        "name": "right",
+        "type": "GROUP",
+        "x": 1755,
+        "y": 836,
+        "width": 118.6,
+        "height": 142,
+        "children": {
+          "arrow": {
+            "name": "arrow",
+            "type": "GROUP",
+            "x": 1850,
+            "y": 900,
+            "width": 23.6,
+            "height": 72.8,
+            "children": {
+              "Vector": {
+                "name": "Vector",
+                "type": "VECTOR",
+                "x": 1852.7,
+                "y": 906.1,
+                "width": 18.2,
+                "height": 60.6
+              }
+            }
+          },
+          "button": {
+            "name": "button",
+            "type": "GROUP",
+            "x": 1777,
+            "y": 836,
+            "width": 68,
+            "height": 32,
+            "children": {
+              "Vector": {
+                "name": "Vector",
+                "type": "VECTOR",
+                "x": 1777,
+                "y": 836,
+                "width": 68,
+                "height": 32
+              }
+            }
+          },
+          "slot": {
+            "name": "slot",
+            "type": "GROUP",
+            "x": 1755,
+            "y": 888,
+            "width": 90,
+            "height": 90,
+            "children": {
+              "Vector": {
+                "name": "Vector",
+                "type": "VECTOR",
+                "x": 1766.3,
+                "y": 899.3,
+                "width": 67.5,
+                "height": 67.5
+              }
+            }
+          },
+          "icon": {
+            "name": "icon",
+            "type": "RECTANGLE",
+            "x": 1770,
+            "y": 901,
+            "width": 64,
+            "height": 64
+          }
+        }
+      },
+      "center": {
+        "name": "center",
+        "type": "GROUP",
+        "x": 1593,
+        "y": 811,
+        "width": 167,
+        "height": 236,
+        "children": {
+          "slot": {
+            "name": "slot",
+            "type": "GROUP",
+            "x": 1593,
+            "y": 811,
+            "width": 167,
+            "height": 167,
+            "children": {
+              "Vector": {
+                "name": "Vector",
+                "type": "VECTOR",
+                "x": 1613.9,
+                "y": 831.9,
+                "width": 125.3,
+                "height": 125.3
+              }
+            }
+          },
+          "button": {
+            "name": "button",
+            "type": "GROUP",
+            "x": 1642,
+            "y": 992,
+            "width": 60,
+            "height": 55,
+            "children": {
+              "Vector": {
+                "name": "Vector",
+                "type": "VECTOR",
+                "x": 1642,
+                "y": 992,
+                "width": 60,
+                "height": 55
+              }
+            }
+          },
+          "icon": {
+            "name": "icon",
+            "type": "RECTANGLE",
+            "x": 1613,
+            "y": 832,
+            "width": 128,
+            "height": 128
+          }
+        }
+      },
+      "item_throw": {
+        "name": "item_throw",
+        "type": "GROUP",
+        "x": 1485,
+        "y": 982,
+        "width": 98,
+        "height": 67,
+        "children": {
+          "button": {
+            "name": "button",
+            "type": "GROUP",
+            "x": 1545,
+            "y": 1011,
+            "width": 38,
+            "height": 38,
+            "children": {
+              "Vector": {
+                "name": "Vector",
+                "type": "VECTOR",
+                "x": 1545,
+                "y": 1011,
+                "width": 38,
+                "height": 38
+              }
+            }
+          },
+          "hand": {
+            "name": "hand",
+            "type": "GROUP",
+            "x": 1519,
+            "y": 982,
+            "width": 26.3,
+            "height": 28.7,
+            "children": {
+              "Vector": {
+                "name": "Vector",
+                "type": "VECTOR",
+                "x": 1521.6,
+                "y": 984.6,
+                "width": 21,
+                "height": 23.5
+              }
+            }
+          },
+          "arrow": {
+            "name": "arrow",
+            "type": "GROUP",
+            "x": 1508,
+            "y": 1005,
+            "width": 11,
+            "height": 11.1,
+            "children": {
+              "Vector": {
+                "name": "Vector",
+                "type": "VECTOR",
+                "x": 1509.1,
+                "y": 1006.1,
+                "width": 8.8,
+                "height": 8.8
+              }
+            }
+          },
+          "item_icon": {
+            "name": "item_icon",
+            "type": "GROUP",
+            "x": 1485,
+            "y": 1010,
+            "width": 36.8,
+            "height": 36.8,
+            "children": {
+              "Vector": {
+                "name": "Vector",
+                "type": "VECTOR",
+                "x": 1487.6,
+                "y": 1013,
+                "width": 18.4,
+                "height": 21.9
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

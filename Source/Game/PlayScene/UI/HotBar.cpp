@@ -4,6 +4,7 @@
 #include <Game/Manager/AudioManager.h>
 #include <ranges>
 
+using namespace Hot;
 const unsigned int BIT_FLAG(
     const unsigned int _bit)
 {

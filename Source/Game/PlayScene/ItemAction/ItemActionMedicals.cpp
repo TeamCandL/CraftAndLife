@@ -5,7 +5,7 @@
 #include "../MainCamera.h"
 #include <Game/System/RaycastSystem.h>
 #include "../OtherPlayer.h"
-#include "../UI/HotBar.h"
+#include "../UI/CarouselHotBar.h"
 #include "../OtherPlayerController.h"
 #include <Game/Manager/AudioManager.h>
 #include <Game/Common/EffectObject.h>
@@ -18,8 +18,8 @@ void ItemActionMedicals::Action(
     PlayerData& _playerData,
     PlayerHandData& _playerHandData)
 {
-	HotBar& hotBar = Get<HotBar>(_playerData.objHotbar);
-	if (!hotBar.CanRemoveConsumableItem())
+	CarouselHotBar& hotBar = Get<CarouselHotBar>(_playerData.objSlideHotBar);
+	if (!hotBar.CanRemoveItem(_itemId))
 	{
 		return;
 	}
@@ -46,7 +46,7 @@ void ItemActionMedicals::Action(
 					if (healTimeLeftSec <= 0.0f)
 					{
 						healTimeLeftSec = HEAL_TIME;
-						hotBar.RemoveConsumableItem();
+						hotBar.RemoveItem(_itemId);
 						Get<OtherPlayer>(objHit).Data().hp = RESPAWN_HEALTH;
 						Get<OtherPlayerController>(_playerData.objOtherPlayerController)
 						    .AddRespawn(Get<OtherPlayer>(objHit).Data().name.content, RESPAWN_HEALTH);
