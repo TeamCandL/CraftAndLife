@@ -124,6 +124,14 @@ void OtherEnemyController::Update()
 			    idToObjOtherEnemyHpBar[enemyId] = hpBar;  // 生成したHPバーを敵IDと紐づけて登録
 		    }
 	    });
+
+	// 敵の登録完了判定
+	if (enemyStateSize > 0 && idToObjOtherEnemy.size() >= enemyStateSize)
+	{
+		PlaySceneUIController& uiController = Get<PlaySceneUIController>(Data().objPlaySceneUIController);
+
+		Get<MiniMap>(uiController.Data().objMiniMap).SetEnemyRegistrationCompleted(true);
+	}
 }
 
 bool OtherEnemyController::IsBossEnemy(

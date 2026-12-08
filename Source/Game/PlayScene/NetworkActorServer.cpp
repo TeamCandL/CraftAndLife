@@ -129,6 +129,7 @@ void NetworkActorServer::CreateEnemy(
     EnemyType type,
     const Vec3& position)
 {
+	Data().expectedEnemyCount++;
 	GameObject objEnemy = GetScene().Instantiate<Enemy>(Data().objEnemyController, position, static_cast<int>(type));
 
 	// EnemyStateRegistries(objEnemy);
@@ -137,6 +138,7 @@ void NetworkActorServer::CreateBoss(
     EnemyType type,
     const Vec3& position)
 {
+	Data().expectedEnemyCount++;
 	GameObject objEnemy =
 	    GetScene().Instantiate<Enemy>(Data().objEnemyController, position, static_cast<int>(type), true);
 
@@ -149,6 +151,10 @@ void NetworkActorServer::CreateEnemies()
 	{
 		return;
 	}
+
+	Data().registeredEnemyCount         = 0;
+	Data().expectedEnemyCount           = 0;
+	Data().isEnemyRegistrationCompleted = false;
 
 	// 敵管理オブジェクトを生成
 	// 初回だけ敵管理オブジェクトを生成
@@ -230,6 +236,20 @@ void NetworkActorServer::EnemyStateRegistries(
 	else
 	{
 		VCU_LOG("既に登録済み: ID={}", enemyId);
+	}
+}
+
+void NetworkActorServer::AddRegisteredEnemy()
+{
+	Data().registeredEnemyCount++;
+
+	if (Data().registeredEnemyCount >= Data().expectedEnemyCount)
+	{
+		Data().isEnemyRegistrationCompleted = true;
+
+		PlaySceneUIController& ui = Get<PlaySceneUIController>(Data().objPlaySceneUIController);
+
+		Get<MiniMap>(ui.Data().objMiniMap).SetEnemyRegistrationCompleted(true);
 	}
 }
 
