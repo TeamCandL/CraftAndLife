@@ -38,6 +38,14 @@ void OtherEnemyController::Update()
 	}
 
 	int enemyStateSize = sessionManager.GetEnemyStateSize();
+
+	if (enemySpawnList.size() < enemyStateSize)
+	{
+		PlaySceneUIController& uiController = Get<PlaySceneUIController>(Data().objPlaySceneUIController);
+
+		Get<MiniMap>(uiController.Data().objMiniMap).SetEnemyRegistrationCompleted(false);
+	}
+
 	while (enemySpawnList.size() < enemyStateSize)
 	{
 		int listSize = enemySpawnList.size();

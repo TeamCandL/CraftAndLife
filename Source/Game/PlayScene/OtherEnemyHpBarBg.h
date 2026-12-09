@@ -3,6 +3,7 @@
 #include <DirectXMath.h>
 #include <Game/Component/UI/UIWorldBinder.h>
 
+/// @brief ゲスト用の敵のHPバー背景のデータ
 struct OtherEnemyHpBarBgData
 {
 	OtherEnemyHpBarBgData() = default;
@@ -36,6 +37,7 @@ struct OtherEnemyHpBarBgData
 	Vec3 m_offset{ 0.0f, 2.2f, 0.0f };  // 頭上の高さ
 };
 
+/// @brief ゲスト用の敵のHPバー背景
 struct OtherEnemyHpBarBg : ObjectBase<OtherEnemyHpBarBgData>
 {
 	using ObjectBase<OtherEnemyHpBarBgData>::ObjectBase;
