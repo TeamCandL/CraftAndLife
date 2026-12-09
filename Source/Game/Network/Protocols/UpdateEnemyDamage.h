@@ -1,8 +1,10 @@
 #pragma once
 #include "../INetworkMessage.h"
 
+/// @brief 通信プロトコル
 namespace Protocol
 {
+	/// @brief プロトコル : 敵がダメージを受けた
 	struct UpdateEnemyDamage : INetworkMessage
 	{
 		ProtocolType GetProtocolType() const override

@@ -11,7 +11,8 @@ namespace cha
 	/// @tparam DirectXMathT 対応するDirectXMathの型
 	template <typename T, typename DirectXMathT> struct Type4
 	{
-		enum
+		/// @brief 各成分へのアクセス
+		enum AT_
 		{
 			AT_X,    ///< X成分
 			AT_Y,    ///< Y成分
@@ -116,6 +117,7 @@ namespace cha
 		}
 
 #pragma region データ本体
+		/// @brief データへのアクセス方法
 		union
 		{
 			T v[AT_MAX];      ///< 配列としてアクセス
