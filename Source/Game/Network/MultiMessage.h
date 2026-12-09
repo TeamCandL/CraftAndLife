@@ -14,7 +14,7 @@ namespace
 }
 
 /// @brief C#で動いているCalServer
-namespace CallServer
+namespace CalServer
 {
 }
 

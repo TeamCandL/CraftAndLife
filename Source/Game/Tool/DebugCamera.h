@@ -1,6 +1,7 @@
 #pragma once
 #include <Game/Game.h>
 
+/// @brief デバッグ用カメラのデータ
 struct DebugCameraData
 {
 	Vec2 angles{ 0.248f, -2.356f };           ///< 現在のカメラの角度
@@ -12,6 +13,7 @@ struct DebugCameraData
 	bool isEnabled{ false };  ///< 操作が有効である true / false
 };
 
+/// @brief デバッグ用カメラ
 struct DebugCamera : ObjectBase<DebugCameraData>
 {
 	/// @brief 開始処理

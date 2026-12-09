@@ -3,6 +3,7 @@
 #include "IItemAction.h"
 #include "../ItemId.h"
 
+/// @brief アイテムの動作 : 武器のデータ
 struct ItemActionWeaponsData
 {
 	const ItemId ITEM_ID_HAMMER{ 5 };                    ///< ハンマーのアイテムId
@@ -24,6 +25,7 @@ struct ItemActionWeaponsData
 	Resource<ResourceType::Audio> mushroomSE{ "BGM_SE/Mushroom.mp3" };
 };
 
+/// @brief アイテムの動作 : 武器
 struct ItemActionWeapons : ObjectBase<ItemActionWeaponsData>, IItemAction
 {
 	// IItemAction を介して継承されました

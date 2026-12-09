@@ -1,7 +1,7 @@
 #pragma once
 #include <Game/Game.h>
 
-/// @brief チャットログのテキストUI
+/// @brief チャットログのテキストUIのデータ
 struct ChatTextLogData
 {
 	Resource<Font> font{ FontLoadConfig{}
@@ -23,9 +23,12 @@ struct ChatTextLogData
 	GameObject objChatTextLogBack{};
 };
 
+/// @brief チャットログのテキストUI
 struct ChatTextLog : ObjectBase<ChatTextLogData>
 {
+	/// @brief 開始処理
 	void Start() override;
+	/// @brief 更新処理
 	void Update() override;
 
 	// 通知音を鳴らすか指定できる

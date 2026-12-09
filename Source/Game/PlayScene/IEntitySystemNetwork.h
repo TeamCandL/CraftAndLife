@@ -3,10 +3,13 @@
 #include "ItemId.h"
 #include "EntityNetworkData.h"
 
+/// @brief ネットワークから参照するエンティティシステムのインタフェース
 class IEntitySystemNetwork
 {
   public:
-	IEntitySystemNetwork()          = default;
+	/// @brief コンストラクタ
+	IEntitySystemNetwork() = default;
+	/// @brief デストラクタ
 	virtual ~IEntitySystemNetwork() = default;
 
 	/// @brief 通信で受信した実体エンティティを生成する

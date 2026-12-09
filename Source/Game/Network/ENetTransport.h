@@ -3,10 +3,10 @@
 #include <enet/enet.h>
 #include "ENetSendMode.h"
 
-
+/// @brief ENet操作用マネージャー
 class ENetTransport : IManager
 {
-public:
+  public:
 	/// @brief イベントの種類
 	enum struct EventType
 	{
@@ -18,12 +18,12 @@ public:
 	/// @brief イベント
 	struct Event
 	{
-		EventType type{};             ///< イベントの種類
-		uint8_t channel{};            ///< Receivedの場合のみ使用するチャンネル番号
+		EventType type{};          ///< イベントの種類
+		uint8_t channel{};         ///< Receivedの場合のみ使用するチャンネル番号
 		std::vector<char> data{};  ///< Receivedの場合のみ使用する受信データ
 	};
 
-public:
+  public:
 	/// @brief コンストラクタ
 	ENetTransport();
 	/// @brief デストラクタ
@@ -45,10 +45,7 @@ public:
 	/// @param _port ポート番号
 	/// @param _channelCount 使用チャンネル数
 	/// @return 接続処理自体が成功したか true / false
-	bool Connect(
-		const std::string& _host,
-		const uint16_t _port,
-		const size_t _channelCount = 2);
+	bool Connect(const std::string& _host, const uint16_t _port, const size_t _channelCount = 2);
 
 	/// @brief 切断する
 	/// @param _data 切断データ
@@ -64,31 +61,52 @@ public:
 	/// @brief 受信したイベントを取得する
 	std::vector<Event> PollEvents(const uint32_t _timeout = 0);
 
+	/// @brief 送信する
+	/// @param _data データのポインタ
+	/// @param _size データのバイト数
+	/// @param _channel 送信先チャンネル
+	/// @param _mode 送信モード
+	/// @return 送信できた true / false
 	bool Send(
-		const void* _data,
-		const size_t _size,
-		const uint8_t _channel = 0,
-		const ENetSendMode _mode = ENetSendMode::Reliable);
+	    const void* _data,
+	    const size_t _size,
+	    const uint8_t _channel   = 0,
+	    const ENetSendMode _mode = ENetSendMode::Reliable);
 
+	/// @brief 送信する
+	/// @param _data 送信データ
+	/// @param _channel 送信先チャンネル
+	/// @param _mode 送信モード
+	/// @return 送信できた true / false
 	bool Send(
-		const std::vector<char>& _data,
-		const uint8_t _channel = 0,
-		const ENetSendMode _mode = ENetSendMode::Reliable);
+	    const std::vector<char>& _data,
+	    const uint8_t _channel   = 0,
+	    const ENetSendMode _mode = ENetSendMode::Reliable);
 
+	/// @brief 溜まったゴミの廃棄処理
 	void Flush();
 
 	/// @brief ピアを取得
 	/// @return ピア
-	ENetPeer* GetPeer() const { return pPeer_; }
+	ENetPeer* GetPeer() const
+	{
+		return pPeer_;
+	}
 
 	/// @brief ホストを取得
 	/// @return ホスト
-	ENetHost* GetHost() const { return pHost_; }
+	ENetHost* GetHost() const
+	{
+		return pHost_;
+	}
 
-private:
+  private:
+	/// @brief ホストを作成する
+	/// @param _channelCount 扱うチャンネル数
+	/// @return ホストを作成できた true / false
 	bool CreateHost(const size_t _channelCount);
 
-private:
+  private:
 	ENetHost* pHost_{ nullptr };  ///< ホスト
 	ENetPeer* pPeer_{ nullptr };  ///< ピア
 	bool initialized_{ false };   ///< 初期化済みか true / false

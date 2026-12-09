@@ -1,6 +1,7 @@
 #pragma once
 #include <Game/Game.h>
 
+/// @brief よく使うUIオブジェクト
 namespace UI
 {
 	/// @brief ボタンUIオブジェクトのデータ

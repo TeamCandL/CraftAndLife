@@ -2,17 +2,20 @@
 #include <Game/Game.h>
 #include "INetworkMessage.h"
 
+/// @brief ネットワークメッセージを変換するやつ
 class MessageConverter
 {
-public:
+  public:
+	/// @brief コンストラクタ
 	MessageConverter() = default;
+	/// @brief デストラクタ
 	~MessageConverter() = default;
 
 	/// @brief ネットワークメッセージをバイナリに変換
 	/// @param _message ネットワークメッセージ
 	/// @return バイナリ
 	std::vector<char> ToBinary(INetworkMessage& _message);
-	
+
 	/// @brief バイナリをネットワークメッセージに変換
 	/// @param _binary バイナリ
 	/// @param _message ネットワークメッセージ

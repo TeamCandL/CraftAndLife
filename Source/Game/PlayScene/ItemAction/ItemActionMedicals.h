@@ -2,6 +2,7 @@
 #include <Game/Game.h>
 #include "IItemAction.h"
 
+/// @brief アイテムの動作 : 医療キッドのデータ
 struct ItemActionMedicalsData
 {
 	const float ACTION_RANGE{ 3.0f };       ///< 医療系アクションが届く範囲
@@ -21,6 +22,7 @@ struct ItemActionMedicalsData
 	GameObject objHealingEffect{};
 };
 
+/// @brief アイテムの動作 : 医療キッド
 struct ItemActionMedicals : ObjectBase<ItemActionMedicalsData>, IItemAction
 {
 	void Start() override;

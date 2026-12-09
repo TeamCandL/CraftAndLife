@@ -2,6 +2,7 @@
 #include "IUIInput.h"
 #include "../AbstructInputSystem.h"
 
+/// @brief 普通のUI入力
 class NormalUIInput : public IUIInput
 {
   public:

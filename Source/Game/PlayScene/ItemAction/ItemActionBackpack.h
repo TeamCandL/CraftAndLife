@@ -3,6 +3,7 @@
 #include "IItemAction.h"
 #include "../ItemId.h"
 
+/// @brief アイテムの動作 : バックパック
 struct ItemActionBackpack : ObjectBase<>, IItemAction
 {
 	// IItemAction を介して継承されました
