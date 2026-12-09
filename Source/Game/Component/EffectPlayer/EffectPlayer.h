@@ -1,6 +1,6 @@
 #pragma once
 #include <Game/System/EffectSystem.h>
-/// @brief 座標系コンポーネント
+/// @brief エフェクト再生コンポーネント
 struct EffectPlayer : ComponentBase<EffectPlayer>
 {
 	/// @brief デフォルトのコンストラクタ
@@ -11,8 +11,9 @@ struct EffectPlayer : ComponentBase<EffectPlayer>
 	bool destroyMe{ false };
 	// エフェクトの再生速度
 	float playSpeed{ 1.0f };
+	/// @brief エフェクトをリセットする。エフェクトの参照、ハンドル、経過時間をリセット
 	void Reset();
-	Effekseer::Handle handle{};
-	Effekseer::EffectRef ref{ nullptr };
-	double elapsedTime{ 0.0 };
+	Effekseer::Handle handle{};           ///< エフェクトのハンドル
+	Effekseer::EffectRef ref{ nullptr };  ///< エフェクトの参照
+	double elapsedTime{ 0.0 };            ///< 経過時間
 };
