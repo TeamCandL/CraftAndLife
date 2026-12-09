@@ -186,6 +186,7 @@ namespace cha
 		bool TryCreateBoneBuffer(ComPtr<ID3D11Buffer>& _p) const;
 	};
 
+	/// @brief 型トレイツ: Fbxモデル
 	template <> struct ResourceTraits<ResourceType::ModelFbx>
 	{
 		using DataT       = ModelFbxResource;
