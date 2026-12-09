@@ -1,6 +1,7 @@
 #pragma once
 #include <Game/Game.h>
 
+/// @brief ボスのHP情報
 struct HpInfo
 {
 	int32_t maxHP{};   ///< ボスの最大HP
@@ -8,6 +9,7 @@ struct HpInfo
 	float rateOfHp{};  ///< ボスのHPの割合
 };
 
+/// @brief ボスHPバーのデータ
 struct BossInfoData
 {
 	Resource<Texture> texture{ "Image/UI/Boss_info.png" };
@@ -27,6 +29,7 @@ struct BossInfoData
 	bool isBossActive{ false };
 };
 
+/// @brief ボスHPバーの情報
 struct BossInfo : ObjectBase<BossInfoData>
 {
 	// using ObjectBase<BossInfoData>::ObjectBase;
@@ -35,17 +38,24 @@ struct BossInfo : ObjectBase<BossInfoData>
 	/// @brief 更新処理
 	void Update() override;
 
-	// ホスト用
+	/// @brief ホスト用、HPバーを表示するボスのゲームオブジェクトを設定する
+	/// @param objBoss_
 	void SetBoss(GameObject objBoss_);
 
-	// ゲスト用
+	/// @brief ゲスト用、HPバーを表示するボスの情報を設定する
+	/// @param enemyId
+	/// @param maxHP
 	void SetBoss(int32_t enemyId, int32_t maxHP);
 
+	/// @brief
+	/// @return
 	bool IsBossActive() const
 	{
 		return isBossActive;
 	}
 
+	/// @brief オーナーのHP情報を取得する
+	/// @return
 	HpInfo GetHpInfo() const
 	{
 		return hpInfo;

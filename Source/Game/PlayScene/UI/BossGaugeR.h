@@ -1,6 +1,7 @@
 #pragma once
 #include <Game/Game.h>
 
+/// @brief ボスのHPバーの上限（変動しない方）のデータ
 struct BossGaugeRData
 {
 	BossGaugeRData(
@@ -17,6 +18,7 @@ struct BossGaugeRData
 	GameObject objBossInfo{};  ///< ボスのHP数値
 };
 
+/// @brief ボスのHPバーの上限（変動しない方）
 struct BossGaugeR : ObjectBase<BossGaugeRData>
 {
 	using ObjectBase<BossGaugeRData>::ObjectBase;
