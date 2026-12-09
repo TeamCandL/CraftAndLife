@@ -101,12 +101,15 @@ struct CraftUI : ObjectBase<CraftUIData>
   private:
 	void SetTextObjectFromJson(const nlohmann::json& _json, const GameObject& _obj);
 	void SetImageObjectFromJson(const nlohmann::json& _json, const GameObject& _obj);
-	/// @brief クラフト素材の必要数に基づいてレシピ素材のUIを更新
+	/// @brief クラフト素材の必要数に基づいて必要素材のUIを更新
 	/// @param _requirements クラフト素材の必要条件の一覧
-	/// @param _recipeMaterial 更新対象となるレシピ素材の一覧
+	/// @param _recipeMaterial 更新対象となる必要素材の一覧
 	void UpdateRequirementUI(
 	    const std::vector<CraftMaterialRequirement>& _requirements,
 	    std::vector<RecipeMaterial>& _recipeMaterial);
+	/// @brief 必要素材のUIの表示/非表示を切り替える
+	/// @param _recipes 必要素材のUIの配列
+	/// @param _isActive trueなら表示、falseなら非表示
 	void SetRecipeUIActive(std::vector<RecipeMaterial>& _recipes, const bool _isActive);
 	/// @brief アイテムを追加する用のデバッグウィンドウ
 	void DrawDebugItemAddWindow();
