@@ -86,9 +86,11 @@ void MiniMap::Update()
 		    USED_SIZE,
 		    objIcons.size());
 
+		OutputDebugStringA(buffer);
+
 		for (; index < objIcons.size(); index++)
 		{
-			sprintf_s(buffer, "[MiniMap] 削除対象 IconIndex=%zu\n", index);
+			sprintf_s(buffer, "[MiniMap] resizeIndex: IconIndex=%zu\n", index);
 
 			OutputDebugStringA(buffer);
 			VCU_LOG("削除対象 IconIndex = {}", index);
@@ -99,8 +101,7 @@ void MiniMap::Update()
 		objIcons.resize(USED_SIZE);
 		VCU_LOG("削除後 objIcons.size() = {}", objIcons.size());
 
-		sprintf_s(buffer, "[MiniMap] 削除後 objIcons.size()=%zu\n", objIcons.size());
-
+		sprintf_s(buffer, "[MiniMap] AFTER: objIcons.size()=%zu\n", objIcons.size());
 		OutputDebugStringA(buffer);
 	};
 
