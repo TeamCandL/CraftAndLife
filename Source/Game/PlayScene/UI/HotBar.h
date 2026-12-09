@@ -2,31 +2,37 @@
 #include <Game/Game.h>
 #include <Game/PlayScene/ItemSystem.h>
 
+/// @brief スロットに格納されるアイテムの個数のデータ
 struct SlotItemCountData
 {
 	Component<UITransform> transform{};
 	Component<UIText> text{};
 };
+/// @brief スロットに格納されるアイテムの個数
 struct SlotItemCount : ObjectBase<SlotItemCountData>
 {
 	using ObjectBase<SlotItemCountData>::ObjectBase;
 };
+
+/// @brief スロットに格納されるアイテムのデータ
 struct SlotItemData
 {
 	ItemId id{ 0 };
 	int count{ 0 };
 
-	Component<UITransform> transform{};
-	Component<UIImage> image{};
-	GameObject objItemCount{};
+	Component<UITransform> transform{};  ///< アイテム画像の描画位置
+	Component<UIImage> image{};          ///< アイテムの画像
+	GameObject objItemCount{};           ///< アイテム個数のテキスト
 };
-
+/// @brief スロットに格納されるアイテム
 struct SlotItem : ObjectBase<SlotItemData>
 {
 	using ObjectBase<SlotItemData>::ObjectBase;
+	/// @brief スロットの中身を空にする
 	void Reset();
 };
 
+/// @brief  ホットバー内の個々のスロットのデータ
 struct SlotData
 {
 	SlotData(
@@ -35,17 +41,19 @@ struct SlotData
 	{
 	}
 
-	Component<UITransform> transform{};
-	Component<UIImage> image{};
-	GameObject slotItem{};
+	Component<UITransform> transform{};  ///< スロット
+	Component<UIImage> image{};          ///< スロットの画像
+	GameObject slotItem{};               ///<  スロット内のアイテムのオブジェクト
 	bool selected{ false };
 };
+/// @brief  ホットバー内の個々のスロット
 struct Slot : ObjectBase<SlotData>
 {
 	using ObjectBase<SlotData>::ObjectBase;
 	void CalculateUIWorld();
 };
 
+/// @brief ホットバーの管理、UI描画を行うクラスのデータ
 struct HotBarData
 {
 	// パネルの画像リソース
@@ -79,10 +87,10 @@ struct HotBarData
 	int slotMargin{ 18 };
 	// 左のスロットのアイテム数の座標(パネルとの相対座標)
 	Vec2 leftSlotItemCountBegin{ 67, 58 };
-
-	std::function<void()> onChangeSelectedItem{ nullptr };
+	std::function<void()> onChangeSelectedItem{ nullptr };  ///< 選択中のアイテムが切り替わった際に呼ばれるコールバック
 };
 
+/// @brief ホットバーの管理、UI描画を行うクラス
 struct HotBar : ObjectBase<HotBarData>
 {
 	/// @brief 開始処理
@@ -127,6 +135,9 @@ struct HotBar : ObjectBase<HotBarData>
 
 	std::vector<ItemStack> GetAllSlotItem();
 	void ClearAllSlotItem();
+	/// @brief 選択中のアイテムが切り替わった際に呼ばれるコールバックをセット
+	/// @tparam T 呼び出し可能な型
+	/// @param _func
 	template <typename T> void SetOnChangedSelectedItemCallback(T&& _func);
 
   private:

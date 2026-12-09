@@ -13,6 +13,7 @@ struct EffectObjectData
 	Component<EffectPlayer> effectPlayer{};
 };
 
+/// @brief エフェクトを再生するオブジェクト
 struct EffectObject : ObjectBase<EffectObjectData>
 {
 	using ObjectBase<EffectObjectData>::ObjectBase;
@@ -23,6 +24,7 @@ struct EffectObject : ObjectBase<EffectObjectData>
 	void Stop();
 };
 
+/// @brief 一度だけ再生されて、その後破棄されるエフェクトオブジェクト
 struct OnceEffectObject : EffectObject
 {
 	using EffectObject::EffectObject;
@@ -30,10 +32,10 @@ struct OnceEffectObject : EffectObject
 	void Update() override;
 };
 
+/// @brief 親のTransformが破棄されると、一緒に破棄されるエフェクトオブジェクト
 struct AttachedLoopEffectObject : EffectObject
 {
 	using EffectObject::EffectObject;
 	void Start() override;
 	void Update() override;
-	GameObject parent{};
 };
