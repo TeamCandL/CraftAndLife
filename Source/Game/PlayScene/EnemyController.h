@@ -3,6 +3,7 @@
 #include "EnemyStatus.h"
 #include <Game/PlayScene/NetworkActorServer.h>
 
+/// @brief 敵のコントローラーのデータ
 struct EnemyControllerData
 {
 	EnemyControllerData(
@@ -24,6 +25,7 @@ struct EnemyControllerData
 	std::vector<GameObject> objEnemyHpBar;
 };
 
+/// @brief ゲスト用の敵オブジェクトを操作する
 struct EnemyController : ObjectBase<EnemyControllerData>
 {
 	using ObjectBase<EnemyControllerData>::ObjectBase;

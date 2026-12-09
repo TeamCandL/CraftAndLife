@@ -3,6 +3,7 @@
 #include <Game/PlayScene/ItemSystem.h>
 #include <limits>
 
+/// @brief バッグ内のアイテムスタック
 struct BagItemStack
 {
 	// バッグ内における、空のアイテム枠のID。バッグをソートする都合上、ItemId型の最大値に設定している。
@@ -26,7 +27,7 @@ struct BagItemStack
 	bool operator==(const BagItemStack& _other) const = default;
 };
 
-// クラフト時の、素材の充足状況(足りているか、いくら入っているか)をまとめた構造体
+/// @brief  クラフト時の、素材の充足状況(足りているか、いくら入っているか)をまとめた構造体
 struct CraftMaterialRequirement
 {
 	ItemId id;          // アイテムのID
@@ -35,12 +36,13 @@ struct CraftMaterialRequirement
 	int requiredCount;  // クラフトに必要な個数
 };
 
+/// @brief プレイヤーのバッグのデータ
 struct PlayerBagData
 {
 	PlayerBagData();
 
   protected:
-	std::vector<BagItemStack> items;
+	std::vector<BagItemStack> items;  ///< バッグ内のアイテム
 
 	// バッグの初期容量
 	int initialCapacity{ 20 };
@@ -50,6 +52,7 @@ struct PlayerBagData
 	Resource<Audio> mistakeSE{ "BGM_SE/Mistake.mp3" };
 };
 
+/// @brief プレイヤーのバッグ
 struct PlayerBag : ObjectBase<PlayerBagData>
 {
 	void Start() override;

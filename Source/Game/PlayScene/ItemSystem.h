@@ -4,6 +4,7 @@
 #include "Player/PlayerJobType.h"
 #include "PlayerRoleType.h"
 
+/// @brief アイテムの種類
 enum ItemType
 {
 	Weapons = 0,        ///<	武器
@@ -22,11 +23,13 @@ enum ItemType
 	ItemTypeMax,        ///<	その他アイテム
 };
 
+/// @brief アイテムのクラフトに必要な情報
 struct CraftInfo
 {
 	ItemId _id{};      ///<	クラフトに必要なアイテムID
 	int32_t _value{};  ///<	クラフトに必要なアイテムの個数
 };
+/// @brief インベントリ向けアイテムの情報
 struct ItemInfo
 {
 	ItemId _id{};
@@ -47,6 +50,7 @@ struct ItemInfo
 	Vec3 colliderSize{};  ///< コライダーの大きさ
 };
 
+/// @brief アイテムの全情報
 struct ItemAllInfo
 {
 	const ItemId _id{};                  ///<	アイテムID
@@ -68,6 +72,7 @@ struct ItemAllInfo
 	Vec3 colliderSize{};  ///< コライダーの大きさ
 };
 
+/// @brief アイテムのスタック(アイテムのIdと個数)
 struct ItemStack
 {
 	ItemId id{ EMPTY_ITEM_ID };
@@ -87,6 +92,7 @@ struct ItemStack
 
 bool JobCanCraftOrAddItem(const ItemType _type, PlayerJobType _job);
 
+/// @brief アイテムシステムのデータ
 struct ItemSystemData
 {
 	ItemSystemData();
@@ -94,6 +100,7 @@ struct ItemSystemData
 	std::vector<ItemAllInfo> allItemList{};
 };
 
+/// @brief アイテム管理のシステム
 struct ItemSystem : SystemObjectBase<ItemSystem, ItemSystemData>
 {
 	/// @brief ItemInfo格納用の情報を取得する

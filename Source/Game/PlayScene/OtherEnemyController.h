@@ -17,6 +17,7 @@ struct EnemySpawnState
 	}
 };
 
+/// @brief ゲスト用の敵のコントローラーのデータ
 struct OtherEnemyControllerData
 {
 	OtherEnemyControllerData(
@@ -33,7 +34,7 @@ struct OtherEnemyControllerData
 	std::vector<GameObject> objOtherEnemyHpBar;
 };
 
-/// @brief ほか敵オブジェクトを操作する
+/// @brief ゲスト用の敵オブジェクトを操作する
 struct OtherEnemyController : ObjectBase<OtherEnemyControllerData>
 {
 	using ObjectBase<OtherEnemyControllerData>::ObjectBase;

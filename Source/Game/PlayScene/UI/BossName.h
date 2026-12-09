@@ -1,6 +1,7 @@
 #pragma once
 #include <Game/Game.h>
 
+/// @brief ボスの名前を表示するUIのデータ
 struct BossNameData
 {
 	BossNameData(
@@ -20,6 +21,7 @@ struct BossNameData
 	GameObject objBossInfo{};  ///< ボスのHP数値
 };
 
+/// @brief ボスの名前を表示するUI
 struct BossName : ObjectBase<BossNameData>
 {
 	using ObjectBase<BossNameData>::ObjectBase;
