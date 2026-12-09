@@ -1,6 +1,7 @@
 #pragma once
 #include <Game/Game.h>
 
+/// @brief ホスト用のボスのHPゲージ(本体)のデータ
 struct BossGaugeData
 {
 	BossGaugeData(
@@ -18,6 +19,7 @@ struct BossGaugeData
 	GameObject objBossInfo{};  ///< ボスのHP数値
 };
 
+/// @brief ホスト用のボスのHPゲージ本体（変動する方）
 struct BossGauge : ObjectBase<BossGaugeData>
 {
 	using ObjectBase<BossGaugeData>::ObjectBase;

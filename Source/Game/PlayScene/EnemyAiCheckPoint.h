@@ -1,6 +1,7 @@
 #pragma once
 #include <Game/Game.h>
 
+/// @brief 敵の徘徊時のチェックポイントのデータ
 struct EnemyCheckPointData
 {
 	EnemyCheckPointData() {}
@@ -24,7 +25,7 @@ struct EnemyCheckPointData
 	const float OBB_SCALE{ 0.25f };       ///< OBBのスケール
 };
 
-/// @brief 敵
+/// @brief 敵の徘徊時のチェックポイント
 struct EnemyCheckPoint : ObjectBase<EnemyCheckPointData>
 {
 	using ObjectBase<EnemyCheckPointData>::ObjectBase;
