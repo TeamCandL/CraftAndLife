@@ -31,10 +31,8 @@ struct EffectSystem : SystemObjectBase<EffectSystem>
 	Effekseer::EffectRef Play(cha::Resource<ResourceType::Effect>& _resource);
 
   private:
-	// 描画オブジェクトの参照
-	EffekseerRendererDX11::RendererRef rendererRef_;
-	// エフェクトのマネージャーの参照
-	Effekseer::ManagerRef managerRef_;
+	EffekseerRendererDX11::RendererRef rendererRef_;  ///< 描画オブジェクトの参照
+	Effekseer::ManagerRef managerRef_;                ///< エフェクトのマネージャーの参照
 };
 
 template <> struct ResourceTraits<ResourceType::Effect>
