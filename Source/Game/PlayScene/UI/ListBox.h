@@ -3,6 +3,7 @@
 #include <Game/Game.h>
 namespace UI
 {
+	/// @brief 選択項目を指す矢印のデータ
 	struct SelectedElementCursorData
 	{
 		Resource<ResourceType::Texture> texture{ "Image/UI/selected_recipe_cursor.png" };
@@ -14,6 +15,7 @@ namespace UI
 	{
 		using ObjectBase<SelectedElementCursorData>::ObjectBase;
 	};
+	/// @brief リストボックスの要素のデータ
 	struct ListElementData
 	{
 		ListElementData(
@@ -47,12 +49,13 @@ namespace UI
 		std::string content{};  // 表示内容
 		std::string value{};    // 内部に持たせる文字列
 	};
+	/// @brief リストボックスの要素
 	struct ListElement : ObjectBase<ListElementData>
 	{
 		using ObjectBase<ListElementData>::ObjectBase;
 		void Update(bool _selected);
 	};
-
+	/// @brief リストボックスUIオブジェクトのデータ
 	struct ListBoxData
 	{
 		// リストボックスの背景画像用のコンポーネント
@@ -67,13 +70,22 @@ namespace UI
 		int currentIndex{};
 		GameObject selectedElementCursor{};
 	};
+	/// @brief リストボックスUIオブジェクト
 	struct ListBox : ObjectBase<ListBoxData>
 	{
 		void Start() override;
 		void Update() override;
+		/// @brief 選択中のデータを返す
+		/// @return 選択中のデータ(文字列)
 		std::string GetSelectionData();
+		/// @brief 要素が押されているか
+		/// @return 押されている場合、true
 		bool IsPushed();
+		/// @brief 要素を追加する
+		/// @param _element 追加する要素
 		void PushBackElement(const ListElement& _element);
+		/// @brief すべての要素を有効、または無効にする
+		/// @param _isActive true: 有効 、false: 無効
 		void SetActiveAll(const bool _isActive);
 
 	  private:

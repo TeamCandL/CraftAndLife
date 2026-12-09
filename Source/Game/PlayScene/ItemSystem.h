@@ -68,6 +68,7 @@ struct ItemAllInfo
 	Vec3 colliderSize{};  ///< コライダーの大きさ
 };
 
+/// @brief アイテムのスタック(アイテムのIdと個数)
 struct ItemStack
 {
 	ItemId id{ EMPTY_ITEM_ID };
