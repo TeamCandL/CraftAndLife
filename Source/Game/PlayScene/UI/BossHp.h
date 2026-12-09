@@ -19,7 +19,7 @@ struct BossHpData
 	Component<UITransform> transform{ Vec2{ 672, 50 }, Vec2{ 547, 38 } };
 	Component<UIText> text{ font, Color::WHITE };
 
-	GameObject objBossInfo{};  ///< ボスの情報
+	GameObject objBossInfo{};  ///<	ボスの情報保管オブジェクト
 };
 
 /// @brief ボスのHP表示UI（数値）

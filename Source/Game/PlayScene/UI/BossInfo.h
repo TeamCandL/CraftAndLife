@@ -12,21 +12,19 @@ struct HpInfo
 /// @brief ボスHPバーのデータ
 struct BossInfoData
 {
-	Resource<Texture> texture{ "Image/UI/Boss_info.png" };
+	Resource<Texture> texture{ "Image/UI/Boss_info.png" };  ///< ボスHPバー背景のテクスチャ
 
-	// BOSS戦BGM
-	Resource<ResourceType::Audio> bossBGM{ "BGM_SE/Boss.mp3" };
+	Resource<ResourceType::Audio> bossBGM{ "BGM_SE/Boss.mp3" };  ///< ボス戦闘時のBGM
 
-	// BOSS撃破BGM
-	Resource<ResourceType::Audio> bossDefeatBGM{ "BGM_SE/Defeat The Boss.mp3" };
+	Resource<ResourceType::Audio> bossDefeatBGM{ "BGM_SE/Defeat The Boss.mp3" };  ///< ボス撃破時のBGM
 
-	Component<UITransform> transform{ Vec2{ 657, 0 }, Vec2{ 577, 100 } };
-	Component<UIImage> image{ texture };
+	Component<UITransform> transform{ Vec2{ 657, 0 }, Vec2{ 577, 100 } };  ///< ボスHPバーのUITransformコンポーネント
+	Component<UIImage> image{ texture };                                   ///< ボスHPバーのUIImageコンポーネント
 
-	GameObject objBoss{};
-	int32_t bossEnemyId{ -1 };
-	HpInfo hpInfo{};
-	bool isBossActive{ false };
+	GameObject objBoss{};        ///< ボスのゲームオブジェクト
+	int32_t bossEnemyId{ -1 };   ///< ボスの敵ID
+	HpInfo hpInfo{};             ///< ボスのHP情報
+	bool isBossActive{ false };  ///< ボスがアクティブかどうか
 };
 
 /// @brief ボスHPバーの情報

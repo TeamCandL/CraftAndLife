@@ -32,20 +32,20 @@ struct CraftInfo
 /// @brief インベントリ向けアイテムの情報
 struct ItemInfo
 {
-	ItemId _id{};
-	ItemType _type{};
-	std::string _name{};
-	Resource<Texture> _imageId{};
+	ItemId _id{};                  ///<	アイテムID
+	ItemType _type{};              ///< アイテムの種類
+	std::string _name{};           ///< アイテム名
+	Resource<Texture> _imageId{};  ///<	アイテムアイコン画像ID
 
-	bool _isCraftable{};
-	std::vector<CraftInfo> _craftInfo{};
+	bool _isCraftable{};                  ///<	クラフト可能か
+	std::vector<CraftInfo> _craftInfo{};  ///<	クラフトに必要なアイテムの情報
 
-	float _coolTime{};
-	int32_t _damageForEnemy{};
-	int32_t _damageForObject{};
-	int32_t _damageForMob{};
+	float _coolTime{};           ///< 攻撃判定の持続時間
+	int32_t _damageForEnemy{};   ///<	敵への攻撃力
+	int32_t _damageForObject{};  ///<	オブジェクトへの攻撃力
+	int32_t _damageForMob{};     ///< モブへの攻撃力
 
-	PlayerJobType canUseJobType{};
+	PlayerJobType canUseJobType{};  ///< 使用可能な職業タイプ
 
 	Vec3 colliderSize{};  ///< コライダーの大きさ
 };

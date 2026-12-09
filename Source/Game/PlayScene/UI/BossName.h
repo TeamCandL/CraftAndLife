@@ -18,7 +18,7 @@ struct BossNameData
 	Component<UITransform> transform{ Vec2{ 657, 0 }, Vec2{ 577, 50 } };
 	Component<UIText> text{ font, Color::WHITE };
 
-	GameObject objBossInfo{};  ///< ボスのHP数値
+	GameObject objBossInfo{};  ///< ボスの情報保管オブジェクト
 };
 
 /// @brief ボスの名前を表示するUI
