@@ -3,10 +3,10 @@
 
 namespace cha
 {
-	// アニメーションのクリップ(Run, Walk など)
+	/// @brief アニメーション単体の情報
 	struct AnimationClip
 	{
-		std::string name{};
-		float duration{};
+		std::string name{};  ///< アニメーション名
+		float duration{};    ///< 再生秒数
 	};
 }  // namespace cha

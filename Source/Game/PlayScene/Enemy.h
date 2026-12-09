@@ -33,6 +33,7 @@ namespace EnemyParam
 
 struct StateRegistry;
 
+/// @brief 敵のデータ
 struct EnemyData
 {
 	Component<Name> nameDEB{};
@@ -156,7 +157,7 @@ struct EnemyData
 		dropMaxCount        = EnemyParam::DropMaxCount[enemyType_];
 		transform.scale     = Vec3::One() * scale;
 	}
-	/// @brief
+	/// @brief　ほぼボス生成用
 	/// @param position_	生成位置
 	/// @param enemyType_	敵の種類
 	/// @param isBoss_	ボスかどうか
@@ -326,14 +327,20 @@ struct Enemy : ObjectBase<EnemyData>
 	{
 		return transform.position;
 	}
+	/// @brief 向きを返すよ
+	/// @return
 	float GetAngleY() const
 	{
 		return angleY;
 	}
+	/// @brief IDを返すよ
+	/// @return
 	int32_t GetID() const
 	{
 		return id;
 	}
+	/// @brief ステータスを返すよ
+	/// @return
 	EnemyStatus GetStatus() const
 	{
 		return { id, enemyType, transform.position, angleY };
@@ -374,6 +381,8 @@ struct Enemy : ObjectBase<EnemyData>
 	{
 		return alive;
 	}
+	/// @brief ボスかどうか
+	/// @return
 	bool IsBoss() const
 	{
 		return isBoss;
@@ -386,6 +395,8 @@ struct Enemy : ObjectBase<EnemyData>
 	/// @brief 徘徊時のチェックポイント設定
 	void SetWanderingCheckPoint(Vec3 position_);
 
+	/// @brief IDを設定
+	/// @param id_
 	void SetID(
 	    int32_t id_)
 	{
@@ -399,11 +410,15 @@ struct Enemy : ObjectBase<EnemyData>
 		return hp;
 	}
 
+	/// @brief アイテムをドロップする
 	void DropItem();
 
+	/// @brief Server側でステートを登録する
+	/// @param registry
 	void RegisterStates(StateRegistry& registry) const;
 
+	/// @brief 死亡アニメーションを開始する
 	void StartDeathAnimation();
-
+	/// @brief 死亡アニメーションの更新処理
 	void UpdateDeathAnimation();
 };

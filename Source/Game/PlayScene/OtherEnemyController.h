@@ -17,6 +17,7 @@ struct EnemySpawnState
 	}
 };
 
+/// @brief ゲスト用の敵のコントローラーのデータ
 struct OtherEnemyControllerData
 {
 	OtherEnemyControllerData(
@@ -34,7 +35,7 @@ struct OtherEnemyControllerData
 	int allEnemyCount{ 0 };                      ///< 敵の総数
 };
 
-/// @brief ほか敵オブジェクトを操作する
+/// @brief ゲスト用の敵オブジェクトを操作する
 struct OtherEnemyController : ObjectBase<OtherEnemyControllerData>
 {
 	using ObjectBase<OtherEnemyControllerData>::ObjectBase;

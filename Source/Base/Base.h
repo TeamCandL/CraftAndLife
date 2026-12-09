@@ -31,6 +31,12 @@
 
 #include "EntryPoint/EntryPoint.h"
 
+/// @brief ChaEngine
+namespace cha
+{
+
+}
+
 // JSONへの変換するやつ
 namespace cha
 {
