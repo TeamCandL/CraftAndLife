@@ -288,10 +288,12 @@ ItemId CraftUI::UpdateUI()
 	selectedTextObjectData.text.content      = itemInfo._name;
 	selectedTextObjectData.transform.scale.x = selectedTextObjectData.text.content.size() * 64;
 
+	// ○○ジョブ専用！ というテキストを更新
 	TextObjectData& selectedOnlyJobLabelData = Get<TextObject>(objSelectedItemOnlyJobLabel).Data();
 	auto& status                             = Get<SessionManager>().RefStatus();
 	PlayerData& playerData                   = Get<Player>(objPlayer).Data();
 	PlayerJobType playerJobType              = playerData.jobType;
+	// 今選択しているアイテムが、そのジョブだけが使用できるものならば
 	if (itemInfo.canUseJobType == playerJobType)
 	{
 		if (playerData.isOpenCraftUI)
@@ -301,12 +303,15 @@ ItemId CraftUI::UpdateUI()
 		selectedOnlyJobLabelData.text.content      = std::format("{}専用!", GetJobName(playerJobType));
 		selectedOnlyJobLabelData.transform.scale.x = selectedOnlyJobLabelData.text.content.size() * 32;
 	}
+	// 今選択しているのが、そのジョブ専用ではないなら
 	else
 	{
+		// テキストの描画を無効にする
 		if (playerData.isOpenCraftUI)
 		{
 			Get<TextObject>(objSelectedItemOnlyJobLabel).SetActive(false);
 		}
+		// テキストを空にする
 		selectedOnlyJobLabelData.text.content = "";
 	}
 
@@ -385,31 +390,38 @@ void CraftUI::UpdateRequirementUI(
     const std::vector<CraftMaterialRequirement>& _requirements,
     std::vector<RecipeMaterial>& _recipeMaterial)
 {
+	// 充足状況に基づいて更新していく
 	for (int i = 0; i < _requirements.size(); i++)
 	{
 		const CraftMaterialRequirement& requirement = _requirements[i];
 		RecipeMaterial& _recipe                     = _recipeMaterial[i];
 
 		ItemInfo itemInfo = Get<ItemSystem>().GetInfo(requirement.id);
+
+		// 素材の画像
 		{
 			ImageObjectData& imageObjectData = Get<ImageObject>(_recipe.objRecipeMaterialElementImage).Data();
 			imageObjectData.image.texture    = itemInfo._imageId;
 		}
+		// 素材の名前
 		{
 			TextObjectData& textObjectData   = Get<TextObject>(_recipe.objRecipeMaterialElementText).Data();
 			textObjectData.text.content      = itemInfo._name;
 			textObjectData.transform.scale.x = textObjectData.text.content.size() * 32;
 		}
+		// 素材の所持数
 		{
 			TextObjectData& textObjectData   = Get<TextObject>(_recipe.objRecipeHeldElement).Data();
 			textObjectData.text.content      = std::to_string(requirement.ownedCount);
 			textObjectData.transform.scale.x = textObjectData.text.content.size() * 32;
 		}
+		// 素材の必要数
 		{
 			TextObjectData& textObjectData   = Get<TextObject>(_recipe.objRecipeRequiredElement).Data();
 			textObjectData.text.content      = std::to_string(requirement.requiredCount);
 			textObjectData.transform.scale.x = textObjectData.text.content.size() * 32;
 		}
+		// スラッシュ(所持数と必要数の間に描画される)
 		{
 			TextObjectData& textObjectData   = Get<TextObject>(_recipe.objRecipeSlashElement).Data();
 			textObjectData.text.content      = "/";
@@ -442,13 +454,17 @@ void CraftUI::DrawDebugItemAddWindow()
 
 	for (auto& itemAllInfo : allItemList)
 	{
+		// 画像またはモデルがnullなら無視
 		if (itemAllInfo._imageId.IsNull() || itemAllInfo._model.IsNull())
 			continue;
 
+		// Id
 		ImGui::Text("%d", itemAllInfo._id);
 		ImGui::SameLine();
+		// 名前
 		ImGui::Text("%s", itemAllInfo._name.c_str());
 		ImGui::SameLine();
+		// 画像
 		ImGui::Image((void*)itemAllInfo._imageId.Get().pSRV.Get(), ImVec2{ 32, 32 });
 		ImGui::SameLine();
 

@@ -2,6 +2,7 @@
 #include <Game/Game.h>
 #include <nlohmann-json/json.hpp>
 
+/// @brief 画像を表示する用のオブジェクトのデータ
 struct ImageObjectData
 {
 	ImageObjectData() = default;
@@ -42,6 +43,7 @@ inline void from_json(
 	_j.at("height").get_to(_data.transform.scale.y);
 }
 
+/// @brief 画像を表示する用のオブジェクト
 struct ImageObject : ObjectBase<ImageObjectData>
 {
 	using ObjectBase<ImageObjectData>::ObjectBase;

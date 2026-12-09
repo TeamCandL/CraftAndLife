@@ -1,6 +1,7 @@
 #pragma once
 #include <Game/Game.h>
 
+/// @brief ボスのHPバーの上限（変動しない方）のデータ
 struct BossGaugeRData
 {
 	BossGaugeRData(
@@ -14,9 +15,10 @@ struct BossGaugeRData
 	Component<UITransform> transform{ Vec2{ 672, 50 }, Vec2{ 547, 38 } };
 	Component<UIImage> image{ texture };
 
-	GameObject objBossInfo{};  ///< ボスのHP数値
+	GameObject objBossInfo{};  ///< ボスの情報保管オブジェクト
 };
 
+/// @brief ボスのHPバーの上限（変動しない方）
 struct BossGaugeR : ObjectBase<BossGaugeRData>
 {
 	using ObjectBase<BossGaugeRData>::ObjectBase;

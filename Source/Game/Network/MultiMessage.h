@@ -13,6 +13,12 @@ namespace
 	using Byte = char;
 }
 
+/// @brief C#で動いているCalServer
+namespace CallServer
+{
+}
+
+/// @brief CalServer側で作られたUtility
 namespace CalServer::Utility
 {
 	/// @brief 複数のバイナリメッセージを1つのバッファへ連結するクラス

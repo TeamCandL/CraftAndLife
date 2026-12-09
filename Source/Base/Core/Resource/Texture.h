@@ -119,15 +119,23 @@ namespace cha
 		size_t memoryDataSize{ 0 };            ///< メモリ上から読み込むときのサイズ
 	};
 
+	/// @brief テクスチャリソースを格納するやつ
 	class TextureRegistry : public ResourceRegistryBase<TextureResource, TextureLoadConfig>
 	{
 	  public:
+		/// @brief コンストラクタ
 		TextureRegistry();
+		/// @brief デストラクタ
 		~TextureRegistry() = default;
 
+		/// @brief テクスチャリソースを試しに読み込む
+		/// @param _config テクスチャリソースの読み込み設定
+		/// @param _out テクスチャリソースの出力先参照ポインタ
+		/// @return 読み込みに成功 true / false
 		bool TryLoad(TextureLoadConfig&& _config, TextureResource& _out) override;
 	};
 
+	/// @brief 型トレイツ: テクスチャ
 	template <> struct ResourceTraits<ResourceType::Texture>
 	{
 		using DataT       = TextureResource;
