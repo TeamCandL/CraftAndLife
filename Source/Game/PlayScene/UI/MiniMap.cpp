@@ -74,12 +74,34 @@ void MiniMap::Update()
 	static const auto REMOVE_DEAD_ICONS = [this]
 	{
 		const size_t USED_SIZE = index;  // 使われているサイズ
+		VCU_LOG("===== REMOVE_DEAD_ICONS =====");
+		VCU_LOG("USED_SIZE = {}", USED_SIZE);
+		VCU_LOG("objIcons.size() = {}", objIcons.size());
+
+		char buffer[256];
+
+		sprintf_s(
+		    buffer,
+		    "[MiniMap] REMOVE_DEAD_ICONS: USED_SIZE=%zu, objIcons.size()=%zu\n",
+		    USED_SIZE,
+		    objIcons.size());
+
 		for (; index < objIcons.size(); index++)
 		{
+			sprintf_s(buffer, "[MiniMap] 削除対象 IconIndex=%zu\n", index);
+
+			OutputDebugStringA(buffer);
+			VCU_LOG("削除対象 IconIndex = {}", index);
+
 			GetScene().Destroy(objIcons[index]);
 			// SetPosition(Get<UITransform>(), 0.0, 100000);
 		}
 		objIcons.resize(USED_SIZE);
+		VCU_LOG("削除後 objIcons.size() = {}", objIcons.size());
+
+		sprintf_s(buffer, "[MiniMap] 削除後 objIcons.size()=%zu\n", objIcons.size());
+
+		OutputDebugStringA(buffer);
 	};
 
 	for (; index < MiniMapDirection_Max; index++)
@@ -155,20 +177,31 @@ void MiniMap::Update()
 
 	else if (!Data().objOtherEnemyController.IsEmpty())
 	{
-		OtherEnemyController& otherEnemyController = Get<OtherEnemyController>(Data().objOtherEnemyController);
-
-		auto& otherEnemies = otherEnemyController.Data().idToObjOtherEnemy;
-
 		if (!Data().isEnemyRegistrationCompleted)
 		{
 			return;
 		}
 
-		for (auto& [enemyId, objOtherEnemy] : otherEnemies)
+		OtherEnemyController& otherEnemyController = Get<OtherEnemyController>(Data().objOtherEnemyController);
+
+		// auto& otherEnemies = otherEnemyController.Data().idToObjOtherEnemy;
+		auto otherEnemies = otherEnemyController.GetAllOtherEnemies();
+
+		// ID順に並べる
+		std::sort(
+		    otherEnemies.begin(),
+		    otherEnemies.end(),
+		    [](const auto& a, const auto& b)
+		    {
+			    return a.first < b.first;
+		    });
+
+		// ID順で敵を処理
+		for (const auto& [enemyId, objOtherEnemy] : otherEnemies)
 		{
 			if (!objOtherEnemy)
 			{
-				continue;  // 空っぽなら無視する
+				continue;
 			}
 
 			OtherEnemy& otherEnemy = Get<OtherEnemy>(objOtherEnemy);
