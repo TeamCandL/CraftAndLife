@@ -25,8 +25,8 @@ struct MiniMapIconEnemyData
 		"Image/UI/BossIcon.png",
 	};  ///< テクスチャ
 
-	Component<UITransform> transform{ Vec2{ 1688, 199 }, Vec2{ 16, 16 } };  ///< UI座標系
-	Component<UIImage> image{};                                             ///< 画像
+	Component<UITransform> transform{ Vec2{ 1688, 199 }, Vec2{ 16, 16 }, UILayerOrder{}.WithUser(1) };  ///< UI座標系
+	Component<UIImage> image{};                                                                         ///< 画像
 };
 
 /// @brief ミニマップアイコン: 敵
