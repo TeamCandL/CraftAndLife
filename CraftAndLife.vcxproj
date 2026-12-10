@@ -377,6 +377,7 @@ pre-commit install</Command>
       </ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="Resource\MAP\MAP.cpp" />
+    <ClCompile Include="Resource\MAP\MapHeightView.cpp" />
     <ClCompile Include="Resource\MAP\MAP_Island.cpp" />
     <ClCompile Include="Resource\MAP\SeaMAP.cpp" />
     <ClCompile Include="Resource\MAP\SeaMAP_Island.cpp" />
@@ -644,6 +645,7 @@ pre-commit install</Command>
     <ClInclude Include="Library\shigaLibrary\SgRandom.h" />
     <ClInclude Include="Library\ufbx\ufbx.h" />
     <ClInclude Include="Resource\MAP\MAP.h" />
+    <ClInclude Include="Resource\MAP\MapHeightView.h" />
     <ClInclude Include="Resource\MAP\MAP_Island.h" />
     <ClInclude Include="Resource\MAP\SeaMAP.h" />
     <ClInclude Include="Resource\MAP\SeaMAP_Island.h" />
