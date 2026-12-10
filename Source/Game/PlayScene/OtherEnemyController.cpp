@@ -135,7 +135,7 @@ void OtherEnemyController::Update()
 	    });
 
 	// 敵の登録完了判定
-	if (enemyStateSize > 0 && allEnemyCount == enemyStateSize)
+	if (enemyStateSize > 0 && allEnemyCount == enemyStateSize && idToObjOtherEnemyHpBar.size() == enemyStateSize)
 	{
 		VCU_LOG("===== 敵登録完了 =====");
 		VCU_LOG("EnemyStateSize={}", enemyStateSize);

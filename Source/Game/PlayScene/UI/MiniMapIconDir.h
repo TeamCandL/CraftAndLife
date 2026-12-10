@@ -30,8 +30,8 @@ struct MiniMapIconDirData
 		    "Image/UI/mini_map_north.png",
 	    };
 
-	Component<UITransform> transform{ Vec2{}, Vec2{ 38, 38 } };  ///< UI座標系
-	Component<UIImage> image{};                                  ///< 画像
+	Component<UITransform> transform{ Vec2{}, Vec2{ 38, 38 }, UILayerOrder{}.WithUser(1) };  ///< UI座標系
+	Component<UIImage> image{};                                                              ///< 画像
 };
 
 /// @brief ミニマップアイコン(方角)
