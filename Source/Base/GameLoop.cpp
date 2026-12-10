@@ -36,7 +36,7 @@
 
 #include "ManagerRegistry.h"
 
-#include "Game/Manager/AudioManager.h"
+#include "Base/Manager/AudioManager.h"
 
 cha::GameLoop::GameLoop(
     const ClientConfig _clientConfig) :

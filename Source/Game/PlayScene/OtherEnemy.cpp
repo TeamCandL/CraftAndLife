@@ -6,7 +6,7 @@
 #include "EnemyHpBar.h"
 #include "Enemy.h"
 #include "StateRegistry.h"
-#include <Game/Manager/AudioManager.h>
+#include <Base/Manager/AudioManager.h>
 
 void OtherEnemy::Start()
 {

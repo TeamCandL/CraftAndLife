@@ -2,7 +2,7 @@
 #include "BootSceneBackground.h"
 #include "BootSceneLogo.h"
 #include <Game/Common/GameManager.h>
-#include <Game/Manager/AudioManager.h>
+#include <Base/Manager/AudioManager.h>
 
 void BootScene::Start()
 {

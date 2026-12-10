@@ -5,7 +5,7 @@
 #include "Enemy.h"
 #include "EntitySystem.h"
 #include "../../../Library/shigaLibrary/SgMath.h"
-#include <Game/Manager/AudioManager.h>
+#include <Base/Manager/AudioManager.h>
 
 void Entity::Start()
 {

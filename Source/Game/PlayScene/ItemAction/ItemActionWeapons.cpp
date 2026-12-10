@@ -9,7 +9,7 @@
 #include <Game/Common/EffectObject.h>
 #include "../Enemy.h"
 #include "../EntitySystem.h"
-#include <Game/Manager/AudioManager.h>
+#include <Base/Manager/AudioManager.h>
 
 void ItemActionWeapons::Update(
     const ItemId _itemId,

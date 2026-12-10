@@ -413,6 +413,8 @@ pre-commit install</Command>
     <ClCompile Include="Source\Base\EntryPoint\EntryPoint.cpp" />
     <ClCompile Include="Source\Base\GameLoop.cpp" />
     <ClCompile Include="Source\Base\ManagerRegistry.cpp" />
+    <ClCompile Include="Source\Base\Manager\AudioManager.cpp" />
+    <ClCompile Include="Source\Base\Manager\AudioManager\AudioPlayer.cpp" />
     <ClCompile Include="Source\Base\Manager\D2DManager.cpp" />
     <ClCompile Include="Source\Base\Manager\Dx11Manager.cpp" />
     <ClCompile Include="Source\Base\Manager\Dx11Manager\BlendStater.cpp" />
@@ -566,8 +568,6 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\System\AbstructInputSystem\TutorialPlayerInput.cpp" />
     <ClCompile Include="Source\Game\System\AbstructInputSystem\TutorialUIInput.cpp" />
     <ClCompile Include="Source\Game\System\AnimationSystem.cpp" />
-    <ClCompile Include="Source\Game\Manager\AudioManager.cpp" />
-    <ClCompile Include="Source\Game\Manager\AudioManager\AudioPlayer.cpp" />
     <ClCompile Include="Source\Game\System\CameraSystem.cpp" />
     <ClCompile Include="Source\Game\System\CursorSystem.cpp" />
     <ClCompile Include="Source\Game\System\DebugSystems\ImGuiRenderingSystem.cpp" />
@@ -731,6 +731,8 @@ pre-commit install</Command>
     <ClInclude Include="Source\Base\EntryPoint\EntryPoint.h" />
     <ClInclude Include="Source\Base\GameLoop.h" />
     <ClInclude Include="Source\Base\ManagerRegistry.h" />
+    <ClInclude Include="Source\Base\Manager\AudioManager.h" />
+    <ClInclude Include="Source\Base\Manager\AudioManager\AudioPlayer.h" />
     <ClInclude Include="Source\Base\Manager\D2DManager.h" />
     <ClInclude Include="Source\Base\Manager\DeltaTime.h" />
     <ClInclude Include="Source\Base\Manager\Dx11Manager.h" />
@@ -846,6 +848,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\PlayScene\ItemAction\ItemActionWeaponBow.h" />
     <ClInclude Include="Source\Game\PlayScene\ItemAction\ItemActionWeapons.h" />
     <ClInclude Include="Source\Game\PlayScene\EntityNetworkData.h" />
+    <ClInclude Include="Source\Game\PlayScene\ItemInfo.h" />
     <ClInclude Include="Source\Game\PlayScene\NPC\AI\IAIReferenceDayController.h" />
     <ClInclude Include="Source\Game\PlayScene\NPC\AI\IAIReferenceEnemyController.h" />
     <ClInclude Include="Source\Game\PlayScene\NPC\AI\IAIReferenceHarvestableController.h" />
@@ -1012,8 +1015,6 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\System\AbstructInputSystem\IUIInput.h" />
     <ClInclude Include="Source\Game\System\AbstructInputSystem\NormalPlayerInput.h" />
     <ClInclude Include="Source\Game\System\AbstructInputSystem\NormalUIInput.h" />
-    <ClInclude Include="Source\Game\Manager\AudioManager.h" />
-    <ClInclude Include="Source\Game\Manager\AudioManager\AudioPlayer.h" />
     <ClInclude Include="Source\Game\System\CameraSystem.h" />
     <ClInclude Include="Source\Game\System\CameraSystem\CameraMaterialProperty.h" />
     <ClInclude Include="Source\Game\System\CursorSystem.h" />

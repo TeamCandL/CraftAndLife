@@ -5,7 +5,7 @@
 #include "../EntitySystem.h"
 #include "../MainCamera.h"
 #include "../UI/HotBar.h"
-#include <Game/Manager/AudioManager.h>
+#include <Base/Manager/AudioManager.h>
 
 /// @brief 弓を発射する
 void ItemActionWeaponBow::Action(

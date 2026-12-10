@@ -2,7 +2,7 @@
 #include "BossInfo.h"
 #include "../Enemy.h"
 #include "../../Manager/SessionManager/SessionStateReader.h"
-#include <Game/Manager/AudioManager.h>
+#include <Base/Manager/AudioManager.h>
 
 void BossInfo::Start()
 {
