@@ -64,7 +64,7 @@ void NPCRobo::InitializeAI()
 {
 	using namespace Mawn;
 
-	config.commandBundles =
+	commandBundles =
 	    Mawn::CommandBundlesBuilder::Make()
 	        .Add(
 	            "/println",
@@ -114,7 +114,7 @@ void NPCRobo::InitializeAI()
 	            },
 	            0)
 	        .Add(
-	            "/ターゲットが近いか",
+	            "/ターゲットが近い",
 	            [&](const Mawn::CallCmdAST& node,
 	                Mawn::IEvaluator& evaluator,
 	                const Mawn::Config& config) -> Mawn::Value
@@ -125,6 +125,19 @@ void NPCRobo::InitializeAI()
 		            }
 		            return (Get<Transform>(objTarget).WorldPosition() - transform.position).Length() <=
 		                   AI_CONFIG.NEARBY_DISTANCE;
+	            },
+	            0)
+	        .Add(
+	            "/移動先が近い",
+	            [&](const Mawn::CallCmdAST& node,
+	                Mawn::IEvaluator& evaluator,
+	                const Mawn::Config& config) -> Mawn::Value
+	            {
+		            if (objTarget.IsEmpty())
+		            {
+			            return false;
+		            }
+		            return (posMoveTo - transform.position).Length() <= AI_CONFIG.NEARBY_DISTANCE;
 	            },
 	            0)
 	        .Add(
@@ -281,10 +294,6 @@ void NPCRobo::InitializeAI()
 	            0)
 #pragma endregion
 	        .Build();
-
-	config = {
-		.commandBundles = commandBundles,
-	};
 
 	fs::path fileName{ "Script/AI/TestNPC.mon" };
 	if (!fs::is_regular_file(fileName))
@@ -462,5 +471,17 @@ void NPCRobo::InitializeAI()
 
 void NPCRobo::UpdateAI()
 {
-	Mawn::MawnScript::ExecuteFromFile
+	Mawn::MawnScript::Execute(
+	    testNPCSource,
+	    Mawn::Config{
+	        .useDebug             = true,
+	        .isReadonly           = false,
+	        .isHideFinishValue    = false,
+	        .isDumpOnRuntimeError = true,
+	        .utf8Mode             = true,
+	        .commandBundles       = config.commandBundles,
+	        .os                   = std::cout,
+	        .is                   = std::cin,
+	        .osDebug              = std::cout,
+	    });
 }
