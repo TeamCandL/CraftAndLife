@@ -203,6 +203,9 @@ struct NPCRoboData
 	};
 
 	AINodeSequence rootSequenceNode{ "ルートノード", std::vector<std::shared_ptr<AINode>>{} };  ///< 最も親のノード
+
+	Mawn::Config config{};
+	std::string testNPCSource{};  ///< npcのAIスクリプト-
 };
 
 struct NPCRobo : ObjectBase<NPCRoboData>

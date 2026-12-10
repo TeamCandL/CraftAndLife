@@ -643,6 +643,7 @@ pre-commit install</Command>
     <ClInclude Include="Library\shigaLibrary\SgMath.h" />
     <ClInclude Include="Library\shigaLibrary\SgRandom.h" />
     <ClInclude Include="Library\ufbx\ufbx.h" />
+    <ClInclude Include="Library\vdi\MawnScript.h" />
     <ClInclude Include="Resource\MAP\MAP.h" />
     <ClInclude Include="Resource\MAP\MAP_Island.h" />
     <ClInclude Include="Resource\MAP\SeaMAP.h" />
@@ -1068,6 +1069,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Library\Library.h" />
     <ClInclude Include="Source\Library\VCUAssert.h" />
     <ClInclude Include="Source\Library\VCULog.h" />
+    <ClInclude Include="Source\Library\VCUStream.h" />
     <ClInclude Include="Source\Library\VCUWide.h" />
     <ClInclude Include="Source\pch\pch.h" />
     <ClInclude Include="Source\Resource.h" />
@@ -1111,6 +1113,7 @@ pre-commit install</Command>
     <None Include="Source\Game\Manager\SessionManager\SessionStateReader.inl" />
     <None Include="Source\Game\Network\MessageRegistry.inl" />
     <None Include="Source\Game\Network\NetworkSessionManager.inl" />
+    <None Include="Resource\Script\AI\TestNPC.mon" />
     <None Include="Source\Game\System\AbstructInputSystem.inl" />
   </ItemGroup>
   <ItemGroup>

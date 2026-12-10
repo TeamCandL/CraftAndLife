@@ -128,6 +128,7 @@ using Microsoft::WRL::ComPtr;
 template <class...> constexpr std::false_type dependent_false{};
 
 #include <nlohmann-json/json.hpp>
+#include <vdi/MawnScript.h>
 
 /// @brief nlohmann::jsonの省略系 json!
 using json = nlohmann::json;
