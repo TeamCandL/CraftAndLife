@@ -105,6 +105,16 @@ void MiniMap::Update()
 		OutputDebugStringA(buffer);
 	};
 
+	// 方向アイコンの存在確認
+	char buffer[256];
+
+	for (size_t i = 0; i < MiniMapDirection_Max; i++)
+	{
+		sprintf_s(buffer, "[MiniMap] Direction Index=%zu, IsEmpty=%d\n", i, objIcons[i].IsEmpty());
+
+		OutputDebugStringA(buffer);
+	}
+
 	for (; index < MiniMapDirection_Max; index++)
 	{
 		SetPosition(Get<UITransform>(objIcons[index]), DirectX::XM_PIDIV2 * index - playerAngles.y, 150);
