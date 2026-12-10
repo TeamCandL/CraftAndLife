@@ -282,18 +282,22 @@ void NPCRobo::InitializeAI()
 #pragma endregion
 	        .Build();
 
+	config = {
+		.commandBundles = commandBundles,
+	};
+
 	fs::path fileName{ "Script/AI/TestNPC.mon" };
 	if (!fs::is_regular_file(fileName))
 	{
 		config.osDebug << std::format("指定のファイルが存在しません: {}", fileName.string()) << std::endl;
-		return false;
+		return;
 	}
 
 	std::ifstream ifs{ fileName };
 	if (!ifs || !ifs.is_open())
 	{
 		config.osDebug << std::format("ファイルを開けませんでした: {}", fileName.string()) << std::endl;
-		return false;
+		return;
 	}
 
 	std::string content((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());

@@ -2882,6 +2882,8 @@ namespace Mawn
 				(std::istreambuf_iterator<char>(ifs)),
 				std::istreambuf_iterator<char>());
 
+			ifs.close();
+
 			return Execute(content, _config);
 		}
 
