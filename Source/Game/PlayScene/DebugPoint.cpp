@@ -2,7 +2,7 @@
 
 void DebugPoint::Draw()
 {
-	return;
+	// return;
 #ifdef USE_IMGUI
 	ImGui::Begin("DebugPoint");
 	ImGui::InputFloat3("focusPoint", transform.position.v);

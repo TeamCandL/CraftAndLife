@@ -31,26 +31,30 @@ struct NPCRoboData
 		const ItemId ITEM_ID_WOOD{ 8 };  ///< アイテムId:木材
 		const ItemId ITEM_ID_MAX{ 18 };  ///< アイテムId:最大
 
-		const float MOVE_SPEED_PER_SEC{ 3.0f };  ///< 1秒間に進む速度
-	} AI_CONFIG;                                 ///< AI用の設定
+		const float MOVE_SPEED_PER_SEC{ 3.0f };       ///< 1秒間に進む速度
+		const float JUMP_HEIGHT{ 5.0f };              ///< ジャンプする高さ
+		const float EYE_OFFSET{ 1.5 };                ///< 目の高さ
+		const float JUMP_THRESHOLD_DISTANCE{ 3.0f };  ///< 流石にジャンプするって近さ
+	} AI_CONFIG;                                      ///< AI用の設定
 
 	Resource<ModelFbx> model{ "Model/kenney_mini-characters/Models/FBX format/character-robot.fbx" };     ///< モデル
 	Resource<Shader> shader{ "Shader/UnlitFbx.hlsl", RasterizerConfig{ .cullMode = D3D11_CULL_FRONT } };  ///< シェーダ
 
 	Component<Transform> transform{};      ///< 座標系
 	Component<RigidBody> rigidBody{};      ///< 剛体
+	Component<Character> character{};      ///< キャラクターコンポーネント
 	Component<StaticOBB> obb{};            ///< 当たり判定
 	Component<OBBRenderer> obbRenderer{};  ///< 当たり判定描画用
 	Component<Name> name{ "NPC-Tanaka" };  ///< 名前
 
-	PlayerAnimType animIndex{};  ///< 現在のアニメーションタイプ
+	PlayerAnimType animIndex{ 2 };  ///< 現在のアニメーションタイプ
 
 	int32_t hp{ 100 };            ///< hp
 	float animPlaySpeed{ 1.0f };  ///< アニメーション再生速度
 
-	GameObject objTarget{};  ///< ターゲット
-	Vec3 posMoveTo{};        ///< 移動先
-	ItemId itemIdWant{};     ///< 欲しいアイテムId
+	GameObject objTarget{};      ///< ターゲット
+	Vec3 posMoveTo{ 10, 0, 0 };  ///< 移動先
+	ItemId itemIdWant{};         ///< 欲しいアイテムId
 
 	// 参照したいゲームオブジェクト
 	GameObject objAllPlayers{};             ///< プレイヤー
@@ -60,6 +64,7 @@ struct NPCRoboData
 
 	// 追従させるUIたち
 	GameObject objUIGiftRequestBox{};  ///< ギフトちょうだいメッセージボックス
+	GameObject objDebugPoint{};        ///< デバッグポイント
 
 	NPCRoboData(
 	    const GameObject _objPlayer                = {},
@@ -73,136 +78,10 @@ struct NPCRoboData
 	{
 	}
 
-	using AIResult = int32_t;
-	enum AIResult_ : AIResult
-	{
-		AIResult_No,
-		AIResult_Yes,
-	};
-
-	struct AINode
-	{
-		AINode()                                          = default;
-		virtual ~AINode()                                 = default;
-		virtual AIResult Update()                         = 0;
-		virtual std::string GetNodeDesc(uint32_t _indent) = 0;
-	};
-
-	struct AINodeSequence : AINode
-	{
-		AINodeSequence(
-		    const std::string& _name,
-		    std::vector<std::shared_ptr<AINode>>&& _nodes) :
-		    name{ _name },
-		    nodes{ std::move(_nodes) }
-		{
-		}
-
-		std::string GetNodeDesc(
-		    uint32_t _indent) override
-		{
-			std::stringstream ss{};
-			for (auto& pNode : nodes)
-			{
-				ss << pNode->GetNodeDesc(_indent + 1) << ",\n";
-			}
-			return std::format("{}{}[\n{}]\n", MakeIndent(_indent), name, ss.str());
-		}
-		AIResult Update() override
-		{
-			AIResult result{};
-			for (auto& pNode : nodes)
-			{
-				result = pNode->Update();
-			}
-			return result;
-		}
-		std::string name{};
-		std::vector<std::shared_ptr<AINode>> nodes{};
-	};
-	struct AINodeAction : AINode
-	{
-		template <typename Func>
-		AINodeAction(
-		    const std::string& _name,
-		    Func&& _func) :
-		    name{ _name },
-		    action{ std::forward<Func>(_func) }
-		{
-		}
-
-		std::string GetNodeDesc(
-		    uint32_t _indent) override
-		{
-			return std::format("{}{}!\n", MakeIndent(_indent), name);
-		}
-		AIResult Update() override
-		{
-			return action();
-		}
-		std::string name{};
-		std::function<AIResult()> action{};
-	};
-	struct AINodeCondition : AINode
-	{
-		template <typename Func>
-		AINodeCondition(
-		    const std::string& _name,
-		    Func&& _func) :
-		    name{ _name },
-		    expression{ std::forward<Func>(_func) }
-		{
-		}
-
-		std::string GetNodeDesc(
-		    uint32_t _indent) override
-		{
-			return std::format("{}{}?\n", MakeIndent(_indent), name);
-		}
-		AIResult Update() override
-		{
-			return expression() ? AIResult_Yes : AIResult_No;
-		}
-		std::string name{};
-		std::function<bool()> expression{};  // 式
-	};
-
-	struct AINodeSwitch : AINode
-	{
-		AINodeSwitch(
-		    const std::string& _name,
-		    std::vector<std::pair<std::shared_ptr<AINode>, std::shared_ptr<AINode>>>&& _nodes) :
-		    name{ _name },
-		    nodes{ std::move(_nodes) }
-		{
-		}
-
-		std::string GetNodeDesc(
-		    uint32_t _indent) override
-		{
-			std::stringstream ss{};
-			for (auto& [pCondition, pNode] : nodes)
-			{
-				ss << pCondition->GetNodeDesc(_indent + 1) << "->" << pNode->GetNodeDesc(0) << ",\n";
-			}
-			return std::format("{}{}{{\n{}}}", MakeIndent(_indent), name, ss.str());
-		}
-		AIResult Update() override
-		{
-			for (auto& [pCondition, pNode] : nodes)
-			{
-				if (pCondition->Update() == AIResult_Yes)
-				{
-					return pNode->Update();
-				}
-			}
-		}
-
-		std::string name{};
-		std::vector<std::pair<std::shared_ptr<AINode>, std::shared_ptr<AINode>>> nodes{};
-	};
-
-	AINodeSequence rootSequenceNode{ "ルートノード", std::vector<std::shared_ptr<AINode>>{} };  ///< 最も親のノード
+	float rotationTorque{};  ///< 回転トルク
+	Mawn::Config config{};
+	std::string testNPCSource{};                        ///< npcのAIスクリプト-
+	std::vector<Mawn::CommandBundle> commandBundles{};  ///< NPC用コマンドバンドル
 };
 
 struct NPCRobo : ObjectBase<NPCRoboData>

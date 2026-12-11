@@ -759,6 +759,18 @@
     <ClCompile Include="Source\Game\PlayScene\UI\MiniMapIconDir.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\LobbyScene\LobbyPlayerRoleSelectButton.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\PlayScene\AllPlayerRederence.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\TitleScene\LobbyJoinErrorUI.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\System\CharacterSystem.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Base\Core\ComponentPool\ComponentPool.h">
@@ -1628,9 +1640,6 @@
     <ClInclude Include="Source\Game\PlayScene\TerrainSystem.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\PlayScene\ITerrain.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Game\PlayScene\Harvestable.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
@@ -2057,6 +2066,48 @@
     <ClInclude Include="Source\Game\ModelTestScene\TestImageCircle.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="Library\vdi\MawnScript.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\LobbyScene\LobbyPlayerRoleSelectButton.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Network\Protocols\JoinNG.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Network\Protocols\UpdatedPlayerRole.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\PlayScene\AllPlayerRederence.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Network\Protocols\UpdatePlayerRole.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\PlayScene\Preloader.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\TitleScene\JoinError.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\TitleScene\LobbyJoinErrorUI.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Library\VCUStream.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Interface\ITerrain.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Component\Character.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\System\CharacterSystem.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\System\GroundSystem.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Game\LobbyScene\LobbyPlayerRoleSelectButton.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
@@ -2169,6 +2220,7 @@
       <Filter>ヘッダー ファイル</Filter>
     </None>
     <None Include="Resource\Shader\Material\UIImageCircleMaterial.hlsli" />
+    <None Include="Resource\Script\AI\TestNPC.mon" />
     <None Include="Resource\Shader\Material\FogMaterial.hlsli" />
   </ItemGroup>
   <ItemGroup>
@@ -2202,5 +2254,7 @@
   <ItemGroup>
     <Library Include="Library\Release\DirectXTex.lib" />
     <Library Include="Library\Debug\DirectXTex.lib" />
+    <Library Include="Library\Debug\MawnScript.lib" />
+    <Library Include="Library\Release\MawnScript.lib" />
   </ItemGroup>
 </Project>

@@ -27,6 +27,8 @@ struct UIRaycasterSystem;
 struct UISystem;
 struct UITranslationSystem;
 struct YzMassSystem;
+struct GroundSystem;
+struct CharacterSystem;
 struct NullObjectSystem;
 
 namespace cha
@@ -43,7 +45,7 @@ namespace cha
 		template <typename T> static constexpr size_t IndexOf()
 		{
 			constexpr bool MATCHES[] = { std::is_same_v<T, Ts>... };
-			for (size_t i = 0; i < COUNT; ++i)
+			for (size_t i = 0; i < COUNT; i++)
 			{
 				if (MATCHES[i])
 				{
@@ -89,5 +91,7 @@ namespace cha
 	    UISystem,
 	    UITranslationSystem,
 	    YzMassSystem,
+	    GroundSystem,
+	    CharacterSystem,
 	    NullObjectSystem>;
 }  // namespace cha
