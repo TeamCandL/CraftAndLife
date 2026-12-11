@@ -51,6 +51,8 @@
 #include <DirectXTex/DirectXTex.h>
 #pragma comment(lib, "DirectXTex.lib")
 
+#pragma comment(lib, "MawnScript.lib")
+
 // 整数値型
 #include <cstdint>
 
