@@ -569,6 +569,7 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\Manager\AudioManager.cpp" />
     <ClCompile Include="Source\Game\Manager\AudioManager\AudioPlayer.cpp" />
     <ClCompile Include="Source\Game\System\CameraSystem.cpp" />
+    <ClCompile Include="Source\Game\System\CharacterSystem.cpp" />
     <ClCompile Include="Source\Game\System\CursorSystem.cpp" />
     <ClCompile Include="Source\Game\System\DebugSystems\ImGuiRenderingSystem.cpp" />
     <ClCompile Include="Source\Game\System\DiscordSystem.cpp" />
@@ -778,6 +779,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\Common\Sky\SkyMaterial.h" />
     <ClInclude Include="Source\Game\Common\Stage\BlockType.h" />
     <ClInclude Include="Source\Game\Common\Stage\StageLoader.h" />
+    <ClInclude Include="Source\Game\Component\Character.h" />
     <ClInclude Include="Source\Game\Component\Tag.h">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
@@ -788,6 +790,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\Component\TransformAnimator.h" />
     <ClInclude Include="Source\Game\Component\UI\UIImageCircle.h" />
     <ClInclude Include="Source\Game\Component\UI\UIWorldBinder.h" />
+    <ClInclude Include="Source\Game\Interface\ITerrain.h" />
     <ClInclude Include="Source\Game\LobbyScene\LobbyPlayerRoleSelectButton.h" />
     <ClInclude Include="Source\Game\LobbyScene\LobbyUI.h" />
     <ClInclude Include="Source\Game\Manager\SessionManager\SessionStateReader.h" />
@@ -869,7 +872,6 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\PlayScene\IPlayer.h" />
     <ClInclude Include="Source\Game\PlayScene\ItemId.h" />
     <ClInclude Include="Source\Game\PlayScene\ItemSystem.h" />
-    <ClInclude Include="Source\Game\PlayScene\ITerrain.h" />
     <ClInclude Include="Source\Game\PlayScene\NetworkActorServer.h" />
     <ClInclude Include="Source\Game\PlayScene\OtherEnemy.h" />
     <ClInclude Include="Source\Game\PlayScene\OtherEnemyController.h" />
@@ -926,6 +928,8 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\PlayScene\UI\TaskBackground.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\TutorialUI.h" />
     <ClInclude Include="Source\Game\System\AbstructInputSystem\IInput.h" />
+    <ClInclude Include="Source\Game\System\CharacterSystem.h" />
+    <ClInclude Include="Source\Game\System\GroundSystem.h" />
     <ClInclude Include="Source\Game\System\InputSystem\InputDirectionType.h" />
     <ClInclude Include="Source\Game\System\AbstructInputSystem\PadOnlyPlayerInput.h" />
     <ClInclude Include="Source\Game\System\EffectSystem.h" />

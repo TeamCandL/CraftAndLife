@@ -10,6 +10,7 @@
 #include <gemilib/gemimath.h>
 #include <shigaLibrary/SgRandom.h>
 #include <Game/PlayScene/DebugPoint.h>
+#include <Game/System/RaycastSystem.h>
 
 namespace
 {
@@ -22,6 +23,10 @@ void NPCRobo::Start()
 
 	objUIGiftRequestBox = GetScene().Instantiate<GiftRequestBox>();
 
+	objDebugPoint = GetScene().Instantiate<DebugPoint>();
+
+	posMoveTo = { 20, 3, 0 };
+
 	InitializeAI();
 }
 
@@ -29,9 +34,18 @@ void NPCRobo::Update()
 {
 	UpdateAI();
 
-	transform.position.y = Get<TerrainSystem>().GetHeight(transform.position.x, transform.position.z);
-
 	Get<Transform>(objUIGiftRequestBox).position = transform.position + Vec3::Up() * 1.5f;
+
+	if (!objDebugPoint.IsEmpty())
+	{
+		Get<Transform>(objDebugPoint).position = posMoveTo;
+	}
+
+	ImGui::Begin("NPCRobo");
+
+	ImGui::DragFloat3("move to", posMoveTo.v);
+
+	ImGui::End();
 }
 
 void NPCRobo::Draw()
@@ -136,11 +150,9 @@ void NPCRobo::InitializeAI()
 	                Mawn::IEvaluator& evaluator,
 	                const Mawn::Config& config) -> Mawn::Value
 	            {
-		            if (objTarget.IsEmpty())
-		            {
-			            return false;
-		            }
-		            return (posMoveTo - transform.position).Length() <= AI_CONFIG.NEARBY_DISTANCE;
+		            Vec2 posMoveTo2D  = { posMoveTo.x, posMoveTo.z };
+		            Vec2 posCurrent2D = { transform.position.x, transform.position.z };
+		            return (posMoveTo2D - posCurrent2D).Length() <= AI_CONFIG.NEARBY_DISTANCE;
 	            },
 	            0)
 	        .Add(
@@ -166,6 +178,19 @@ void NPCRobo::InitializeAI()
 		                (Get<Transform>(objTarget).WorldPosition() - transform.position).Normalize(),
 		                transform.Forward(),
 		                DirectX::XMConvertToRadians(AI_CONFIG.PERCEIVE_DEG));
+	            },
+	            0)
+	        .Add(
+	            "/正面にオブジェクトがある",
+	            [&](const Mawn::CallCmdAST& node,
+	                Mawn::IEvaluator& evaluator,
+	                const Mawn::Config& config) -> Mawn::Value
+	            {
+		            return Get<RaycastSystem>().Raycast(
+		                transform.position + Vec3::Up() * AI_CONFIG.EYE_OFFSET,
+		                transform.Forward(),
+		                AI_CONFIG.JUMP_THRESHOLD_DISTANCE,
+		                { this->ToGameObject() });
 	            },
 	            0)
 #pragma endregion
@@ -221,10 +246,11 @@ void NPCRobo::InitializeAI()
 	                Mawn::IEvaluator& evaluator,
 	                const Mawn::Config& config) -> Mawn::Value
 	            {
-		            posMoveTo   = Vec3{ Random::GetRandom(AI_CONFIG.MAP_POSITION_MAX.x, AI_CONFIG.MAP_POSITION_MIN.x),
+		            posMoveTo   = Vec3{ Random::GetRandom(AI_CONFIG.MAP_POSITION_MIN.x, AI_CONFIG.MAP_POSITION_MAX.x),
                                       0,
-                                      Random::GetRandom(AI_CONFIG.MAP_POSITION_MAX.y, AI_CONFIG.MAP_POSITION_MIN.y) };
+                                      Random::GetRandom(AI_CONFIG.MAP_POSITION_MIN.y, AI_CONFIG.MAP_POSITION_MAX.y) };
 		            posMoveTo.y = Get<TerrainSystem>().GetHeight(posMoveTo.x, posMoveTo.z);
+
 		            return true;
 	            },
 	            0)
@@ -288,12 +314,21 @@ void NPCRobo::InitializeAI()
 	                Mawn::IEvaluator& evaluator,
 	                const Mawn::Config& config) -> Mawn::Value
 	            {
-		            if (objTarget.IsEmpty())
-		            {
-			            return false;
-		            }
-		            Vec3 dir           = (Get<Transform>(objTarget).position - transform.position).Normalize();
-		            transform.rotation = Quaternion::FromEuler(Vec3::Up() * std::atan2f(dir.z, dir.x));
+		            Vec3 selfFwd = transform.Forward();
+		            selfFwd.y    = 0.0f;
+
+		            Vec3 dir = posMoveTo - transform.position;
+		            dir.y    = 0.0f;
+
+		            // 現在の方向とプレイヤーまでの方向ベクトルから回転角度を求める
+		            Vec3 crossed = DirectX::XMVector3Cross(selfFwd, dir);
+		            rotationTorque += crossed.y * 0.001f;
+
+		            // 回転をかける
+		            Vec3 angles        = transform.rotation.ToEuler();
+		            angles.y           = rotationTorque;
+		            transform.rotation = Quaternion::FromEuler(angles);
+
 		            return true;
 	            },
 	            0)
@@ -303,7 +338,17 @@ void NPCRobo::InitializeAI()
 	                Mawn::IEvaluator& evaluator,
 	                const Mawn::Config& config) -> Mawn::Value
 	            {
-		            transform.position += transform.Forward() * AI_CONFIG.MOVE_SPEED_PER_SEC * Get<DeltaTime>();
+		            character.Move(transform.Forward() * AI_CONFIG.MOVE_SPEED_PER_SEC);
+		            return true;
+	            },
+	            0)
+	        .Add(
+	            "/ジャンプする",
+	            [&](const Mawn::CallCmdAST& node,
+	                Mawn::IEvaluator& evaluator,
+	                const Mawn::Config& config) -> Mawn::Value
+	            {
+		            character.Jump(AI_CONFIG.JUMP_HEIGHT);
 		            return true;
 	            },
 	            0)

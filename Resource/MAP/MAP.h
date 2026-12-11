@@ -4,7 +4,7 @@
 #include <Game/Game.h>
 #include <cstdint>
 #include <vector>
-#include <Game/PlayScene/ITerrain.h>
+#include <Game/Interface/ITerrain.h>
 #include <Game/PlayScene/ItemId.h>
 
 // ============================================================

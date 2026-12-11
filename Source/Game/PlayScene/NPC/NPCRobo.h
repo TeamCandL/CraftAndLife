@@ -31,26 +31,30 @@ struct NPCRoboData
 		const ItemId ITEM_ID_WOOD{ 8 };  ///< アイテムId:木材
 		const ItemId ITEM_ID_MAX{ 18 };  ///< アイテムId:最大
 
-		const float MOVE_SPEED_PER_SEC{ 3.0f };  ///< 1秒間に進む速度
-	} AI_CONFIG;                                 ///< AI用の設定
+		const float MOVE_SPEED_PER_SEC{ 3.0f };       ///< 1秒間に進む速度
+		const float JUMP_HEIGHT{ 5.0f };              ///< ジャンプする高さ
+		const float EYE_OFFSET{ 1.5 };                ///< 目の高さ
+		const float JUMP_THRESHOLD_DISTANCE{ 3.0f };  ///< 流石にジャンプするって近さ
+	} AI_CONFIG;                                      ///< AI用の設定
 
 	Resource<ModelFbx> model{ "Model/kenney_mini-characters/Models/FBX format/character-robot.fbx" };     ///< モデル
 	Resource<Shader> shader{ "Shader/UnlitFbx.hlsl", RasterizerConfig{ .cullMode = D3D11_CULL_FRONT } };  ///< シェーダ
 
 	Component<Transform> transform{};      ///< 座標系
 	Component<RigidBody> rigidBody{};      ///< 剛体
+	Component<Character> character{};      ///< キャラクターコンポーネント
 	Component<StaticOBB> obb{};            ///< 当たり判定
 	Component<OBBRenderer> obbRenderer{};  ///< 当たり判定描画用
 	Component<Name> name{ "NPC-Tanaka" };  ///< 名前
 
-	PlayerAnimType animIndex{};  ///< 現在のアニメーションタイプ
+	PlayerAnimType animIndex{ 2 };  ///< 現在のアニメーションタイプ
 
 	int32_t hp{ 100 };            ///< hp
 	float animPlaySpeed{ 1.0f };  ///< アニメーション再生速度
 
-	GameObject objTarget{};  ///< ターゲット
-	Vec3 posMoveTo{};        ///< 移動先
-	ItemId itemIdWant{};     ///< 欲しいアイテムId
+	GameObject objTarget{};      ///< ターゲット
+	Vec3 posMoveTo{ 10, 0, 0 };  ///< 移動先
+	ItemId itemIdWant{};         ///< 欲しいアイテムId
 
 	// 参照したいゲームオブジェクト
 	GameObject objAllPlayers{};             ///< プレイヤー
@@ -74,6 +78,7 @@ struct NPCRoboData
 	{
 	}
 
+	float rotationTorque{};  ///< 回転トルク
 	Mawn::Config config{};
 	std::string testNPCSource{};                        ///< npcのAIスクリプト-
 	std::vector<Mawn::CommandBundle> commandBundles{};  ///< NPC用コマンドバンドル

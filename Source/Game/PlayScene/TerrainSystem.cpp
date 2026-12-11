@@ -1,5 +1,6 @@
 #include "TerrainSystem.h"
-#include "ITerrain.h"
+#include <Game/Interface/ITerrain.h>
+#include <Game/System/GroundSystem.h>
 
 void TerrainSystem::Start() {}
 
@@ -7,6 +8,7 @@ void TerrainSystem::Register(
     const GameObject _objTerrain)
 {
 	objMainTerrain = _objTerrain;
+	Get<GroundSystem>().SetMainTrrain(&Get<ITerrain>(objMainTerrain));
 }
 
 float TerrainSystem::GetHeight(

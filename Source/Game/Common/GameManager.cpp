@@ -12,6 +12,8 @@
 #include "../System/ShaderTimeSystem.h"
 #include "../System/UITranslationSystem.h"
 #include "../System/AnimationSystem.h"
+#include "../System/GroundSystem.h"
+#include "../System/CharacterSystem.h"
 
 #include <Game/Common/Canvas.h>
 
@@ -59,6 +61,8 @@ void GameManager::Start()
 	GetScene().Instantiate<IMESystem>();
 
 	GetScene().Instantiate<TerrainSystem>();
+	GetScene().Instantiate<GroundSystem>();
+	GetScene().Instantiate<CharacterSystem>();
 	GetScene().Instantiate<ItemSystem>();
 	GetScene().Instantiate<EntitySystem>();
 	GetScene().Instantiate<TutorialSystem>();

@@ -1,7 +1,7 @@
 #pragma once
 #include <Game/Game.h>
 
-/// @brief 地形のインタフェース
+/// @brief 地形インタフェース
 class ITerrain
 {
   public:
@@ -10,17 +10,17 @@ class ITerrain
 	/// @brief デストラクタ
 	virtual ~ITerrain() = default;
 
-	/// @brief 指定点の高さを取得する
-	/// @param _worldX 指定点 x
-	/// @param _worldZ 指定点 z
-	/// @return 高さ y
-	virtual float GetHeight(const float _worldX, const float _worldZ) = 0;
+	/// @brief ある点の高さを取得する
+	/// @param _positionX 座標X
+	/// @param _positionZ 座標Z
+	/// @return 地形の高さ
+	virtual float GetHeight(const float _positionX, const float _positionZ) = 0;
 
-	/// @brief 指定点の法線を取得する
-	/// @param _worldX 指定点 x
-	/// @param _worldZ 指定点 z
-	/// @return 法線ベクトル Vec3
-	virtual Vec3 GetNormal(const float _worldX, const float _worldZ) = 0;
+	/// @brief ある点の法線を取得する
+	/// @param _positionX 座標X
+	/// @param _positionZ 座標Z
+	/// @return 地形の法線ベクトル
+	virtual Vec3 GetNormal(const float _positionX, const float _positionZ) = 0;
 
 	/// @brief 地形のサイズを取得する
 	/// @return 地形のサイズ

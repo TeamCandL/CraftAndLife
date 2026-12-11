@@ -29,6 +29,7 @@
 #include "Component/OBBRenderer.h"
 #include "Component/RigidBody.h"
 #include "Component/TransformAnimator.h"
+#include "Component/Character.h"
 
 #include "Utility/File/JsonLoader.h"
 
