@@ -9,6 +9,7 @@
 #include "../Gift/GiftRequestBox.h"
 #include <gemilib/gemimath.h>
 #include <shigaLibrary/SgRandom.h>
+#include <Game/PlayScene/DebugPoint.h>
 
 namespace
 {
@@ -176,6 +177,10 @@ void NPCRobo::InitializeAI()
 	                Mawn::IEvaluator& evaluator,
 	                const Mawn::Config& config) -> Mawn::Value
 	            {
+		            if (objHarvestableController.IsEmpty())
+		            {
+			            return false;
+		            }
 		            objTarget = Get<IAIReferenceHarvestableController>(objHarvestableController)
 		                            .GetNearbyHarvestableObject(transform.position);
 		            return true;
@@ -187,6 +192,10 @@ void NPCRobo::InitializeAI()
 	                Mawn::IEvaluator& evaluator,
 	                const Mawn::Config& config) -> Mawn::Value
 	            {
+		            if (objAllPlayers.IsEmpty())
+		            {
+			            return false;
+		            }
 		            objTarget = Get<IAIReferenceAllPlayers>(objAllPlayers).GetNearbyPlayerObject(transform.position);
 		            return true;
 	            },
@@ -197,6 +206,10 @@ void NPCRobo::InitializeAI()
 	                Mawn::IEvaluator& evaluator,
 	                const Mawn::Config& config) -> Mawn::Value
 	            {
+		            if (objEnemyController.IsEmpty())
+		            {
+			            return false;
+		            }
 		            objTarget =
 		                Get<IAIReferenceEnemyController>(objEnemyController).GetNearbyEnemyObject(transform.position);
 		            return true;
@@ -325,7 +338,7 @@ void NPCRobo::UpdateAI()
 	Mawn::MawnScript::Execute(
 	    testNPCSource,
 	    Mawn::Config{
-	        .useDebug             = true,
+	        .useDebug             = false,
 	        .isReadonly           = false,
 	        .isHideFinishValue    = false,
 	        .isDumpOnRuntimeError = true,
