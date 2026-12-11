@@ -13,6 +13,7 @@ struct MiniMapData
 	}
 
 	Resource<Texture> texture{ "Image/UI/mini_map.png" };
+	// Resource<Texture> texture{ "Image/MapHeight.png" };
 
 	Component<UITransform> transform{ Vec2{ 1572, 0 }, Vec2{ 348, 348 }, UILayerOrder{}.WithUser(0) };
 	Component<UIImage> image{ texture };
