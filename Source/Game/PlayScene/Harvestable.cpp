@@ -33,6 +33,12 @@ void Harvestable::Start()
 		obb.scale     = { 0.5f, 1.0f, 0.5f };
 		break;
 
+	case HarvestableType::Grass:
+		model         = Resource<Model>{ "Model/Harvestable/Grass.fbx" };
+		maxDurability = 10;
+		obb.scale     = { 0.5f, 1.0f, 0.5f };
+		break;
+
 	default:
 		// 未定義の種類は通常の木にする
 		model         = Resource<Model>{ "Model/Harvestable/Tree.fbx" };
@@ -198,6 +204,10 @@ void Harvestable::OnBroken()
 		break;
 
 	case HarvestableType::Mushroom:
+
+		Get<EntitySystem>().Spawn(ITEM_ID_Mushroom, transform.position + Vec3::Up(), Vec3::Up() * 0.05f);
+
+	case HarvestableType::Grass:
 
 		Get<EntitySystem>().Spawn(ITEM_ID_Mushroom, transform.position + Vec3::Up(), Vec3::Up() * 0.05f);
 

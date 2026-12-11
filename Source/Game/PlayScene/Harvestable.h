@@ -11,7 +11,8 @@ enum class HarvestableType : int32_t
 	Tree,      // 通常の木
 	TreeHigh,  // 背の高い木
 	Rock,      // 岩
-	Mushroom   // キノコ
+	Mushroom,  // キノコ
+	Grass      // 草
 };
 
 /// @brief 採取可能なもののデータ
