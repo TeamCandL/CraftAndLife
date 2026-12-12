@@ -499,6 +499,9 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\PlayScene\OtherEnemyHpBar.cpp" />
     <ClCompile Include="Source\Game\PlayScene\OtherEnemyHpBarBg.cpp" />
     <ClCompile Include="Source\Game\PlayScene\OtherPlayerHand.cpp" />
+    <ClCompile Include="Source\Game\PlayScene\Seabirds\Seabird.cpp" />
+    <ClCompile Include="Source\Game\PlayScene\Seabirds\SeabirdBullet.cpp" />
+    <ClCompile Include="Source\Game\PlayScene\Seabirds\SeabirdsController.cpp" />
     <ClCompile Include="Source\Game\PlayScene\StateRegistry.cpp" />
     <ClCompile Include="Source\Game\PlayScene\Entity.cpp" />
     <ClCompile Include="Source\Game\PlayScene\Harvestable.cpp" />
@@ -561,6 +564,9 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\PlayScene\UI\SelfInfo.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\TaskBackground.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\TutorialUI.cpp" />
+    <ClCompile Include="Source\Game\SeabirdWarScene\SeabirdPlayer.cpp" />
+    <ClCompile Include="Source\Game\SeabirdWarScene\SeabirdRecorder.cpp" />
+    <ClCompile Include="Source\Game\SeabirdWarScene\SeabirdWarScene.cpp" />
     <ClCompile Include="Source\Game\System\AbstructInputSystem.cpp" />
     <ClCompile Include="Source\Game\System\AbstructInputSystem\NormalPlayerInput.cpp" />
     <ClCompile Include="Source\Game\System\AbstructInputSystem\NormalUIInput.cpp" />
@@ -864,6 +870,10 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\PlayScene\OtherEnemyHpBar.h" />
     <ClInclude Include="Source\Game\PlayScene\OtherEnemyHpBarBg.h" />
     <ClInclude Include="Source\Game\PlayScene\Preloader.h" />
+    <ClInclude Include="Source\Game\PlayScene\Seabirds\Seabird.h" />
+    <ClInclude Include="Source\Game\PlayScene\Seabirds\SeabirdBullet.h" />
+    <ClInclude Include="Source\Game\PlayScene\Seabirds\SeabirdRecordData.h" />
+    <ClInclude Include="Source\Game\PlayScene\Seabirds\SeabirdsController.h" />
     <ClInclude Include="Source\Game\PlayScene\Tutorial\ITutorialObserver.h" />
     <ClInclude Include="Source\Game\PlayScene\OtherPlayerHand.h" />
     <ClInclude Include="Source\Game\PlayScene\PlayerRespawnedNetworkData.h" />
@@ -934,6 +944,10 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\PlayScene\UI\SelfInfo.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\TaskBackground.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\TutorialUI.h" />
+    <ClInclude Include="Source\Game\PlayScene\Seabirds\SeabirdInputData.h" />
+    <ClInclude Include="Source\Game\SeabirdWarScene\SeabirdPlayer.h" />
+    <ClInclude Include="Source\Game\SeabirdWarScene\SeabirdRecorder.h" />
+    <ClInclude Include="Source\Game\SeabirdWarScene\SeabirdWarScene.h" />
     <ClInclude Include="Source\Game\System\AbstructInputSystem\IInput.h" />
     <ClInclude Include="Source\Game\System\CharacterSystem.h" />
     <ClInclude Include="Source\Game\System\GroundSystem.h" />
@@ -1159,11 +1173,23 @@ pre-commit install</Command>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </Library>
+    <Library Include="Library\Debug\MTBinLibrary.lib">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </Library>
     <Library Include="Library\Release\DirectXTex.lib">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
     </Library>
     <Library Include="Library\Release\MawnScript.lib">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </Library>
+    <Library Include="Library\Release\MTBinLibrary.lib">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
     </Library>
