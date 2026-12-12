@@ -37,6 +37,9 @@ struct NPCRoboData
 		const float JUMP_THRESHOLD_DISTANCE{ 3.0f };  ///< 流石にジャンプするって近さ
 	} AI_CONFIG;                                      ///< AI用の設定
 
+	const Vec3 OBB_OFFSET{ 0.0f, 0.003f, 0.0f };  ///< OBBのオフセット(位置)
+	const float OBB_SCALE{ 0.005f };              ///< OBBのスケール
+
 	Resource<ModelFbx> model{ "Model/kenney_mini-characters/Models/FBX format/character-robot.fbx" };     ///< モデル
 	Resource<Shader> shader{ "Shader/UnlitFbx.hlsl", RasterizerConfig{ .cullMode = D3D11_CULL_FRONT } };  ///< シェーダ
 
