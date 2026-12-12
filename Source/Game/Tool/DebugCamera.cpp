@@ -89,4 +89,6 @@ void DebugCamera::Update()
 
 	float y                                                  = Get<TerrainSystem>().GetHeight(position.x, position.z);
 	Get<DebugPoint>(objDebugPoint).Data().transform.position = { position.x, y, position.z };
+
+	Get<LightManager>().SetPosition(camera.transform.position);
 }
