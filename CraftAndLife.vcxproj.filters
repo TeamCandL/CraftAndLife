@@ -738,7 +738,7 @@
     <ClCompile Include="Source\Game\TitleScene\LobbyJoinErrorUI.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Game\Manager\FogManager.cpp">
+    <ClCompile Include="Source\Base\Manager\FogManager.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\PlayScene\UI\MiniMap.cpp">
@@ -2150,10 +2150,10 @@
     <ClInclude Include="Source\Game\PlayScene\UI\IMiniMapIcon.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\Manager\FogManager.h">
+    <ClInclude Include="Source\Base\Manager\FogManager.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\Manager\FogManager\FogMaterial.h">
+    <ClInclude Include="Source\Base\Manager\FogManager\FogMaterial.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\PlayScene\UI\MiniMap.h">

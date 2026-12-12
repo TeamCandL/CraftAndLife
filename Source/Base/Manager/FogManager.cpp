@@ -1,0 +1,25 @@
+#include "pch\pch.h"
+#include "FogManager.h"
+#include "FogManager/FogMaterial.h"
+
+FogManager::FogManager(
+    Dx11Manager& _dx11Manager) :
+    dx11Manager_{ _dx11Manager }
+{                                            // マテリアル作成
+	MaterialResource mat{ 8 };               // スロット8
+	mat.SetProperty<FogMaterialProperty>();  // 内部で安全に unique_ptr が作られる
+
+	FogMaterialProperty* pProp               = static_cast<FogMaterialProperty*>(mat.pProperty.get());
+	pProp->Get().FogMaterial_FogBegin_FogEnd = { 10.0f, 100.0f, 0.0f, 0.0f };
+	pProp->Get().FogMaterial_FogColor        = { 0.6f, 0.7f, 0.8f };
+
+	// リソースに格納
+	fogMaterial_ = Resource<ResourceType::Material>{ std::move(mat) };
+}
+
+void FogManager::Update()
+{
+	dx11Manager_.SetMaterial(fogMaterial_);
+}
+
+void FogManager::Release() {}
