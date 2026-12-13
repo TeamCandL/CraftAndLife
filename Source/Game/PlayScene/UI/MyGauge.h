@@ -15,6 +15,8 @@ struct MyGaugeData
 
 	const float maxWidth{ 423.0f };
 
+	float rateOfHp{ 1.0f };
+
 	Component<UITransform> transform{ Vec2{ 265, 987 }, Vec2{ 423, 31 } };
 
 	Component<UIImage> image{ texture };

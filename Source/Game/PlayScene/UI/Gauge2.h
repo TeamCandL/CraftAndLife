@@ -23,6 +23,8 @@ struct Gauge2Data
 
 	const float maxWidth{ 192.0f };
 
+	float rateOfHp{ 1.0f };
+
 	Component<UITransform> transform{ Vec2{ 94, 494 }, Vec2{ 192, 24 } };
 
 	Component<UIImage> image{ texture };
