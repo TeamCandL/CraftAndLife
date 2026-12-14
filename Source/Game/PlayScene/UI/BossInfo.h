@@ -21,10 +21,11 @@ struct BossInfoData
 	Component<UITransform> transform{ Vec2{ 657, 0 }, Vec2{ 577, 100 } };  ///< ボスHPバーのUITransformコンポーネント
 	Component<UIImage> image{ texture };                                   ///< ボスHPバーのUIImageコンポーネント
 
-	GameObject objBoss{};        ///< ボスのゲームオブジェクト
-	int32_t bossEnemyId{ -1 };   ///< ボスの敵ID
-	HpInfo hpInfo{};             ///< ボスのHP情報
-	bool isBossActive{ false };  ///< ボスがアクティブかどうか
+	GameObject objBoss{};          ///< ボスのゲームオブジェクト
+	int32_t bossEnemyId{ -1 };     ///< ボスの敵ID
+	HpInfo hpInfo{};               ///< ボスのHP情報
+	bool isBossActive{ false };    ///< ボスがアクティブかどうか
+	bool isGaugeVisible{ false };  ///< ボスゲージを表示するかどうか
 };
 
 /// @brief ボスHPバーの情報
@@ -50,6 +51,18 @@ struct BossInfo : ObjectBase<BossInfoData>
 	bool IsBossActive() const
 	{
 		return isBossActive;
+	}
+
+	/// @brief ボスゲージを非表示にする
+	void HideGauge()
+	{
+		isGaugeVisible = false;
+	}
+
+	/// @brief ボスゲージが表示中かどうか
+	bool IsGaugeVisible() const
+	{
+		return isGaugeVisible;
 	}
 
 	/// @brief オーナーのHP情報を取得する

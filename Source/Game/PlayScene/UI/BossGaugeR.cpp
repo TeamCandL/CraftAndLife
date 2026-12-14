@@ -18,7 +18,7 @@ void BossGaugeR::Update()
 {
 	BossInfo& bossInfo = Get<BossInfo>(objBossInfo);
 
-	SetActive(bossInfo.IsActive());
+	SetActive(bossInfo.IsGaugeVisible());
 
 	if (bossInfo.IsBossActive())
 	{
@@ -67,9 +67,31 @@ void BossGaugeR::Update()
 	}
 	else
 	{
-		rateOfHp          = 0.0f;
-		previousHpRate    = 0.0f;
-		motionTimer       = 0.0f;
-		transform.scale.x = 0.0f;
+		// ボス撃破後も赤いゲージを減らし続ける
+		if (rateOfHp > 0.0f)
+		{
+			if (motionTimer > 0.0f)
+			{
+				motionTimer -= Get<DeltaTime>();
+
+				if (motionTimer < 0.0f)
+					motionTimer = 0.0f;
+			}
+			else
+			{
+				rateOfHp -= 0.2f * Get<DeltaTime>();
+
+				if (rateOfHp < 0.0f)
+					rateOfHp = 0.0f;
+			}
+		}
+
+		transform.scale.x = 547 * rateOfHp;
+
+		// 赤いゲージが0になったらUIを終了
+		if (rateOfHp <= 0.0f)
+		{
+			bossInfo.HideGauge();
+		}
 	}
 }

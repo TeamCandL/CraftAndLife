@@ -6,11 +6,14 @@
 
 void BossInfo::Start()
 {
-	isBossActive = false;
+	isBossActive   = false;
+	isGaugeVisible = false;
 }
 
 void BossInfo::Update()
 {
+	SetActive(isGaugeVisible);
+
 	if (isBossActive)
 	{
 		SessionManager& sessionManager = Get<SessionManager>();
@@ -47,7 +50,6 @@ void BossInfo::Update()
 	{
 		hpInfo.hp       = 0;
 		hpInfo.rateOfHp = 0.0f;
-		SetActive(false);
 	}
 }
 
@@ -55,8 +57,9 @@ void BossInfo::Update()
 void BossInfo::SetBoss(
     GameObject objBoss_)
 {
-	isBossActive = true;
-	objBoss      = objBoss_;
+	isBossActive   = true;
+	isGaugeVisible = true;
+	objBoss        = objBoss_;
 
 	Enemy& boss = Get<Enemy>(objBoss);
 	bossEnemyId = boss.GetID();
@@ -74,8 +77,9 @@ void BossInfo::SetBoss(
     int32_t enemyId,
     int32_t maxHP)
 {
-	isBossActive = true;
-	bossEnemyId  = enemyId;
+	isBossActive   = true;
+	isGaugeVisible = true;
+	bossEnemyId    = enemyId;
 
 	hpInfo.maxHP    = maxHP;
 	hpInfo.hp       = hpInfo.maxHP;

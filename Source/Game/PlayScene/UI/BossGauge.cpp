@@ -14,7 +14,7 @@ void BossGauge::Update()
 {
 	BossInfo& bossInfo = Get<BossInfo>(objBossInfo);
 
-	SetActive(bossInfo.IsActive());
+	SetActive(bossInfo.IsGaugeVisible());
 
 	if (bossInfo.IsBossActive())
 	{
