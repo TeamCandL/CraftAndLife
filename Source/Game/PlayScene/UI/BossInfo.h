@@ -4,56 +4,56 @@
 /// @brief ボスのHP情報
 struct HpInfo
 {
-	int32_t maxHP{};   ///< ボスの最大HP
-	int32_t hp{};      ///< ボスの現在HP
-	float rateOfHp{};  ///< ボスのHPの割合
+	int32_t maxHP{};
+	int32_t hp{};
+	float rateOfHp{};
 };
 
 /// @brief ボスHPバーのデータ
 struct BossInfoData
 {
-	Resource<Texture> texture{ "Image/UI/Boss_info.png" };  ///< ボスHPバー背景のテクスチャ
+	Resource<Texture> texture{ "Image/UI/Boss_info.png" };
+	Resource<ResourceType::Audio> bossBGM{ "BGM_SE/Boss.mp3" };
+	Resource<ResourceType::Audio> bossDefeatBGM{ "BGM_SE/Defeat The Boss.mp3" };
 
-	Resource<ResourceType::Audio> bossBGM{ "BGM_SE/Boss.mp3" };  ///< ボス戦闘時のBGM
+	Component<UITransform> transform{ Vec2{ 657, 0 }, Vec2{ 577, 100 } };
+	Component<UIImage> image{ texture };
 
-	Resource<ResourceType::Audio> bossDefeatBGM{ "BGM_SE/Defeat The Boss.mp3" };  ///< ボス撃破時のBGM
+	GameObject objBoss{};
+	int32_t bossEnemyId{ -1 };
+	HpInfo hpInfo{};
+	bool isBossActive{ false };
+	bool isGaugeVisible{ false };
 
-	Component<UITransform> transform{ Vec2{ 657, 0 }, Vec2{ 577, 100 } };  ///< ボスHPバーのUITransformコンポーネント
-	Component<UIImage> image{ texture };                                   ///< ボスHPバーのUIImageコンポーネント
-
-	GameObject objBoss{};        ///< ボスのゲームオブジェクト
-	int32_t bossEnemyId{ -1 };   ///< ボスの敵ID
-	HpInfo hpInfo{};             ///< ボスのHP情報
-	bool isBossActive{ false };  ///< ボスがアクティブかどうか
+	// ボスを撃破したか
+	bool isBossDefeated{ false };
 };
 
-/// @brief ボスHPバーの情報
 struct BossInfo : ObjectBase<BossInfoData>
 {
-	// using ObjectBase<BossInfoData>::ObjectBase;
-	/// @brief 開始処理
 	void Start() override;
-	/// @brief 更新処理
 	void Update() override;
-
-	/// @brief ホスト用、HPバーを表示するボスのゲームオブジェクトを設定する
-	/// @param objBoss_
 	void SetBoss(GameObject objBoss_);
-
-	/// @brief ゲスト用、HPバーを表示するボスの情報を設定する
-	/// @param enemyId
-	/// @param maxHP
 	void SetBoss(int32_t enemyId, int32_t maxHP);
 
-	/// @brief
-	/// @return
 	bool IsBossActive() const
 	{
 		return isBossActive;
 	}
+	bool IsBossDefeated() const
+	{
+		return isBossDefeated;
+	}
 
-	/// @brief オーナーのHP情報を取得する
-	/// @return
+	void HideGauge()
+	{
+		isGaugeVisible = false;
+	}
+	bool IsGaugeVisible() const
+	{
+		return isGaugeVisible;
+	}
+
 	HpInfo GetHpInfo() const
 	{
 		return hpInfo;

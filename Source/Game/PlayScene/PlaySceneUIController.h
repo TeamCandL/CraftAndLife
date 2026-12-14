@@ -1,7 +1,6 @@
 #pragma once
 #include <Game/Game.h>
 
-/// @brief プレイシーンのUI操作データ
 struct PlaySceneUIControllerData
 {
 	PlaySceneUIControllerData(
@@ -14,49 +13,51 @@ struct PlaySceneUIControllerData
 		objOtherPlayerController = objOtherPlayerController_;
 	};
 
-	GameObject objDayContloller{};   ///< 日付の管理をしているオブジェクト
-	GameObject objTaskBackground{};  ///< タスク情報の背景
-	GameObject objTaskText{};        ///< タスク情報のテキスト
-	GameObject objBossInfo{};        ///< ボスの体力ゲージUI
-	GameObject objMiniMap{};         ///< ミニマップUI
-	GameObject objOtherInfo{};       ///< 味方の体力ゲージ
-	GameObject objSelfInfo{};        ///< 自分の体力ゲージ裏
-	GameObject objMyGauge{};         ///< 自分の体力ゲージ緑
-	GameObject objGauge1{};          ///< 他プレイヤー1ゲージ緑
-	GameObject objGauge2{};          ///< 他プレイヤー2ゲージ緑
-	GameObject objGauge3{};          ///< 他プレイヤー3ゲージ緑
-	GameObject objGauge4{};          ///< 他プレイヤー4ゲージ緑
-	GameObject objMyName{};          ///< 自分の名前
-	GameObject objName1{};           ///< 仲間の名前上から１
-	GameObject objName2{};           ///< 仲間の名前２
-	GameObject objName3{};           ///< 仲間の名前３
-	GameObject objName4{};           ///< 仲間の名前４
-	GameObject objBossName{};        ///< ボスの名前
-	GameObject objBossHp{};          ///< ボスのHP数値
-	GameObject objBossGaugeR{};      ///< ボスのゲージ、赤
-	GameObject objBossGauge{};       ///< ボスのゲージ、オレンジ
-	GameObject objCraftUI{};         ///< クラフト画面
-	GameObject objPlayerIcon2{};     ///< プレイヤー２ミニマップアイコン
-	GameObject objPlayerIcon3{};     ///< プレイヤー３ミニマップアイコン
-	GameObject objPlayerIcon4{};     ///< プレイヤー４ニマップアイコン
-
-	GameObject objPlayer{};  ///< MyGaugeに渡すプレイヤー
+	GameObject objDayContloller{};
+	GameObject objTaskBackground{};
+	GameObject objTaskText{};
+	GameObject objBossInfo{};
+	GameObject objMiniMap{};
+	GameObject objOtherInfo{};
+	GameObject objSelfInfo{};
+	GameObject objMyGauge{};
+	GameObject objGauge1{};
+	GameObject objGauge2{};
+	GameObject objGauge3{};
+	GameObject objGauge4{};
+	GameObject objMyName{};
+	GameObject objName1{};
+	GameObject objName2{};
+	GameObject objName3{};
+	GameObject objName4{};
+	GameObject objBossName{};
+	GameObject objBossHp{};
+	GameObject objBossGaugeR{};
+	GameObject objBossGauge{};
+	GameObject objCraftUI{};
+	GameObject objPlayerIcon2{};
+	GameObject objPlayerIcon3{};
+	GameObject objPlayerIcon4{};
+	GameObject objPlayer{};
 	GameObject objOtherPlayerController{};
-
-	GameObject objChatTextLog{};  ///< チャットテキストログ
-	GameObject objTutorialUI{};   ///< チャットテキストログ
+	GameObject objChatTextLog{};
+	GameObject objTutorialUI{};
 };
 
-/// @brief プレイシーンのUI操作
 struct PlaySceneUIController : ObjectBase<PlaySceneUIControllerData>
 {
 	using ObjectBase<PlaySceneUIControllerData>::ObjectBase;
 
-	/// @brief 開始処理
 	void Start() override;
 
 	void Update() override
 	{
-		// UIの更新処理は各UIオブジェクトに任せるため、ここでは特に何もしない
+		/* UI updates handled by individual objects */
+	}
+
+	// BossInfoのGameObjectを取得
+	GameObject GetBossInfoObject() const
+	{
+		return objBossInfo;
 	}
 };
