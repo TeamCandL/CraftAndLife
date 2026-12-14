@@ -32,6 +32,7 @@
 #include "../../Resource/MAP/SeaMAP.h"
 #include "../../Resource/MAP/SeaMAP_Island.h"
 #include "NPC/NPCRobo.h"
+#include "Seabirds/SeabirdsController.h"
 
 void PlayScene::Start()
 {
@@ -91,5 +92,7 @@ void PlayScene::Start()
 	// チュートリアル最初のステップ
 	Instantiate<TutorialFirstStep>(objPlaySceneUIController, objPlayer, objMainCamera);
 
-	Instantiate<NPCRobo>();
+	GameObject obj = Instantiate<NPCRobo>();
+
+	Instantiate<SeabirdsController>(obj);
 }
