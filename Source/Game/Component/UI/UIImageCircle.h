@@ -22,4 +22,6 @@ struct UIImageCircle : ComponentBase<UIImageCircle>
 	float maxRadius{};                          ///< 円中心からの表示半径
 	float beginAngleRad{};                      ///< 円の開始地点
 	float sizeAngleRad{};                       ///< 円の終了地点
+
+	Vec2 uvOffset{};  ///< テクスチャの読み取り位置
 };

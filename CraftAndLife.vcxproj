@@ -548,6 +548,8 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\PlayScene\UI\HotBar.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\ListBox.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\MiniMap.cpp" />
+    <ClCompile Include="Source\Game\PlayScene\UI\MiniMapBackground.cpp" />
+    <ClCompile Include="Source\Game\PlayScene\UI\MiniMapBacksand.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\MiniMapIconDir.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\MiniMapIconEnemy.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\MiniMapIconOtherPlayer.cpp" />
@@ -929,6 +931,8 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\PlayScene\UI\IMiniMapIcon.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\ListBox.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\MiniMap.h" />
+    <ClInclude Include="Source\Game\PlayScene\UI\MiniMapBackground.h" />
+    <ClInclude Include="Source\Game\PlayScene\UI\MiniMapBacksand.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\MiniMapIconDir.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\MiniMapIconEnemy.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\MiniMapIconOtherPlayer.h" />

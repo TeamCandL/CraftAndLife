@@ -11,6 +11,8 @@
 #include "../OtherEnemy.h"
 #include <Game/Manager/SessionManager.h>
 #include <Game/Manager/SessionManager/SessionStateReader.h>
+#include "MiniMapBackground.h"
+#include "MiniMapBacksand.h"
 
 void MiniMap::Start()
 {
@@ -23,6 +25,9 @@ void MiniMap::Start()
 	{
 		objIcons.push_back(GetScene().Instantiate<MiniMapIconOtherPlayer>());
 	}
+	// ミニマップ背景を生成
+	GetScene().Instantiate<MiniMapBackground>(objPlayer);
+	GetScene().Instantiate<MiniMapBacksand>(objPlayer);
 }
 
 void MiniMap::Update()

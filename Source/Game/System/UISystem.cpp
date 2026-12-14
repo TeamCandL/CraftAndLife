@@ -210,6 +210,9 @@ void UISystem::UpdateRenderer()
 				        pImageCircle->sizeAngleRad,
 			        };
 
+			        (*pUICircleImageMaterialProperty)->uvOffset =
+			            Float4{ pImageCircle->uvOffset.x, pImageCircle->uvOffset.y, 0.0f, 0.0f };
+
 			        dx11.SetMaterial(materialImageCircle);
 
 			        SpriteRendererMaterialProperty* pSpriteRendererMaterialProperty =
