@@ -849,8 +849,9 @@ void MAP::PlaceMapObject(
 		Get<EntitySystem>().Spawn(7, position, Vec3());
 		break;
 
-	case7:
+	case 7:  // Grass（地面アイテム）
 		Get<HarvestableController>(objHarvestableController).AddHarvestable(HarvestableType::Grass, position, 5.0f);
+		break;
 
 	default:
 		break;
