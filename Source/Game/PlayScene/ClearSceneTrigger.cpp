@@ -2,10 +2,11 @@
 #include <Game/ClearScene/ClearScene.h>
 #include "DayController.h"
 #include "ClearFade.h"
+#include "PlaySceneUIController.h"
+#include "UI/BossInfo.h"
 
 #include <Game/Manager/SessionManager.h>
 #include "Player/HelthState.h"
-#include "EnemyController.h"
 
 namespace
 {
@@ -95,97 +96,77 @@ void ClearSceneTrigger::Update()
 	// フェードオブジェクトを取得
 	ClearFade& fade = Get<ClearFade>(Data().objClearFade);
 
-	// セッション情報を取得
-	SessionManager& sessionManager = Get<SessionManager>();
-
-	// 全プレイヤーが死亡したらゲームオーバー
-	// クリアフェード中でも優先する
-	if (AreAllPlayersDead(sessionManager))
-	{
-		fade.StartFade(ResultType::GameOver);
-		return;
-	}
-
-	// Backspaceが押されたらゲームオーバー
-	if (Get<InputSystem>().GetKeyDown(KeyCode::Back))
-	{
-		fade.StartFade(ResultType::GameOver);
-		return;
-	}
-
-	// Enterが押されたら強制CLEAR
-	if (Get<InputSystem>().GetKeyDown(KeyCode::Enter))
-	{
-		fade.StartFade(ResultType::Clear, true);
-		return;
-	}
-
 	// フェード中なら何もしない
 	if (fade.Data().isFading)
 	{
 		return;
 	}
 
-	// 現在の日数と時刻を取得
-	DayController& dayController = Get<DayController>(Data().objDayController);
-
-	const int32_t CURRENT_DAY = dayController.GetCurrentDay();
-
-	const float CURRENT_TIME = dayController.GetCurrentTimeSec();
-
-	// ここでクリア条件を設定する。
-
-	bool isDragonAlive  = true;
-	bool hasDragonState = false;
-
-	if (sessionManager.RefStatus().imLobbyHost)
+	// Backspaceの長押し判定
+	if (Get<InputSystem>().GetKey(KeyCode::Back))
 	{
-		// ホスト側の EnemyController から取得
-		NetworkActorServer& networkActorServer = Get<NetworkActorServer>(Data().objNetworkActorServer);
+		Data().backspaceHoldTime += Get<DeltaTime>();
 
-		GameObject objEnemyController = networkActorServer.GetEnemyController();
-
-		if (!objEnemyController.IsEmpty())
-		{
-			EnemyController& enemyController = Get<EnemyController>(objEnemyController);
-
-			isDragonAlive  = enemyController.IsExistEnemy(10);
-			hasDragonState = true;
-		}
-	}
-	else
-	{
-		// ゲスト側は同期されたステートから取得
-		hasDragonState = sessionManager.TryGetEnemyAlive(10, isDragonAlive);
-	}
-
-	const InSessionStatus& status = sessionManager.RefStatus();
-
-	if (CURRENT_DAY >= 3 && CURRENT_TIME >= 45.0f && status.currentTimeSec >= 45.0f)
-	{
-		// ドラゴン撃破でクリア
-		if (hasDragonState && !isDragonAlive)
-		{
-			fade.StartFade(ResultType::Clear);
-			return;
-		}
-
-		// 45秒過ぎた時ボスを倒せなければゲームオーバー
-		if (CURRENT_TIME > 45.0f && status.currentTimeSec > 45.0f)
+		if (Data().backspaceHoldTime >= ClearSceneTriggerData::HOLD_TIME)
 		{
 			fade.StartFade(ResultType::GameOver);
 			return;
 		}
+	}
+	else
+	{
+		Data().backspaceHoldTime = 0.0f;
+	}
 
-		// if (CURRENT_TIME > 45.0f && status.currentTimeSec > 45.0f && !hasDragonState && isDragonAlive)
-		//{
-		//	if (CURRENT_TIME >= 90.0f && status.currentTimeSec >= 90.0f && hasDragonState && !isDragonAlive)
-		//	{
-		//		//数秒後シーン遷移
-		//	}
-		//	//90秒超えたら
-		//	fade.StartFade(ResultType::GameOver);
-		//	return;
-		// }
+	// 全プレイヤーが死亡したらゲームオーバー
+	SessionManager& sessionManager = Get<SessionManager>();
+
+	if (AreAllPlayersDead(sessionManager))
+	{
+		fade.StartFade(ResultType::GameOver);
+		return;
+	}
+
+	// Enterの長押し判定
+	if (Get<InputSystem>().GetKey(KeyCode::Enter))
+	{
+		Data().enterHoldTime += Get<DeltaTime>();
+
+		if (Data().enterHoldTime >= ClearSceneTriggerData::HOLD_TIME)
+		{
+			// 強制CLEARにしてBGM終了を待たずに遷移
+			fade.StartFade(ResultType::Clear, true);
+			return;
+		}
+	}
+	else
+	{
+		Data().enterHoldTime = 0.0f;
+	}
+
+	// 現在の日数と時刻を取得
+	DayController& dayController = Get<DayController>(Data().objDayController);
+
+	const int32_t CURRENT_DAY = dayController.GetCurrentDay();
+	const float CURRENT_TIME  = dayController.GetCurrentTimeSec();
+
+	// 3日目の昼45秒を経過したらボスの撃破状態を確認
+	if (CURRENT_DAY >= 3 && CURRENT_TIME >= 45.0f && CURRENT_TIME < 90.0f)
+	{
+		// UIコントローラーからBossInfoを取得
+		PlaySceneUIController& uiController = Get<PlaySceneUIController>(Data().objPlaySceneUIController);
+
+		BossInfo& bossInfo = Get<BossInfo>(uiController.GetBossInfoObject());
+
+		// ボス撃破済みならクリア
+		if (bossInfo.IsBossDefeated())
+		{
+			fade.StartFade(ResultType::Clear);
+		}
+		// ボス未撃破ならゲームオーバー
+		else
+		{
+			fade.StartFade(ResultType::GameOver);
+		}
 	}
 }

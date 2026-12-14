@@ -87,7 +87,7 @@ void PlayScene::Start()
 	GameObject objClearFade = Instantiate<ClearFade>();
 
 	// クリア・ゲームオーバー切り替え判定
-	Instantiate<ClearSceneTrigger>(objDayController, objClearFade, objNetworkActorServer);
+	Instantiate<ClearSceneTrigger>(objDayController, objClearFade, objNetworkActorServer, objPlaySceneUIController);
 
 	// チュートリアル最初のステップ
 	Instantiate<TutorialFirstStep>(objPlaySceneUIController, objPlayer, objMainCamera);

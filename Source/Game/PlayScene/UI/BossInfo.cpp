@@ -8,6 +8,7 @@ void BossInfo::Start()
 {
 	isBossActive   = false;
 	isGaugeVisible = false;
+	isBossDefeated = false;
 }
 
 void BossInfo::Update()
@@ -40,7 +41,8 @@ void BossInfo::Update()
 
 		if (hpInfo.hp <= 0)
 		{
-			isBossActive = false;
+			isBossActive   = false;
+			isBossDefeated = true;
 
 			// BOSS撃破時に撃破BGMを再生（ループなし）
 			Get<AudioManager>().SetBGM(bossDefeatBGM, false);
@@ -59,6 +61,7 @@ void BossInfo::SetBoss(
 {
 	isBossActive   = true;
 	isGaugeVisible = true;
+	isBossDefeated = false;
 	objBoss        = objBoss_;
 
 	Enemy& boss = Get<Enemy>(objBoss);
@@ -79,10 +82,11 @@ void BossInfo::SetBoss(
 {
 	isBossActive   = true;
 	isGaugeVisible = true;
+	isBossDefeated = false;
 	bossEnemyId    = enemyId;
 
 	hpInfo.maxHP    = maxHP;
-	hpInfo.hp       = hpInfo.maxHP;
+	hpInfo.hp       = maxHP;
 	hpInfo.rateOfHp = 1.0f;
 
 	SetActive(true);
