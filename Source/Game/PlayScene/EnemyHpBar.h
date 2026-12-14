@@ -25,10 +25,13 @@ struct EnemyHpBarData
 		{
 			hpRatio = static_cast<float>(hp) / static_cast<float>(maxHp);
 		}
+
+		targetHpRatio = hpRatio;
 	}
 
-	const int32_t BAR_WIDTH{ 200 };  // ゲージの最大幅
-	const int32_t BAR_HEIGHT{ 30 };  // ゲージの高さ
+	const int32_t BAR_WIDTH{ 200 };
+	const int32_t BAR_HEIGHT{ 30 };
+
 	// --- 減るゲージ（バー）用（手前・レイヤー10000） ---
 	Resource<Texture> barTexture{ "Image/UI/EnemyHpBar.png" };
 	Component<UITransform> barTransform{ Vec2{ -BAR_WIDTH / 2, -BAR_HEIGHT / 2 },
@@ -42,11 +45,12 @@ struct EnemyHpBarData
 	GameObject objBackGround;
 	int32_t hp{};
 	int32_t maxHp{ 100 };
-	float hpRatio{ 1.0f };     // HPの割合（0.0f〜1.0f）
-	float maxWidth{ 200.0f };  // ゲージの最大幅
+	float hpRatio{ 1.0f };
+	float targetHpRatio{ 1.0f };
+	float maxWidth{ 200.0f };
 
 	Vec3 m_worldPosition{ 0.0f, 0.0f, 0.0f };
-	Vec3 m_offset{ 0.0f, 2.2f, 0.0f };  // 頭上の高さ
+	Vec3 m_offset{ 0.0f, 2.2f, 0.0f };
 };
 
 /// @brief ホスト用の敵のHPバー

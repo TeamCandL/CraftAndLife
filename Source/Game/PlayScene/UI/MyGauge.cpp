@@ -16,6 +16,7 @@ void MyGauge::Update()
 	// 最大HPが0以下なら計算しない
 	if (player.Data().maxHP <= 0)
 	{
+		rateOfHp          = 0.0f;
 		transform.scale.x = 0.0f;
 		return;
 	}
@@ -30,6 +31,18 @@ void MyGauge::Update()
 	if (hpRate > 1.0f)
 		hpRate = 1.0f;
 
+	// HPゲージを滑らかに変化させる
+	float speed = 5.0f;
+	float t     = speed * Get<DeltaTime>();
+
+	if (t > 1.0f)
+		t = 1.0f;
+
+	rateOfHp += (hpRate - rateOfHp) * t;
+
+	if (abs(hpRate - rateOfHp) < 0.001f)
+		rateOfHp = hpRate;
+
 	// HPの割合に応じてゲージの幅を変更
-	transform.scale.x = maxWidth * hpRate;
+	transform.scale.x = maxWidth * rateOfHp;
 }

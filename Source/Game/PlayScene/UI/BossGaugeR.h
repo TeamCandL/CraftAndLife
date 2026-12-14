@@ -15,7 +15,11 @@ struct BossGaugeRData
 	Component<UITransform> transform{ Vec2{ 672, 50 }, Vec2{ 547, 38 } };
 	Component<UIImage> image{ texture };
 
-	GameObject objBossInfo{};  ///< ボスの情報保管オブジェクト
+	float rateOfHp{};
+	float previousHpRate{};
+	float motionTimer{};
+
+	GameObject objBossInfo{};  ///< ボスのHP数値
 };
 
 /// @brief ボスのHPバーの上限（変動しない方）
