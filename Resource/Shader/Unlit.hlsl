@@ -130,5 +130,6 @@ float4 PS(VSOutput input) : SV_Target0
 	}
 
 	diffuseColor.rgb = RenderFog(diffuseColor.rgb, input.worldPos, Camera_Position.xyz);
+	diffuseColor.rgb += ModelMaterial_AddColor.rgb;
 	return diffuseColor;
 }

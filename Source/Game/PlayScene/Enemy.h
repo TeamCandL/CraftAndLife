@@ -29,6 +29,12 @@ namespace EnemyParam
 	const std::vector<int32_t> DropItemId{ 9, 25, 10, 11, 12 };                          ///< ドロップアイテムID
 	const std::vector<int32_t> DropMinCount{ 1, 1, 1, 1, 2 };                            ///< ドロップアイテム最小個数
 	const std::vector<int32_t> DropMaxCount{ 1, 1, 3, 2, 3 };                            ///< ドロップアイテム最大個数
+
+	const std::vector<Float4> AddContlastColor{ Float4{ 0.0f, 0.0f, 0.0f, 0.0f },
+		                                        Float4{ 0.0f, 0.0f, 0.0f, 0.0f },
+		                                        Float4{ 0.0f, 0.0f, 0.0f, 0.0f },
+		                                        Float4{ 0.0f, 0.0f, 0.0f, 0.0f },
+		                                        Float4{ 0.1f, 0.1f, 0.1f, 0.0f } };  ///< コントラストカラー
 }  // namespace EnemyParam
 
 struct StateRegistry;

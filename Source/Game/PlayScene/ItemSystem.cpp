@@ -442,7 +442,8 @@ ItemSystemData::ItemSystemData()
 	                        ItemType::Materials,
 	                        "草",
 	                        "Image/Item/IconGrass.png",
-	                        "Model/HandMaterial/HandGrass.fbx",
+	                        //"Model/HandMaterial/HandGrass.fbx",
+	                        {},
 
 	                        false,
 	                        craft,
@@ -458,7 +459,8 @@ ItemSystemData::ItemSystemData()
 	                        ItemType::Consumables,
 	                        "薬草",
 	                        "Image/Item/IconHerbs.png",
-	                        "Model/HandFood/HandHerbs.fbx",
+	                        //"Model/HandFood/HandHerbs.fbx",
+	                        {},
 
 	                        false,
 	                        craft,
