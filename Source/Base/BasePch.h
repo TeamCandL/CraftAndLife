@@ -52,7 +52,7 @@
 #pragma comment(lib, "DirectXTex.lib")
 
 // MawnScript用
-#pragma comment(lib, "MawnScript.lib")
+#pragma comment(lib, "mawn.lib")
 
 #pragma comment(lib, "MTBinLibrary.lib")
 

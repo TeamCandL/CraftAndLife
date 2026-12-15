@@ -4,6 +4,14 @@
 #include <fstream>
 
 #include <string>
+
+namespace Mawn
+{
+	/// @brief 言語バージョン
+	inline static const std::string MAWN_VERSION{ "1.3.2" };
+}
+
+#include <string>
 #include <variant>
 
 namespace Mawn
@@ -404,10 +412,19 @@ namespace Mawn
 		std::shared_ptr<ASTNode> expr{};
 	};
 
+	struct LamdaParam
+	{
+		std::string name{};   ///< 仮引数名
+		std::shared_ptr<ASTNode> defaultValue{};  ///< 既定値(なければ nullptr)
+		std::string doc{};    ///< 説明
+	};
+
 	/// @brief サブルーチン定義 ([]<式>)
 	struct LamdaAST
 	{
 		std::shared_ptr<ASTNode> expr{};
+		std::vector<LamdaParam> params{};   ///< 末尾に追加(既存の { .expr = ... } はそのまま動く)
+		std::string doc{};                        ///< ラムダ自体の説明(本体先頭の文字列)
 	};
 
 	/// @brief 代入式 (<式> = <式>)
@@ -1210,10 +1227,110 @@ namespace Mawn
 				.expr = std::make_shared<ASTNode>(ASTExpression())
 			};
 		}
+		
+		bool IsParamListAhead() const
+		{
+			auto next = [&](size_t from) { return GetNextNonNewlineIndex(tokens, from, 0); };
+
+			size_t i0 = next(pos);
+			size_t i1 = next(i0 + 1);
+			if (i1 >= tokens.size() || tokens[i0].type != TokenType_Identifier)
+			{
+				return false;
+			}
+
+			// 形1: name : "説明"
+			if (tokens[i1].value == ":")
+			{
+				return true;
+			}
+
+			// 形2: name = <リテラル1個> : "説明"
+			if (tokens[i1].value != "=")
+			{
+				return false;
+			}
+			size_t i2 = next(i1 + 1);
+			size_t i3 = next(i2 + 1);
+			if (i3 >= tokens.size())
+			{
+				return false;
+			}
+
+			const Token& lit = tokens[i2];
+			const bool isLiteral =
+				lit.type == TokenType_Number ||
+				lit.type == TokenType_StringLiteral ||
+				(lit.type == TokenType_Identifier && (lit.value == "true" || lit.value == "false"));
+
+			return isLiteral && tokens[i3].value == ":";
+		}
 
 		LamdaAST ASTLamda()
 		{
+			LamdaAST ast = ASTLamdaCore();
+			ExtractLamdaDoc(ast);
+			return ast;
+		}
+
+		static void ExtractLamdaDoc(LamdaAST& ast)
+		{
+			if (!ast.expr) return;
+
+			auto* pBlock = std::get_if<BlockAST>(ast.expr.get());
+			if (!pBlock || pBlock->statements.size() < 2) return;
+
+			auto* pStr = std::get_if<StringLiteralAST>(&pBlock->statements.front());
+			if (!pStr) return;
+
+			ast.doc = pStr->value;
+			pBlock->statements.erase(pBlock->statements.begin());   // 実行時に評価されないよう除く
+		}
+
+		LamdaAST ASTLamdaCore()
+		{
 			Consume('[', "ラムダ定義の開始 '[' が必要です");
+
+			// ★ 仮引数リスト付き: [ elem : "説明" ] / [ n = 0 : "説明" ]
+			if (IsParamListAhead())
+			{
+				std::vector<LamdaParam> params;
+				while (Peek().value != "]")
+				{
+					Token name = Advance();
+					LamdaParam param{ .name = name.value };
+
+					if (Peek().value == "=")
+					{
+						Advance();
+						param.defaultValue = std::make_shared<ASTNode>(ASTExpression());
+					}
+
+					Consume(':', "仮引数の説明 ': \"説明\"' が必要です");
+
+					if (Peek().type != TokenType_StringLiteral)
+					{
+						throw ErrorSyntax{ "仮引数の説明は文字列で書いてください。", name.line, name.count };
+					}
+					ASTNode docNode = ASTStringLiteral();
+					const auto* pDoc = std::get_if<StringLiteralAST>(&docNode);
+					if (!pDoc)
+					{
+						throw ErrorSyntax{ "仮引数の説明に文字列補間は使えません。", name.line, name.count };
+					}
+					param.doc = pDoc->value;
+
+					params.push_back(std::move(param));
+					if (Peek().value == ",") Advance();   // 区切りは任意(改行でも可)
+				}
+				Consume(']', "ラムダ定義の閉じ ']' が必要です");
+
+				if (Peek().value != "(")
+				{
+					throw ErrorSyntax{ "仮引数のあるラムダには本体 '( ... )' が必要です。", Peek().line, Peek().count };
+				}
+				return { .expr = std::make_shared<ASTNode>(ASTBlock()), .params = std::move(params) };
+			}
 
 			ASTNode exprNode;
 			bool hasExpr = false;
@@ -2142,7 +2259,12 @@ namespace Mawn
 	/// @brief オブジェクトの内部構造
 	struct ObjectInstance
 	{
-		std::unordered_map<std::string, Value> fields;
+		std::unordered_map<std::string, Value> fields;  //< フィールド名
+
+		// ---- /import で読み込んだライブラリのときだけ使う(普通のオブジェクトは空) ----
+		std::shared_ptr<const LamdaAST> libraryHeader{};  ///< ライブラリのヘッダ(説明文とメタ情報の仮引数)
+		std::string libraryPath{};                        ///< /import に渡されたファイル名
+		std::vector<std::string> libraryExports{};        ///< ライブラリが公開している名前
 	};
 
 	/// @brief AST評価クラスのインタフェース
@@ -2166,9 +2288,15 @@ namespace Mawn
 		/// @brief 出力ストリーム
 		/// @return 出力ストリーム
 		virtual std::ostream& OS() = 0;
+		/// @brief 出力ストリームを設定する
+		/// @param _os 設定する出力ストリーム
+		virtual void OS(std::ostream& _os) = 0;
 		/// @brief 入力ストリーム
 		/// @return 入力ストリーム
 		virtual std::istream& IS() = 0;
+		/// @brief 入力ストリームを設定する
+		/// @param _os 設定する入力ストリーム
+		virtual void IS(std::istream& _is) = 0;
 		/// @brief コマンド
 		/// @return コマンド
 		virtual Command& RefCommand() = 0;
@@ -2184,6 +2312,9 @@ namespace Mawn
 		virtual std::unordered_map<const ASTNode*, size_t>& LamdaAddressToId() = 0;
 		virtual AST::SmartRand& SmartRand() = 0;
 		virtual std::string ToJson(const Value& val) = 0;
+		/// @brief このコマンド呼び出しの結果が、代入の右辺として直接使われているか
+		virtual bool IsAssignedResult(const CallCmdAST& _node) const = 0;
+		virtual Ptr RegisterLamda(const std::shared_ptr<ASTNode>& _lamdaNode) = 0;
 
 		/// @brief Valueから暗黙的に文字列を取り出す
 		/// @param val 
@@ -2305,6 +2436,80 @@ namespace Mawn
 {
 	class ASTEvaluator : public IEvaluator
 	{
+		/// @brief 呼び出し中だけ this を差し替え、スコープを抜けたら(例外でも)元に戻す
+		class ThisScope
+		{
+		public:
+			ThisScope(std::unordered_map<std::string, Value>& _vars, const Value& _newThis) :
+				vars{ _vars }
+			{
+				auto it = vars.find("this");
+				if (it != vars.end())
+				{
+					old = it->second;   // 元の this を退避(なければ nullopt のまま)
+				}
+				vars["this"] = _newThis;
+			}
+
+			~ThisScope()
+			{
+				if (old.has_value())
+				{
+					vars["this"] = *old;
+				}
+				else
+				{
+					vars.erase("this");   // 元々なかったなら消す
+				}
+			}
+
+			ThisScope(const ThisScope&) = delete;
+			ThisScope& operator=(const ThisScope&) = delete;
+
+		private:
+			std::unordered_map<std::string, Value>& vars;
+			std::optional<Value> old{};
+		};
+		class CallDepthScope
+		{
+		public:
+			static constexpr size_t kMaxCallDepth = 400;   ///< ラムダ呼び出しの入れ子の上限
+
+			explicit CallDepthScope(size_t& _depth) : depth{ _depth }
+			{
+				if (depth >= kMaxCallDepth)
+				{
+					throw ErrorRuntime{ std::format(
+						"ラムダ式の呼び出しが深すぎます(上限 {} 段)。再帰が止まらなくなっていないか確認してください。",
+						kMaxCallDepth) };
+				}
+				++depth;
+			}
+			~CallDepthScope() { --depth; }
+
+			CallDepthScope(const CallDepthScope&) = delete;
+			CallDepthScope& operator=(const CallDepthScope&) = delete;
+
+		private:
+			size_t& depth;
+		};
+		class AssignedCmdScope
+		{
+		public:
+			AssignedCmdScope(const CallCmdAST*& _slot, const CallCmdAST* _cmd) :
+				slot{ _slot }, old{ _slot }
+			{
+				slot = _cmd;
+			}
+			~AssignedCmdScope() { slot = old; }
+
+			AssignedCmdScope(const AssignedCmdScope&) = delete;
+			AssignedCmdScope& operator=(const AssignedCmdScope&) = delete;
+
+		private:
+			const CallCmdAST*& slot;
+			const CallCmdAST* old;
+		};
 	public:
 		/// @brief コンストラクタ
 		/// @param _ostream 出力ストリーム
@@ -2313,8 +2518,8 @@ namespace Mawn
 			std::ostream& _ostream,
 			std::istream& _istream,
 			Command& _command) :
-			ostream_{ _ostream },
-			istream_{ _istream },
+			pOstream_{ &_ostream },
+			pIstream_{ &_istream },
 			command{ _command }
 		{}
 
@@ -2322,8 +2527,12 @@ namespace Mawn
 		~ASTEvaluator() = default;
 
 	private:
-		std::ostream& OS() override { return ostream_; }
-		std::istream& IS() override { return istream_; }
+		bool IsAssignedResult(const CallCmdAST& _node) const override { return assignedCmd == &_node; }
+
+		std::ostream& OS() override { return *pOstream_; }
+		void OS(std::ostream& _os) override { pOstream_ = &_os; }
+		std::istream& IS() override { return *pIstream_; }
+		void IS(std::istream& _is) override { pIstream_ = &_is; }
 		Command& RefCommand() override { return command; }
 
 		Value Evaluate(const ASTNode& node) override
@@ -2353,7 +2562,6 @@ namespace Mawn
 					{
 						if (!IsObjectPtr(p))
 						{
-							_json[_key] = std::format("[LamdaPtr: {}]", GetRawIndex(p));
 							return;  // オブジェクトではないなら無視
 						}
 
@@ -2493,6 +2701,38 @@ namespace Mawn
 		/// @return 値
 		Value Eval(const BooleanLiteralAST& node) { return node.value; }
 
+		/// @brief `x = _` の x を未宣言状態に戻す
+		Value EraseAssignTarget(const AssignAST& node)
+		{
+			std::string targetName;
+			if (node.target)
+			{
+				targetName = ResolveTargetVariableName(*node.target);
+			}
+			else
+			{
+				if (lastVariable.empty())
+				{
+					throw ErrorRuntime{ "暗黙的対象の削除には変数が必要です。" };
+				}
+				targetName = lastVariable;
+			}
+
+			if (targetName.find('.') != std::string::npos)
+			{
+				auto [obj, fieldName] = ResolveObjectField(targetName);
+				if (obj)
+				{
+					obj->fields.erase(fieldName);   // 無ければ何も起きない
+				}
+			}
+			else
+			{
+				variables.erase(targetName);
+			}
+			return 0.0;
+		}
+
 		/// @brief 変数を評価する
 		/// @param node 変数ノード
 		/// @return 値
@@ -2523,7 +2763,19 @@ namespace Mawn
 
 		Value Eval(const AssignAST& node)
 		{
-			Value val = Evaluate(*node.value);
+			// 右辺が `_` なら代入ではなく「削除」
+			if (const auto* pVar = std::get_if<VariableAST>(node.value.get());
+				pVar && pVar->name == "_")
+			{
+				return EraseAssignTarget(node);
+			}
+
+			Value val{};
+			{
+				// 右辺が直接コマンド呼び出しなら、そのコマンドに「代入される」ことを伝える
+				AssignedCmdScope scope{ assignedCmd, std::get_if<CallCmdAST>(node.value.get()) };
+				val = Evaluate(*node.value);
+			}
 
 			if (node.target)
 			{
@@ -2558,17 +2810,25 @@ namespace Mawn
 		Value Eval(const DictLiteralAST& node)
 		{
 			auto obj = std::make_shared<ObjectInstance>();
+			std::optional<Ptr> ctorPtr{};   // "@" : コンストラクタ
 
 			for (const auto& [key, exprNode] : node.entries)
 			{
-
-				if (const auto* pLandaAST = std::get_if<LamdaAST>(exprNode.get()))
+				// "@" と "~" はラムダ式でなければエラー(書き間違いを黙って通さない)
+				const bool isLifecycleKey = (key == "@" || key == "~");
+				if (isLifecycleKey && !std::holds_alternative<LamdaAST>(*exprNode.get()))
 				{
-					Ptr index = lamdas.size();
-					lamdas.push_back(exprNode);
-					obj->fields[key] = index;
+					throw ErrorRuntime{ std::format("'{}' にはラムダ式を書いてください。", key) };
+				}
 
-					lamdaAddressToId[pLandaAST->expr.get()] = index;
+				if (std::holds_alternative<LamdaAST>(*exprNode.get()))
+				{
+					const Ptr lamda = RegisterLamda(exprNode);
+					obj->fields[key] = lamda;
+					if (key == "@")
+					{
+						ctorPtr = lamda;
+					}
 				}
 				else  // ラムダ式ではないならそのまま評価する
 				{
@@ -2578,9 +2838,49 @@ namespace Mawn
 
 			Ptr rawIndex = objects.size();
 			objects.push_back(obj);
+			const Ptr objPtr = rawIndex | OBJECT_PTR_BIT;
 
-			// オブジェクトポインタを返す
-			return rawIndex | OBJECT_PTR_BIT;
+			// 全フィールドが揃ってから、this をこのオブジェクトにしてコンストラクタを呼ぶ
+			if (ctorPtr)
+			{
+				ThisScope scope{ variables, Value{ objPtr } };
+				Evaluate(Value{ *ctorPtr });
+			}
+
+			return objPtr;
+		}
+
+		Ptr RegisterLamda(const std::shared_ptr<ASTNode>& _lamdaNode) override
+		{
+			if (!_lamdaNode)
+			{
+				throw ErrorRuntime{ "空のラムダノードは登録できません。" };
+			}
+
+			const auto* pLamdaAST = std::get_if<LamdaAST>(_lamdaNode.get());
+			if (!pLamdaAST)
+			{
+				throw ErrorRuntime{ "LamdaAST ではないノードをラムダとして登録しようとしました。" };
+			}
+
+			// すでに登録済みなら既存の Ptr を返す（重複登録を防ぐ）
+			if (pLamdaAST->expr)
+			{
+				if (auto it = lamdaAddressToId.find(pLamdaAST->expr.get()); it != lamdaAddressToId.end())
+				{
+					return it->second;
+				}
+			}
+
+			const Ptr rawIndex = static_cast<Ptr>(lamdas.size());
+			lamdas.push_back(_lamdaNode);
+
+			if (pLamdaAST->expr)
+			{
+				lamdaAddressToId[pLamdaAST->expr.get()] = rawIndex;
+			}
+
+			return rawIndex;
 		}
 
 		void PreScan(const std::vector<ASTNode>& statements)
@@ -2591,14 +2891,9 @@ namespace Mawn
 				{
 					if (auto var = std::get_if<VariableAST>(assign->target.get()))
 					{
-						if (const auto* pLandaAST =
-							std::get_if<LamdaAST>(&*assign->value.get()))
+						if (std::holds_alternative<LamdaAST>(*assign->value.get()))
 						{
-							Ptr index = lamdas.size();
-							lamdas.push_back(assign->value);
-							variables[var->name] = index;
-
-							lamdaAddressToId[pLandaAST->expr.get()] = index;
+							variables[var->name] = RegisterLamda(assign->value);
 						}
 					}
 				}
@@ -2705,13 +3000,8 @@ namespace Mawn
 					if (fit != obj->fields.end())
 					{
 						std::string objVarName = rawVarName.substr(0, rawVarName.find('.'));
-						Value oldThis = variables["this"];
-						variables["this"] = variables[objVarName];
-
-						Value ret = Evaluate(fit->second);
-
-						variables["this"] = oldThis;
-						return ret;
+						ThisScope scope{ variables, variables[objVarName] };
+						return Evaluate(fit->second);
 					}
 				}
 			}
@@ -2729,13 +3019,8 @@ namespace Mawn
 						if (fit != obj->fields.end())
 						{
 							std::string objVarName = pStr->substr(0, pStr->find('.'));
-							Value oldThis = variables["this"];
-							variables["this"] = variables[objVarName];
-
-							Value ret = Evaluate(fit->second);
-
-							variables["this"] = oldThis;
-							return ret;
+							ThisScope scope{ variables, variables[objVarName] };
+							return Evaluate(fit->second);
 						}
 					}
 				}
@@ -2783,12 +3068,42 @@ namespace Mawn
 		Value Eval(const ClauseAST&) { return 0.0; }
 		Value Eval(const LamdaAST& _node)
 		{
-			return lamdaAddressToId[_node.expr.get()];
+			// 未登録なら登録して Ptr を返す(operator[] だと 0 が作られてしまう)
+			if (_node.expr)
+			{
+				if (auto it = lamdaAddressToId.find(_node.expr.get()); it != lamdaAddressToId.end())
+				{
+					return static_cast<Ptr>(it->second);
+				}
+			}
+			return RegisterLamda(std::make_shared<ASTNode>(_node));
 		}
 
 		double EvalV(const double& _value) { return _value; }
 		const std::string EvalV(const std::string& _value) { return _value; }
 		bool EvalV(const bool& _value) { return _value; }
+
+		/// @brief 仮引数の検査。設定済みならそのまま使い(消さない)、未設定なら既定値、無ければエラー
+		void BindLamdaParams(const LamdaAST& lamda)
+		{
+			for (const auto& param : lamda.params)
+			{
+				if (variables.find(param.name) != variables.end())
+				{
+					continue;
+				}
+
+				if (param.defaultValue)
+				{
+					variables[param.name] = Evaluate(*param.defaultValue);
+					continue;
+				}
+
+				throw ErrorRuntime{ std::format(
+					"引数 '{}'({}) が設定されていません。呼び出す前に {} = ... で値を入れてください。",
+					param.name, param.doc, param.name) };
+			}
+		}
 		Value EvalV(const Ptr& _value)
 		{
 			if (IsLamdaPtr(_value))
@@ -2801,12 +3116,22 @@ namespace Mawn
 
 				if (const auto* pLamdaAST = std::get_if<LamdaAST>(&*lamdas[idx].get()))
 				{
-					// ★ Null ガードを追加
 					if (!pLamdaAST->expr)
 					{
 						return 0.0; // 空のラムダは何もしない
 					}
-					return Evaluate(*pLamdaAST->expr.get());
+					CallDepthScope depthScope{ callDepth };
+					BindLamdaParams(*pLamdaAST);
+					Mawn::Value lastV{};
+					try
+					{
+						lastV = Evaluate(*pLamdaAST->expr.get());
+					}
+					catch (ReturnSignal& _signal)
+					{
+						lastV = _signal.value;
+					}
+					return lastV;
 				}
 			}
 			else if (IsObjectPtr(_value))
@@ -2833,15 +3158,16 @@ namespace Mawn
 
 	private:
 		std::string lastVariable;                                     ///< 最後に参照した変数名
+		size_t callDepth{ 0 };   ///< 現在のラムダ呼び出しの深さ
 		std::unordered_map<std::string, Value> variables;             ///< 変数
 		std::unordered_map<std::string, Value> globalMemory;          ///< メモリ
 		std::vector<std::shared_ptr<ASTNode>> lamdas;                 ///< ラムダ式
 		std::vector<std::shared_ptr<ObjectInstance>> objects;         ///< オブジェクト
 		std::unordered_map<const ASTNode*, size_t> lamdaAddressToId;  ///< ラムダ式ポインタをIdに変換
 		AST::SmartRand smartRand{};                                   ///< 乱数
-
-		std::ostream& ostream_;
-		std::istream& istream_;
+		const CallCmdAST* assignedCmd{ nullptr };   ///< 代入の右辺として評価中のコマンド
+		std::ostream* pOstream_;
+		std::istream* pIstream_;
 		Command& command;
 	};
 }
@@ -2858,6 +3184,10 @@ namespace Mawn
 		~MawnScript() = delete;
 	
 	public:
+		/// @brief 言語バージョンを取得する
+		/// @return 言語バージョン
+		inline static std::string_view Version() { return MAWN_VERSION; }
+
 		/// @brief ファイルから実行
 		/// @param _fileName ソースファイル
 		/// @param _config 設定
@@ -2944,7 +3274,7 @@ namespace Mawn
 				{
 					lastV = evaluator.Evaluate(rootNode);
 				}
-				catch (const std::exception& e)
+				catch (const std::exception&)
 				{
 					if (_config.isDumpOnRuntimeError)
 					{
@@ -2993,7 +3323,7 @@ namespace Mawn
 						_config.osDebug << "情報なし" << std::endl;
 						_config.osDebug << std::endl;
 					}
-					throw e;
+					throw;
 				}
 
 				if (_config.isHideFinishValue)
