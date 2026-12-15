@@ -109,15 +109,15 @@ void ClearSceneTrigger::Update()
 	// Backspaceが押されたらゲームオーバー
 	if (Get<InputSystem>().GetKeyDown(KeyCode::Back))
 	{
-		fade.StartFade(ResultType::GameOver);
-		return;
+		// fade.StartFade(ResultType::GameOver);
+		// return;
 	}
 
 	// Enterが押されたら強制CLEAR
 	if (Get<InputSystem>().GetKeyDown(KeyCode::Enter))
 	{
-		fade.StartFade(ResultType::Clear, true);
-		return;
+		// fade.StartFade(ResultType::Clear, true);
+		// return;
 	}
 
 	// フェード中なら何もしない
@@ -170,12 +170,12 @@ void ClearSceneTrigger::Update()
 			return;
 		}
 
-		// 45秒過ぎた時ボスを倒せなければゲームオーバー
-		if (CURRENT_TIME > 45.0f && status.currentTimeSec > 45.0f)
-		{
-			fade.StartFade(ResultType::GameOver);
-			return;
-		}
+		//// 45秒過ぎた時ボスを倒せなければゲームオーバー
+		// if (CURRENT_TIME > 45.0f && status.currentTimeSec > 45.0f)
+		//{
+		//	fade.StartFade(ResultType::GameOver);
+		//	return;
+		// }
 
 		// if (CURRENT_TIME > 45.0f && status.currentTimeSec > 45.0f && !hasDragonState && isDragonAlive)
 		//{

@@ -3,7 +3,7 @@
 
 struct PlayerData;
 
-/// @brief プレイヤーの手持ちのデータ
+/// @brief プレイヤーが起き上がるデータ
 struct PlayerGetUpData
 {
 	PlayerGetUpData(
@@ -19,9 +19,11 @@ struct PlayerGetUpData
 	Component<TransformAnimator> transformAnimator{};
 
 	bool isAnimPreviewingDebug{ false };
+
+	bool isAnimation{ false };  ///< アニメーション中か
 };
 
-/// @brief プレイヤーの手持ち
+/// @brief プレイヤーが起き上がる処理
 struct PlayerGetUp : ObjectBase<PlayerGetUpData>
 {
 	using ObjectBase<PlayerGetUpData>::ObjectBase;

@@ -263,6 +263,10 @@ void Player::Update()
 	{
 		Respawn(maxHP);
 	}
+	if (Get<InputSystem>().GetKeyDown(KeyCode::I))
+	{
+		DeadAnim();
+	}
 
 	UpdateGiftRequestSelector();
 
