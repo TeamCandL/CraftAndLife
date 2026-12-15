@@ -498,6 +498,7 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\PlayScene\OtherEnemyHpBar.cpp" />
     <ClCompile Include="Source\Game\PlayScene\OtherEnemyHpBarBg.cpp" />
     <ClCompile Include="Source\Game\PlayScene\OtherPlayerHand.cpp" />
+    <ClCompile Include="Source\Game\PlayScene\PlayerGetUp.cpp" />
     <ClCompile Include="Source\Game\PlayScene\StateRegistry.cpp" />
     <ClCompile Include="Source\Game\PlayScene\Entity.cpp" />
     <ClCompile Include="Source\Game\PlayScene\Harvestable.cpp" />
@@ -857,6 +858,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\PlayScene\NPC\NPCRobo.h" />
     <ClInclude Include="Source\Game\PlayScene\OtherEnemyHpBar.h" />
     <ClInclude Include="Source\Game\PlayScene\OtherEnemyHpBarBg.h" />
+    <ClInclude Include="Source\Game\PlayScene\PlayerGetUp.h" />
     <ClInclude Include="Source\Game\PlayScene\Preloader.h" />
     <ClInclude Include="Source\Game\PlayScene\Tutorial\ITutorialObserver.h" />
     <ClInclude Include="Source\Game\PlayScene\OtherPlayerHand.h" />
