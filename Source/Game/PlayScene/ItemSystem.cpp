@@ -385,14 +385,14 @@ ItemSystemData::ItemSystemData()
 	                        "じゅえる",
 	                        {},
 	                        {},
+
 	                        false,
 	                        craft,
+
 	                        0.0f,
 	                        0,
 	                        0,
-	                        0,
-	                        PlayerJobType_Max,
-	                        Vec3{ 1, 1, 1 } });
+	                        0 });
 	allItemList.push_back({ 26,
 	                        ItemType::EnemyAttack,
 	                        "火ィ攻撃",
@@ -438,6 +438,20 @@ ItemSystemData::ItemSystemData()
 	                        0,
 	                        PlayerJobType_Max,
 	                        Vec3{ 1, 1, 1 } });
+	allItemList.push_back({ 29,
+	                        ItemType::Consumables,
+	                        "草",
+	                        "Image/Item/IconGrass.png",
+	                        "",
+
+	                        false,
+	                        craft,
+
+	                        1.0f,
+	                        0,
+	                        0,
+	                        0,
+	                        PlayerJobType_Max });
 }
 
 ItemInfo ItemSystem::GetInfo(
