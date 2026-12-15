@@ -57,6 +57,7 @@ struct ItemLane
 };
 struct CarouselHotBarData
 {
+	CarouselHotBarData(GameObject _playerBag);
 	Resource<Texture> slotTexture{ "Image/UI/slot_empty.png" };
 	// ホットスロット移動音
 	Resource<Audio> moveHotbarSlotSE{ "BGM_SE/Move Hotbar Slot.mp3" };
@@ -67,7 +68,7 @@ struct CarouselHotBarData
 
 	GameObject leftArrow{};
 	GameObject rightArrow{};
-
+	GameObject playerBag{};
 	ItemLane usableLane;
 	ItemLane materialLane;
 	int currentLane{ 0 };

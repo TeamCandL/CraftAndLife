@@ -60,7 +60,11 @@ void PlayerBag::Update()
 	ImGui::InputInt("ID", &id);
 	if (ImGui::Button("Add Item"))
 	{
-		AddItem(id);
+		auto lane = GetLane(id);
+		if (lane.has_value())
+		{
+			AddItem(lane.value(), id);
+		}
 	}
 
 	for (int i = 0; i < items.size(); i++)
@@ -138,6 +142,7 @@ bool PlayerBag::CanCraft(
 }
 
 bool PlayerBag::CanAddItem(
+    std::vector<BagItemStack>& _lane,
     const ItemId _id)
 {
 	ItemType itemType = Get<ItemSystem>().GetInfo(_id)._type;
@@ -225,7 +230,7 @@ bool PlayerBag::TryCraft(
 		}
 	}
 
-	Sort();
+	SortLane(items);
 
 	// クラフト成功音
 	Get<AudioManager>().Play(craftingSE);
@@ -234,6 +239,7 @@ bool PlayerBag::TryCraft(
 }
 
 void PlayerBag::AddItem(
+    std::vector<BagItemStack>& _lane,
     const ItemId _id)
 {
 	ItemType itemType = Get<ItemSystem>().GetInfo(_id)._type;
@@ -244,8 +250,8 @@ void PlayerBag::AddItem(
 
 	// 同じIDのアイテムの範囲を取得
 	auto [begin, end] = std::equal_range(
-	    items.begin(),
-	    items.end(),
+	    _lane.begin(),
+	    _lane.end(),
 	    BagItemStack{ .id = _id },
 	    [](const BagItemStack& _a, const BagItemStack& _b)
 	    {
@@ -290,10 +296,10 @@ void PlayerBag::AddItem(
 	{
 		BagItemStack emptyStack{};
 		// 空スロットの位置を取得
-		auto emptySlotBegin = std::find(items.begin(), items.end(), emptyStack);
+		auto emptySlotBegin = std::find(_lane.begin(), _lane.end(), emptyStack);
 
 		// 先頭の空スロットから順に追加していく
-		for (auto itr = emptySlotBegin; itr != items.end(); itr++)
+		for (auto itr = emptySlotBegin; itr != _lane.end(); itr++)
 		{
 			if (remain == 0)
 				break;
@@ -313,7 +319,7 @@ void PlayerBag::AddItem(
 			}
 		}
 	}
-	Sort();
+	SortLane(_lane);
 }
 
 std::vector<CraftMaterialRequirement> PlayerBag::GetCraftRequirements(
@@ -356,17 +362,18 @@ std::vector<CraftMaterialRequirement> PlayerBag::GetCraftRequirements(
 }
 
 bool PlayerBag::DiscardItem(
+    std::vector<BagItemStack>& _lane,
     const ItemId _id)
 {
 	auto foundItemStack = std::find_if(
-	    items.begin(),
-	    items.end(),
+	    _lane.begin(),
+	    _lane.end(),
 	    [_id](const BagItemStack& _itemStack)
 	    {
 		    return _itemStack.id == _id;
 	    });
 	// 破棄したいアイテムを持っていない場合
-	if (foundItemStack == items.end())
+	if (foundItemStack == _lane.end())
 	{
 		return false;
 	}
@@ -384,7 +391,7 @@ bool PlayerBag::DiscardItem(
 	{
 		foundItemStack->Reset();
 		// バッグの中身をソートする
-		Sort();
+		SortLane(_lane);
 	}
 
 	// バッグ内のアイテムを破棄するのに成功!
@@ -467,12 +474,41 @@ int PlayerBag::GetItemCount(
 	return count;
 }
 
-void PlayerBag::Sort()
+std::optional<std::reference_wrapper<std::vector<BagItemStack>>> PlayerBag::GetLane(
+    const ItemId _id)
+{
+	ItemType type = Get<ItemSystem>().GetInfo(_id)._type;
+	switch (type)
+	{
+	case Weapons:
+	case Tools:
+	case WeaponBow:
+	case Shield:
+	case Medicals:
+	case Consumables:
+	case Arrow:
+		return usableItems;
+	case Materials:
+		return items;
+	case Backpack:
+	case EnemyAttack:
+	case PlayerAttackSword:
+	case PlayerAttackArrow:
+	case PlayerAttackTool:
+	case ItemTypeMax:
+	default:
+		return std::nullopt;
+	}
+	return std::nullopt;
+}
+
+void PlayerBag::SortLane(
+    std::vector<BagItemStack>& _lane)
 {
 	// アイテムIDの昇順でソート、同じIDの場合は個数の降順でソート
 	std::sort(
-	    items.begin(),
-	    items.end(),
+	    _lane.begin(),
+	    _lane.end(),
 	    [](const BagItemStack& _a, const BagItemStack& _b)
 	    {
 		    if (_a.id == _b.id)
@@ -548,6 +584,90 @@ void PlayerBag::SetActiveAll(
 		Get<ImageObject>(item.itemIconImage).SetActive(_active);
 		Get<TextObject>(item.itemCountText).SetActive(_active);
 	}
+}
+
+void PlayerBag::AddItemLane(
+    std::vector<BagItemStack>& _lane,
+    const ItemId _id)
+{
+	ItemType itemType = Get<ItemSystem>().GetInfo(_id)._type;
+	if (itemType == ItemType::Weapons)
+		return;
+
+	// 既に同じIDのアイテムが存在する場合は、スタック可能なスロットに追加する
+
+	// 同じIDのアイテムの範囲を取得
+	auto [begin, end] = std::equal_range(
+	    _lane.begin(),
+	    _lane.end(),
+	    BagItemStack{ .id = _id },
+	    [](const BagItemStack& _a, const BagItemStack& _b)
+	    {
+		    return _a.id < _b.id;
+	    });
+
+	// 追加するアイテムの残り個数
+	int remain = 1;
+
+	// 同じIDのアイテムのスロットを走査
+	for (auto itr = begin; itr != end; itr++)
+	{
+		if (remain == 0)
+		{
+			break;
+		}
+
+		const int max          = itr->maxStack;
+		const int currentCount = itr->count;
+		if (itr->maxStack == itr->count)
+		{
+			continue;
+		}
+
+		// スロットのスタック数 + 追加分が 最大スタック数を超える場合は
+		// 最大数まで追加して、残りを次のスロットに追加する
+		if (currentCount + remain > max)
+		{
+			itr->count = max;
+			remain -= max - currentCount;
+		}
+		// スロットのスタック数 + 追加分が 最大スタック数を超えないのでそのまま追加
+		else
+		{
+			itr->count += remain;
+			remain = 0;
+		}
+	}
+
+	// 追加するアイテムの残り個数がある場合は、空のスロットに追加する
+	if (remain > 0)
+	{
+		BagItemStack emptyStack{};
+		// 空スロットの位置を取得
+		auto emptySlotBegin = std::find(_lane.begin(), _lane.end(), emptyStack);
+
+		// 先頭の空スロットから順に追加していく
+		for (auto itr = emptySlotBegin; itr != _lane.end(); itr++)
+		{
+			if (remain == 0)
+				break;
+
+			itr->id = _id;
+
+			// スロットの最大スタック数を超える場合は、最大数まで追加して残りは次スロットに追加
+			if (remain > itr->maxStack)
+			{
+				itr->count = itr->maxStack;
+				remain -= itr->maxStack;
+			}
+			else
+			{
+				itr->count += remain;
+				remain = 0;
+			}
+		}
+	}
+	SortLane(_lane);
 }
 
 void BagItemStack::Reset()

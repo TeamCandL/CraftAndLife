@@ -344,3 +344,17 @@ void CarouselHotBar::RemoveItem(
     int _count)
 {
 }
+
+void SlotItem::Reset()
+{
+	id                                                   = EMPTY_ITEM_ID;
+	image.texture                                        = Get<ItemSystem>().GetInfo(id)._imageId;
+	Get<SlotItemCount>(objItemCount).Data().text.content = "";
+	count                                                = 0;
+}
+
+CarouselHotBarData::CarouselHotBarData(
+    GameObject _playerBag) :
+    playerBag{ _playerBag }
+{
+}
