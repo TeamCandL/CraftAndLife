@@ -216,7 +216,7 @@ struct EnemyData
 	};*/
 	Resource<Shader> shader{ "Shader/Unlit.hlsl", RasterizerConfig{ .cullMode = D3D11_CULL_FRONT } };  ///< シェーダ
 	// Resource<Model> model{
-	//     "Model/kenny/kenney_mini-characters/Models/FBX format/aid-defibrillator-green.fbx"}; ///< モデル
+	//     "Model/kenney/kenney_mini-characters/Models/FBX format/aid-defibrillator-green.fbx"}; ///< モデル
 
 	// Resource<Model> model{"Model/Enemy/Bat.fbx"};
 

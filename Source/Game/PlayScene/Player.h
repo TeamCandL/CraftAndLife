@@ -28,12 +28,12 @@ struct PlayerData
 	Resource<Shader> shadowShader{ "Shader/ShadowMap.hlsl" };
 
 	std::array<Resource<ModelFbx>, PlayerJobType_Max> models{
-		"Model/kenny/kenney_mini-characters/Models/FBX format/character-female-b.fbx",  // Healer
-		"Model/kenny/kenney_mini-characters/Models/FBX format/character-male-b.fbx",    // Tank
-		"Model/kenny/kenney_mini-characters/Models/FBX format/character-male-f.fbx",    // Fighter
-		"Model/kenny/kenney_mini-characters/Models/FBX format/character-female-f.fbx",  // Archer
+		"Model/kenney/kenney_mini-characters/Models/FBX format/character-female-b.fbx",  // Healer
+		"Model/kenney/kenney_mini-characters/Models/FBX format/character-male-b.fbx",    // Tank
+		"Model/kenney/kenney_mini-characters/Models/FBX format/character-male-f.fbx",    // Fighter
+		"Model/kenney/kenney_mini-characters/Models/FBX format/character-female-f.fbx",  // Archer
 	};
-	// Resource<Model> model{ "Model/kenny/kenney_mini-characters/Models/FBX format/character-female-a.fbx" };
+	// Resource<Model> model{ "Model/kenney/kenney_mini-characters/Models/FBX format/character-female-a.fbx" };
 
 	Component<Transform> transform{ Vec3{ -88.0, 0.0, -91.0 } };
 	Component<TransformAnimator> transformAnimator{};  ///< FBXではなくTransformコンポーネントのアニメーションするやつ
