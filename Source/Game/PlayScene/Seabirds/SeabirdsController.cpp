@@ -45,7 +45,7 @@ void SeabirdsController::Start()
 	float distance{ 10.0f };
 	float offsetHeight{ 30.0f };
 	uint32_t frameDistance{ 60 * 10 };
-	for (size_t line = 1; line <= 10; line++)
+	for (size_t line = 1; line <= 5; line++)
 	{
 		float offsetX{ static_cast<float>(line) * -0.5f };
 		for (size_t column = 0; column < line; column++)
@@ -70,10 +70,16 @@ void SeabirdsController::Update()
 
 		if (recordingData[frame].input.pressedToward)
 		{
+			uint32_t increment{};
 			// ターゲットに近づきすぎているならスキップする
 			while (seabird.Data().distanceToTarget < recordingData[frame].distanceToTarget)
 			{
+				increment++;
 				frame = (frame + 1) % recordingData.size();
+				if (increment >= recordingData.size())
+				{
+					break;
+				}
 			}
 		}
 
