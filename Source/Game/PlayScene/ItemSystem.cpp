@@ -439,10 +439,10 @@ ItemSystemData::ItemSystemData()
 	                        PlayerJobType_Max,
 	                        Vec3{ 1, 1, 1 } });
 	allItemList.push_back({ 29,
-	                        ItemType::Consumables,
+	                        ItemType::Materials,
 	                        "草",
 	                        "Image/Item/IconGrass.png",
-	                        "",
+	                        "Model/HandMaterial/HandGrass.fbx",
 
 	                        false,
 	                        craft,
@@ -452,6 +452,23 @@ ItemSystemData::ItemSystemData()
 	                        0,
 	                        0,
 	                        PlayerJobType_Max });
+	craft.clear();
+	craft.push_back({ 29, 3 });
+	allItemList.push_back({ 30,
+	                        ItemType::Consumables,
+	                        "薬草",
+	                        "Image/Item/IconHerbs.png",
+	                        "Model/HandFood/HandHerbs.fbx",
+
+	                        false,
+	                        craft,
+
+	                        1.0f,
+	                        0,
+	                        0,
+	                        0,
+	                        PlayerJobType_Max });
+	craft.clear();
 }
 
 ItemInfo ItemSystem::GetInfo(
