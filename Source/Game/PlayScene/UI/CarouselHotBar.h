@@ -55,6 +55,11 @@ struct ItemLane
 	std::vector<ItemStack> lane{};
 	int idx{ 0 };
 };
+enum LaneType
+{
+	USABLE,
+	MATERIAL
+};
 struct CarouselHotBarData
 {
 	CarouselHotBarData(GameObject _playerBag);
@@ -71,18 +76,17 @@ struct CarouselHotBarData
 	GameObject playerBag{};
 	ItemLane usableLane;
 	ItemLane materialLane;
-	int currentLane{ 0 };
+	LaneType currentLane{ USABLE };
 };
 struct CarouselHotBar : ObjectBase<CarouselHotBarData>
 {
+	using ObjectBase<CarouselHotBarData>::ObjectBase;
 	/// @brief 開始処理
 	void Start() override;
 	/// @brief 更新処理
 	void Update() override;
 	void UpdateSlot();
 	void UpdateUI();
-	void SetItem(ItemId _id);
-	void SetItemToLane(ItemId _id);
 	template <typename T> void SetOnChangedSelectedItemCallback(T&& _func);
 
 	/// @brief スロットのフォーカスを右に進める
@@ -99,22 +103,16 @@ struct CarouselHotBar : ObjectBase<CarouselHotBarData>
 	bool CanRemoveSelectedItem(int _count = 1);
 	void RemoveSelectedItem(int _count = 1);
 
-	/// @brief ホットバーにアイテムの追加を試みる。アイテムの種類に応じて、どのスロットに入れるかは自動で決める
-	/// @param _id
-	/// @return 追加できた場合はtrue
-	bool TrySetItem(ItemId _id);
-
 	std::vector<ItemStack> GetAllSlotItem();
-	void ClearAllSlotItem();
 
-	bool CanRemoveItem(ItemType _itemType, int _count = 0);
 	bool CanRemoveItem(ItemId _id);
 	void RemoveItem(ItemId _id);
-	void RemoveItem(ItemType _itemType, int _count = 0);
 
 	SlotItemData& GetSlotItemData(int _idx);
 	size_t GetSlotIndexFrom(ItemType _itemType);
 	GameObject GetSlot(ItemType _itemType);
+	ItemLane& GetLane();
+	size_t GetSlotIndex(ItemLane& _lane, int _dir);
 };
 
 template <typename T>

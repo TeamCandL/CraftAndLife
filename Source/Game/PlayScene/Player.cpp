@@ -55,19 +55,13 @@ void Player::Start()
 
 	// バッグ作成
 	objPlayerBag = GetScene().Instantiate<PlayerBag>();
-
+	// バッグ追加
+	Get<PlayerBag>(objPlayerBag).AddItem(19);
 	//  ホットバー作成
 	// objHotbar      = GetScene().Instantiate<HotBar>();
-	objSlideHotBar = GetScene().Instantiate<CarouselHotBar>();
+	objSlideHotBar = GetScene().Instantiate<CarouselHotBar>(objPlayerBag);
 	// ホットバーが選択するアイテムが切り替わった際に呼ばれるコールバックをセット
-	// Get<HotBar>(objHotbar).SetOnChangedSelectedItemCallback(
-	//    [this]()
-	//    {
-	//	    // 選択中のアイテムをプレイヤーの手にセット
-	//	    HotBar& hotbar = Get<HotBar>(objHotbar);
-	//	    Get<PlayerHand>(objPlayerHand).SetItem(hotbar.GetSelectedItemId());
-	//	    VCU_LOG("change selected item");
-	//    });
+
 	Get<CarouselHotBar>(objSlideHotBar)
 	    .SetOnChangedSelectedItemCallback(
 	        [this]()
@@ -868,30 +862,6 @@ void Player::TryAddItem(
 	/// ホットバーに追加できるか確認
 	/// ---------------------------
 
-	ItemStack itemStack{};
-	CarouselHotBar& hotbar = Get<CarouselHotBar>(objSlideHotBar);
-
-	if (hotbar.TrySetItem(_id))
-	{
-		// アイテム入手SE
-		Get<AudioManager>().Play(obtainItemSE);
-		return;
-	}
-	// else if (hotbar.SwapItem(itemStack, _id))
-	//{
-	//	if (itemStack.id != EMPTY_ITEM_ID)
-	//	{
-	//		for (int i = 0; i < itemStack.count; i++)
-	//		{
-	//			SpawnItem(itemStack.id);
-	//		}
-	//	}
-
-	//	// アイテム入手SE
-	//	Get<AudioManager>().Play(obtainItemSE);
-	//	return;
-	//}
-
 	/// ---------------------------
 	/// バッグに追加できるか確認
 	/// ---------------------------
@@ -992,7 +962,7 @@ void Player::ShowGiftRequestSelector()
 
 std::vector<ItemStack> Player::GetHavingItem()
 {
-	auto bagItems    = Get<PlayerBag>(objPlayerBag).GetItemStacks();
+	auto bagItems    = Get<PlayerBag>(objPlayerBag).GetMaterialItemStacks();
 	auto hotBarItems = Get<CarouselHotBar>(objSlideHotBar).GetAllSlotItem();
 	bagItems.insert(bagItems.end(), hotBarItems.begin(), hotBarItems.end());
 	return bagItems;
@@ -1001,5 +971,4 @@ std::vector<ItemStack> Player::GetHavingItem()
 void Player::ClearAllItem()
 {
 	Get<PlayerBag>(objPlayerBag).ClearItems();
-	Get<CarouselHotBar>(objSlideHotBar).ClearAllSlotItem();
 }
