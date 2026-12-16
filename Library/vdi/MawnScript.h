@@ -8,7 +8,7 @@
 namespace Mawn
 {
 	/// @brief 言語バージョン
-	inline static const std::string MAWN_VERSION{ "1.3.2" };
+	inline static const std::string MAWN_VERSION{ "1.5.1" };
 }
 
 #include <string>
