@@ -2,6 +2,7 @@
 #include "Harvestable.h"
 #include "EntitySystem.h"
 #include <Base/Manager/AudioManager.h>
+#include <Game/System/GroundSystem.h>
 
 /// @brief 初期化
 void Harvestable::Start()
@@ -48,6 +49,16 @@ void Harvestable::Start()
 
 	// 耐久値を初期値に戻す
 	durability = maxDurability;
+
+	Vec3 normal = Get<GroundSystem>().GetNormal(transform.position.x, transform.position.z);
+
+	normal.y *= -1.0f;
+	std::swap(normal.x, normal.y);
+
+	if (normal.Length() > FLT_EPSILON)
+	{
+		transform.rotation = Quaternion::FromLookAtQuaternion(Vec3::Zero(), normal, Vec3::Up());
+	}
 }
 
 /// @brief 更新
