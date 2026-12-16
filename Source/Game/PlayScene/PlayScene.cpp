@@ -37,7 +37,6 @@
 
 void PlayScene::Start()
 {
-	cha::ManagerRegistry::Ref<cha::FogManager>().SetEnabled(true);
 
 	// タイトルBGMを停止
 	ManagerRegistry::Ref<AudioManager>().SetBGMStop();

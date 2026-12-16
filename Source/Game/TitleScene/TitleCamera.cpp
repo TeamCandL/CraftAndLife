@@ -4,9 +4,12 @@
 #include <Game/Common/GameManager.h>
 #include <Game/System/CameraSystem.h>
 #include <Base/Manager/LightManager.h>
+#include <Base/Manager/FogManager.h>
 
 void TitleCamera::Start()
 {
+	Get<FogManager>().SetConfig(80.0f, 220.0f, Color{ 0.6f, 0.7f, 0.8f });
+
 	angle = GameManager::backgroundCameraAngle;
 
 	CameraSystem& cameraSystem = Get<CameraSystem>();
@@ -24,7 +27,7 @@ void TitleCamera::Start()
 
 void TitleCamera::Update()
 {
-	const float ROTATION_TIME = 120.0f;
+	const float ROTATION_TIME = 180.0f;
 	const float RADIUS        = 120.0f;
 	const float HEIGHT        = 20.0f;
 

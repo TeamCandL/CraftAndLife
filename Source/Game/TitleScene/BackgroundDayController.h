@@ -11,6 +11,8 @@ struct BackgroundDayControllerData
 
 	GameObject objSky{};
 	float currentTimeSec{};
+
+	bool isNight{};
 };
 
 struct BackgroundDayController : cha::ObjectBase<BackgroundDayControllerData>

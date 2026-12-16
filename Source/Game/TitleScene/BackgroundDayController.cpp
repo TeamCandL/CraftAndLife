@@ -3,6 +3,7 @@
 
 #include <Game/Common/Sky.h>
 #include <Base/Manager/LightManager.h>
+#include <Base/Manager/FogManager.h>
 
 namespace
 {
@@ -49,6 +50,25 @@ void BackgroundDayController::Update()
 	}
 
 	const float CURRENT_TIME = Data().currentTimeSec;
+
+	// 夜間だけ霧を暗くする
+	const bool IS_NIGHT = CURRENT_TIME >= 90.0f && CURRENT_TIME < 170.0f;
+
+	if (Data().isNight != IS_NIGHT)
+	{
+		Data().isNight = IS_NIGHT;
+
+		if (IS_NIGHT)
+		{
+			// 夜：青みのある暗い霧
+			Get<FogManager>().SetConfig(80.0f, 220.0f, Color{ 0.12f, 0.14f, 0.20f });
+		}
+		else
+		{
+			// 昼：現在の霧の色
+			Get<FogManager>().SetConfig(80.0f, 220.0f, Color{ 0.6f, 0.7f, 0.8f });
+		}
+	}
 
 	// 空の色を更新
 	{

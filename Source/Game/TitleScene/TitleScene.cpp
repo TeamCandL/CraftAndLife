@@ -23,7 +23,6 @@
 
 void TitleScene::Start()
 {
-	cha::ManagerRegistry::Ref<cha::FogManager>().SetEnabled(false);
 
 	Instantiate<GameManager>();
 
