@@ -54,7 +54,6 @@ void CarouselHotBar::Start()
 	i >> j;
 	j = j["carousel"]["children"];
 	{
-
 		nlohmann::json center = j["center"]["children"];
 		centerSlot            = GetScene().Instantiate<Slot>(slotTexture);
 		SlotData& slotData    = Get<Slot>(centerSlot).Data();
@@ -63,7 +62,11 @@ void CarouselHotBar::Start()
 		SlotItemData& itemData = Get<SlotItem>(slotData.slotItem).Data();
 		from_json_UITransform(center["icon"], itemData.transform);
 		itemData.transform.layerOrder = 5;
-		itemData.objItemCount         = GetScene().Instantiate<SlotItemCount>();
+		// スタック数
+		itemData.objItemCount                  = GetScene().Instantiate<TextObject>();
+		TextObjectData& itemCountTextData      = Get<TextObject>(itemData.objItemCount).Data();
+		itemCountTextData.transform.layerOrder = 6;
+		from_json(center["stack_count"], itemCountTextData);
 	}
 	{
 		nlohmann::json left = j["left"]["children"];
@@ -74,7 +77,11 @@ void CarouselHotBar::Start()
 		SlotItemData& itemData = Get<SlotItem>(slotData.slotItem).Data();
 		from_json_UITransform(left["icon"], itemData.transform);
 		itemData.transform.layerOrder = 5;
-		itemData.objItemCount         = GetScene().Instantiate<SlotItemCount>();
+		// スタック数
+		itemData.objItemCount                  = GetScene().Instantiate<TextObject>();
+		TextObjectData& itemCountTextData      = Get<TextObject>(itemData.objItemCount).Data();
+		itemCountTextData.transform.layerOrder = 6;
+		from_json(left["stack_count"], itemCountTextData);
 	}
 	{
 		nlohmann::json right = j["right"]["children"];
@@ -85,9 +92,12 @@ void CarouselHotBar::Start()
 		SlotItemData& itemData = Get<SlotItem>(slotData.slotItem).Data();
 		from_json_UITransform(right["icon"], itemData.transform);
 		itemData.transform.layerOrder = 5;
-		itemData.objItemCount         = GetScene().Instantiate<SlotItemCount>();
+		// スタック数
+		itemData.objItemCount                  = GetScene().Instantiate<TextObject>();
+		TextObjectData& itemCountTextData      = Get<TextObject>(itemData.objItemCount).Data();
+		itemCountTextData.transform.layerOrder = 6;
+		from_json(right["stack_count"], itemCountTextData);
 	}
-	// TODO:スタック数
 }
 
 void CarouselHotBar::Update()
@@ -344,9 +354,19 @@ void CarouselHotBar::ActiveSlot(
 	ItemStack stack        = _lane.lane[laneIdx];
 	SlotData& slotData     = Get<Slot>(_slot).Data();
 	SlotItemData& itemData = Get<SlotItem>(slotData.slotItem).Data();
-	itemData.id            = stack.id;
-	ItemInfo info          = Get<ItemSystem>().GetInfo(itemData.id);
+	ItemInfo info          = Get<ItemSystem>().GetInfo(stack.id);
 	itemData.image.texture = info._imageId;
+
+	TextObjectData& itemCountData = Get<TextObject>(itemData.objItemCount).Data();
+	// スロットのアイテム数のテキスト
+	std::string itemCountStr = "";
+	ItemType type            = Get<ItemSystem>().GetInfo(stack.id)._type;
+
+	if (CannotStack(type) == false && stack.id != EMPTY_ITEM_ID)
+	{
+		itemCountStr = std::to_string(stack.count);
+	}
+	itemCountData.text.content = itemCountStr;
 }
 
 void CarouselHotBar::UpdateLaneFromPlayerBag()
@@ -389,10 +409,8 @@ void CarouselHotBar::UpdateLaneFromPlayerBag()
 
 void SlotItem::Reset()
 {
-	id                                                   = EMPTY_ITEM_ID;
-	image.texture                                        = Get<ItemSystem>().GetInfo(id)._imageId;
-	Get<SlotItemCount>(objItemCount).Data().text.content = "";
-	count                                                = 0;
+	image.texture                                     = Get<ItemSystem>().GetInfo(EMPTY_ITEM_ID)._imageId;
+	Get<TextObject>(objItemCount).Data().text.content = "";
 }
 
 CarouselHotBarData::CarouselHotBarData(

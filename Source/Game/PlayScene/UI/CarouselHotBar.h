@@ -5,20 +5,8 @@
 #include <Game/UI/ImageObject.h>
 #include <Game/UI/TextObject.h>
 
-struct SlotItemCountData
-{
-	Component<UITransform> transform{};
-	Component<UIText> text{};
-};
-struct SlotItemCount : ObjectBase<SlotItemCountData>
-{
-	using ObjectBase<SlotItemCountData>::ObjectBase;
-};
 struct SlotItemData
 {
-	ItemId id{ 0 };
-	int count{ 0 };
-
 	Component<UITransform> transform{};
 	Component<UIImage> image{};
 	GameObject objItemCount{};
@@ -109,7 +97,6 @@ struct CarouselHotBar : ObjectBase<CarouselHotBarData>
 	bool CanRemoveItem(ItemId _id);
 	void RemoveItem(ItemId _id);
 
-	SlotItemData& GetSlotItemData(int _idx);
 	size_t GetSlotIndexFrom(ItemType _itemType);
 	GameObject GetSlot(ItemType _itemType);
 	ItemLane& GetLane();

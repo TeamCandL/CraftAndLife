@@ -105,11 +105,11 @@
       },
       "left": {
         "name": "left",
-        "type": "GROUP",
+        "type": "FRAME",
         "x": 1479,
-        "y": 815,
+        "y": 836,
         "width": 119,
-        "height": 163,
+        "height": 142,
         "children": {
           "arrow": {
             "name": "arrow",
@@ -128,14 +128,6 @@
                 "height": 59.1
               }
             }
-          },
-          "Frame 45": {
-            "name": "Frame 45",
-            "type": "FRAME",
-            "x": 1479,
-            "y": 815,
-            "width": 119,
-            "height": 163
           },
           "button": {
             "name": "button",
@@ -180,12 +172,23 @@
             "y": 901,
             "width": 64,
             "height": 64
+          },
+          "stack_count": {
+            "name": "stack_count",
+            "type": "TEXT",
+            "x": 1554,
+            "y": 933,
+            "width": 23,
+            "height": 29,
+            "fontSize": 24,
+            "content": "11",
+            "textAlignHorizontal": "CENTER"
           }
         }
       },
       "right": {
         "name": "right",
-        "type": "GROUP",
+        "type": "FRAME",
         "x": 1755,
         "y": 836,
         "width": 118.6,
@@ -252,6 +255,17 @@
             "y": 901,
             "width": 64,
             "height": 64
+          },
+          "stack_count": {
+            "name": "stack_count",
+            "type": "TEXT",
+            "x": 1801,
+            "y": 933,
+            "width": 27,
+            "height": 29,
+            "fontSize": 24,
+            "content": "10",
+            "textAlignHorizontal":  "CENTER"
           }
         }
       },
@@ -306,6 +320,17 @@
             "y": 832,
             "width": 128,
             "height": 128
+          },
+          "stack_count": {
+            "name": "stack_count",
+            "type": "TEXT",
+            "x": 1680,
+            "y": 893,
+            "width": 52,
+            "height": 58,
+            "fontSize": 48,
+            "content": "11",
+            "textAlignHorizontal": "CENTER"
           }
         }
       },
