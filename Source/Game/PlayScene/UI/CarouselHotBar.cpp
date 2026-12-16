@@ -53,6 +53,8 @@ void CarouselHotBar::Start()
 	nlohmann::json j;
 	i >> j;
 	j = j["carousel"]["children"];
+
+	// 真ん中のスロット
 	{
 		nlohmann::json center = j["center"]["children"];
 		centerSlot            = GetScene().Instantiate<Slot>(slotTexture);
@@ -67,7 +69,13 @@ void CarouselHotBar::Start()
 		TextObjectData& itemCountTextData      = Get<TextObject>(itemData.objItemCount).Data();
 		itemCountTextData.transform.layerOrder = 6;
 		from_json(center["stack_count"], itemCountTextData);
+
+		// ボタン
+		centerSlotButton         = GetScene().Instantiate<ImageObject>();
+		ImageObjectData& btnData = Get<ImageObject>(centerSlotButton).Data();
+		from_json_UITransform(center["button"], btnData.transform);
 	}
+	// 左のスロット
 	{
 		nlohmann::json left = j["left"]["children"];
 		leftSlot            = GetScene().Instantiate<Slot>(slotTexture);
@@ -82,7 +90,12 @@ void CarouselHotBar::Start()
 		TextObjectData& itemCountTextData      = Get<TextObject>(itemData.objItemCount).Data();
 		itemCountTextData.transform.layerOrder = 6;
 		from_json(left["stack_count"], itemCountTextData);
+		// ボタン
+		leftSlotButton           = GetScene().Instantiate<ImageObject>();
+		ImageObjectData& btnData = Get<ImageObject>(leftSlotButton).Data();
+		from_json_UITransform(left["button"], btnData.transform);
 	}
+	// 右のスロット
 	{
 		nlohmann::json right = j["right"]["children"];
 		rightSlot            = GetScene().Instantiate<Slot>(slotTexture);
@@ -97,6 +110,10 @@ void CarouselHotBar::Start()
 		TextObjectData& itemCountTextData      = Get<TextObject>(itemData.objItemCount).Data();
 		itemCountTextData.transform.layerOrder = 6;
 		from_json(right["stack_count"], itemCountTextData);
+		// ボタン
+		rightSlotButton          = GetScene().Instantiate<ImageObject>();
+		ImageObjectData& btnData = Get<ImageObject>(rightSlotButton).Data();
+		from_json_UITransform(right["button"], btnData.transform);
 	}
 }
 

@@ -62,6 +62,10 @@ struct CarouselHotBarData
 
 	GameObject leftArrow{};
 	GameObject rightArrow{};
+	GameObject centerSlotButton{};
+	GameObject leftSlotButton{};
+	GameObject rightSlotButton{};
+
 	GameObject playerBag{};
 	ItemLane usableLane;
 	ItemLane materialLane;
