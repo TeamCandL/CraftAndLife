@@ -4,10 +4,10 @@
 /// @brief レティクルのデータ
 struct ReticleCircleData
 {
-	Resource<Texture> texture{ "Image/UI/reticle.png" };  ///< テクスチャ
+	Resource<Texture> texture{ "Image/UI/ui_reticle_outer_ring.png" };  ///< テクスチャ
 
-	Component<UITransform> transform{};  ///< UI座標系
-	Component<UIImageCircle> image{};    ///< UIサークル画像
+	Component<UITransform> transform{ Vec2{ 895, 475 }, Vec2{ 130, 130 } };  ///< UI座標系
+	Component<UIImageCircle> image{};                                        ///< UIサークル画像
 
 	float maxRadius{ 65.0f };
 	float minRadius{ 48.464f };

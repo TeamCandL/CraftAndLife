@@ -35,10 +35,6 @@ struct LobbyUIData
 	static constexpr int PLAYER_COUNT{ 4 };
 	std::array<PlayerParameter, PLAYER_COUNT> playerLists;
 	int playerParamOffsetY{ 93 };
-
-	Resource<Texture> backgroundTexutre{ "Image/Lobby/LobbyBackground.png" };
-	Component<UIImage> backgroundImage{ backgroundTexutre };
-	Component<UITransform> backgroundTransform{};
 };
 
 struct LobbyUI : ObjectBase<LobbyUIData>

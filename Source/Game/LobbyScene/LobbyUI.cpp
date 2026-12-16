@@ -38,9 +38,6 @@ namespace
 
 void LobbyUI::Start()
 {
-	backgroundTransform.position = Vec2{ 0, 0 };
-	backgroundTransform.scale    = Vec2{ 1920, 1080 };
-
 	std::ifstream i("UI/LobbyUI.json");
 	nlohmann::json j;
 	i >> j;

@@ -9,6 +9,8 @@
 #include "../OtherPlayerController.h"
 #include <Base/Manager/AudioManager.h>
 #include <Game/Common/EffectObject.h>
+#include "../UI/ReticleCircle.h"
+
 void ItemActionMedicals::Start()
 {
 	objHealingEffect = GetScene().Instantiate<EffectObject>("Effect/Resurrecting.efkefc");
@@ -94,6 +96,7 @@ void ItemActionMedicals::Action(
 	if (!isHealing)
 	{
 		healTimeLeftSec = HEAL_TIME;
+		// Get<ReticleCircle>(_playerData.obj)
 	}
 }
 
