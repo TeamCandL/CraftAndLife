@@ -10,7 +10,7 @@ struct ReticleCircleData
 	Component<UIImageCircle> image{};                                        ///< UIサークル画像
 
 	float maxRadius{ 65.0f };
-	float minRadius{ 48.464f };
+	float minRadius{ 65.0f - 17.0f };
 	float timeMaxSec{};      ///< 時間の最大数
 	float timeCurrentSec{};  ///< 現在の時間
 };

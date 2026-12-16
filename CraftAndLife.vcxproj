@@ -805,6 +805,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\Common\PerlinNoise.h" />
     <ClInclude Include="Source\Game\Common\SceneType.h" />
     <ClInclude Include="Source\Game\Common\ScoreManager.h" />
+    <ClInclude Include="Source\Game\Common\Sea.h" />
     <ClInclude Include="Source\Game\Common\Sky.h" />
     <ClInclude Include="Source\Game\Common\Sky\SkyMaterial.h" />
     <ClInclude Include="Source\Game\Common\Stage\BlockType.h" />

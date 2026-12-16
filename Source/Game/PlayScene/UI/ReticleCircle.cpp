@@ -9,7 +9,7 @@ void ReticleCircle::Start()
 
 void ReticleCircle::Update()
 {
-	if (timeCurrentSec <= timeMaxSec || timeMaxSec <= 0.0f)
+	if (timeCurrentSec > timeMaxSec || timeCurrentSec < 0.0f || timeMaxSec <= 0.0f)
 	{
 		image.beginAngleRad = 0.0f;
 		image.sizeAngleRad  = 0.0f;
