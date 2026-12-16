@@ -118,6 +118,10 @@
       <Command>pip install pre-commit
 pre-commit install</Command>
     </PreBuildEvent>
+    <PostBuildEvent>
+      <Command>
+      </Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
@@ -157,6 +161,10 @@ pre-commit install</Command>
       <Command>pip install pre-commit
 pre-commit install</Command>
     </PreBuildEvent>
+    <PostBuildEvent>
+      <Command>
+      </Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -195,6 +203,10 @@ pre-commit install</Command>
       <Command>pip install pre-commit
 pre-commit install</Command>
     </PreBuildEvent>
+    <PostBuildEvent>
+      <Command>
+      </Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -234,6 +246,10 @@ pre-commit install</Command>
       <Command>pip install pre-commit
 pre-commit install</Command>
     </PreBuildEvent>
+    <PostBuildEvent>
+      <Command>
+      </Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Library\enet\enet.c">
@@ -563,6 +579,7 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\PlayScene\UI\OtherPlayerIcon.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\PlayerName.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\Reticle.cpp" />
+    <ClCompile Include="Source\Game\PlayScene\UI\ReticleCircle.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\SelfInfo.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\TaskBackground.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\TutorialUI.cpp" />
@@ -638,6 +655,7 @@ pre-commit install</Command>
     <ClInclude Include="Library\DirectXTex\DirectXTex.h" />
     <ClInclude Include="Library\dr_lib\dr_mp3.h" />
     <ClInclude Include="Library\enet\enet.h" />
+    <ClInclude Include="Library\gemilib\ServerProcesser.h" />
     <ClInclude Include="Library\imgui\imconfig.h" />
     <ClInclude Include="Library\imgui\imgui.h" />
     <ClInclude Include="Library\imgui\imgui_impl_dx11.h" />

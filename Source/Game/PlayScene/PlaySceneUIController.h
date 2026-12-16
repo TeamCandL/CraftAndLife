@@ -42,6 +42,7 @@ struct PlaySceneUIControllerData
 	GameObject objOtherPlayerController{};
 	GameObject objChatTextLog{};
 	GameObject objTutorialUI{};
+	GameObject objReticleCircle{};
 };
 
 struct PlaySceneUIController : ObjectBase<PlaySceneUIControllerData>
