@@ -339,7 +339,6 @@ bool PlayerBag::DiscardItem(
 
 void PlayerBag::ClearItems()
 {
-	// BagItemStack emptyStack = BagItemStack::EmptyStack();
 	for (BagItemStack& stack : items)
 	{
 		ResetItemStack(stack);
@@ -553,6 +552,8 @@ void PlayerBag::AddItemLane(
 		stack.count = 1;
 		stack.CreateUI(GetScene());
 		_lane.push_back(stack);
+		SortLane(_lane);
+		return;
 	}
 
 	// 追加するアイテムの残り個数
@@ -644,10 +645,10 @@ bool PlayerBag::DiscardLaneItem(
 
 	// アイテム数を減らす
 	foundItemStack->count -= DISCARD_COUNT;
-	// 破棄した結果そのスロットが空になったら、空状態にする
+	// 破棄した結果そのスロットが空になったら、削除
 	if (foundItemStack->count == 0)
 	{
-		foundItemStack->Reset();
+		_lane.erase(foundItemStack);
 		// バッグの中身をソートする
 		SortLane(_lane);
 	}

@@ -92,8 +92,7 @@ void CarouselHotBar::Start()
 
 void CarouselHotBar::Update()
 {
-	usableLane.lane   = Get<PlayerBag>(playerBag).GetUsableItemStacks();
-	materialLane.lane = Get<PlayerBag>(playerBag).GetMaterialItemStacks();
+	UpdateLaneFromPlayerBag();
 	UpdateUI();
 }
 
@@ -115,18 +114,33 @@ void CarouselHotBar::UpdateSlot()
 		Get<AudioManager>().Play(moveHotbarSlotSE);
 		OnChangedSelectedItem();
 	}
+	// レーン切り替え
+	// Get<AbstructInputSystem>().GetPlayerInput()->IsMessageBegin()
 	if (Get<InputSystem>().GetKeyDown(KeyCode::L))
 	{
+		auto& prevLane = GetLane();
+
+		ItemId prevId = prevLane.GetSelectedItemId();
 		if (currentLane == USABLE)
 		{
-			currentLane = MATERIAL;
+			currentLane       = MATERIAL;
+			materialLane.lane = Get<PlayerBag>(playerBag).GetMaterialItemStacks();
 		}
 		else
 		{
-			currentLane = USABLE;
+			currentLane     = USABLE;
+			usableLane.lane = Get<PlayerBag>(playerBag).GetMaterialItemStacks();
 		}
+
+		auto& currLane = GetLane();
+		ItemId currId  = currLane.GetSelectedItemId();
+
+		if (prevId != currId)
+		{
+			OnChangedSelectedItem();
+		}
+
 		Get<AudioManager>().Play(moveHotbarSlotSE);
-		OnChangedSelectedItem();
 	}
 }
 
@@ -134,57 +148,67 @@ void CarouselHotBar::UpdateUI()
 {
 	auto& lane = GetLane();
 	int idx    = lane.idx;
+
 	if (lane.lane.empty())
+	{
+		// 真ん中のスロットを空で表示
+		Get<SlotItem>(Get<Slot>(centerSlot).Data().slotItem).Reset();
+
+		// 左のスロット 非表示
+		Get<Slot>(leftSlot).SetActive(false);
+		Get<SlotItem>(Get<Slot>(leftSlot).Data().slotItem).Reset();
+
+		// 右のスロット 非表示
+		Get<Slot>(rightSlot).SetActive(false);
+		Get<SlotItem>(Get<Slot>(rightSlot).Data().slotItem).Reset();
 		return;
-
-	// 真ん中のスロット
-	{
-		ItemStack stack    = lane.lane[idx];
-		SlotData& slotData = Get<Slot>(centerSlot).Data();
-
-		SlotItemData& itemData = Get<SlotItem>(slotData.slotItem).Data();
-		itemData.id            = stack.id;
-		ItemInfo info          = Get<ItemSystem>().GetInfo(itemData.id);
-		itemData.image.texture = info._imageId;
 	}
-
-	// 左のスロット
+	// アイテム数が1
+	else if (lane.lane.size() == 1)
 	{
-		if (idx == 0 && lane.lane.size() == 1)
+		// 真ん中スロット 表示
+		ActiveSlot(lane, centerSlot, 0);
+
+		// 左のスロット 非表示
+		Get<Slot>(leftSlot).SetActive(false);
+		Get<SlotItem>(Get<Slot>(leftSlot).Data().slotItem).Reset();
+
+		// 右のスロット 非表示
+		Get<Slot>(rightSlot).SetActive(false);
+		Get<SlotItem>(Get<Slot>(rightSlot).Data().slotItem).Reset();
+	}
+	// アイテム数が2
+	else if (lane.lane.size() == 2)
+	{
+		// 真ん中スロット 表示
+		ActiveSlot(lane, centerSlot, 0);
+
+		if (idx == 0)
 		{
+			// 左のスロット 非表示
 			Get<Slot>(leftSlot).SetActive(false);
 			Get<SlotItem>(Get<Slot>(leftSlot).Data().slotItem).Reset();
+
+			// 右のスロット 表示
+			ActiveSlot(lane, rightSlot, 1);
 		}
-		else
+		if (idx == 1)
 		{
-			Get<Slot>(leftSlot).SetActive(true);
-			size_t laneIdx         = GetSlotIndex(lane, -1);
-			ItemStack stack        = lane.lane[laneIdx];
-			SlotData& slotData     = Get<Slot>(leftSlot).Data();
-			SlotItemData& itemData = Get<SlotItem>(slotData.slotItem).Data();
-			itemData.id            = stack.id;
-			ItemInfo info          = Get<ItemSystem>().GetInfo(itemData.id);
-			itemData.image.texture = info._imageId;
-		}
-	}
-	// 右のスロット
-	{
-		if (idx + 1 < lane.lane.size())
-		{
-			Get<Slot>(leftSlot).SetActive(true);
-			size_t laneIdx         = GetSlotIndex(lane, 1);
-			ItemStack stack        = lane.lane[laneIdx];
-			SlotData& slotData     = Get<Slot>(rightSlot).Data();
-			SlotItemData& itemData = Get<SlotItem>(slotData.slotItem).Data();
-			itemData.id            = stack.id;
-			ItemInfo info          = Get<ItemSystem>().GetInfo(itemData.id);
-			itemData.image.texture = info._imageId;
-		}
-		else
-		{
+			// 左のスロット 非表示
+			ActiveSlot(lane, leftSlot, -1);
+
+			// 右のスロット 表示
 			Get<Slot>(rightSlot).SetActive(false);
 			Get<SlotItem>(Get<Slot>(rightSlot).Data().slotItem).Reset();
 		}
+	}
+	// アイテム数が3以上
+	else
+	{
+		// 真ん中、左、右のスロット 表示
+		ActiveSlot(lane, centerSlot, 0);
+		ActiveSlot(lane, leftSlot, -1);
+		ActiveSlot(lane, rightSlot, 1);
 	}
 }
 
@@ -214,8 +238,6 @@ void CarouselHotBar::MoveFocusImpl(
 	ItemLane& lane = GetLane();
 	if (lane.lane.empty())
 		return;
-	// 移動前の選択スロットを保存
-	int previousSlotIdx = lane.idx;
 
 	// 選択スロットを移動
 	lane.idx += _dir;
@@ -231,31 +253,23 @@ void CarouselHotBar::OnChangedSelectedItem()
 bool CarouselHotBar::CanRemoveSelectedItem(
     int _count)
 {
-	auto& lane    = GetLane();
-	ItemType type = Get<ItemSystem>().GetInfo(lane.lane[lane.idx].id)._type;
+	auto& lane            = GetLane();
+	ItemId selectedItemId = lane.GetSelectedItemId();
+	if (selectedItemId == EMPTY_ITEM_ID)
+		return false;
+	ItemType type = Get<ItemSystem>().GetInfo(selectedItemId)._type;
 	return (type != ItemType::Backpack);
 }
 
 void CarouselHotBar::RemoveSelectedItem(
     int _count)
 {
+	// 選択中のアイテムをバッグから削除
 	auto& lane = GetLane();
-
-	lane.lane[lane.idx].count -= 1;
-	if (lane.lane[lane.idx].count == 0)
-	{
-		ItemId id = lane.lane[lane.idx].id;
-		auto itr  = std::find_if(
-            lane.lane.begin(),
-            lane.lane.end(),
-            [id](ItemStack& _stack)
-            {
-                return _stack.id == id;
-            });
-		lane.lane.erase(itr);
-		Get<PlayerBag>(playerBag).DiscardItem(id);
-		lane.idx = std::clamp(lane.idx, 0, static_cast<int>(lane.lane.size() - 1));
-	}
+	ItemId id  = lane.lane[lane.idx].id;
+	Get<PlayerBag>(playerBag).DiscardItem(id);
+	// レーンを更新
+	UpdateLaneFromPlayerBag();
 }
 
 std::vector<ItemStack> CarouselHotBar::GetAllSlotItem()
@@ -280,7 +294,6 @@ bool CarouselHotBar::CanRemoveItem(
 void CarouselHotBar::RemoveItem(
     ItemId _id)
 {
-
 	auto& lane = GetLane();
 	auto itr   = std::find_if(
         lane.lane.begin(),
@@ -295,9 +308,8 @@ void CarouselHotBar::RemoveItem(
 	}
 	if (itr->count == 0)
 	{
-		lane.lane.erase(itr);
 		Get<PlayerBag>(playerBag).DiscardItem(itr->id);
-		lane.idx = std::clamp(lane.idx, 0, static_cast<int>(lane.lane.size() - 1));
+		UpdateLaneFromPlayerBag();
 	}
 }
 
@@ -314,12 +326,65 @@ ItemLane& CarouselHotBar::GetLane()
 }
 
 size_t CarouselHotBar::GetSlotIndex(
+    const ItemLane& _lane,
+    int _dir) const
+{
+	int idx = _lane.idx + _dir;
+	idx     = (idx + _lane.lane.size()) % _lane.lane.size();
+	return idx;
+}
+
+void CarouselHotBar::ActiveSlot(
     ItemLane& _lane,
+    GameObject _slot,
     int _dir)
 {
-	_lane.idx += _dir;
-	_lane.idx = (_lane.idx + _lane.lane.size()) % _lane.lane.size();
-	return _lane.idx;
+	Get<Slot>(_slot).SetActive(true);
+	size_t laneIdx         = GetSlotIndex(_lane, _dir);
+	ItemStack stack        = _lane.lane[laneIdx];
+	SlotData& slotData     = Get<Slot>(_slot).Data();
+	SlotItemData& itemData = Get<SlotItem>(slotData.slotItem).Data();
+	itemData.id            = stack.id;
+	ItemInfo info          = Get<ItemSystem>().GetInfo(itemData.id);
+	itemData.image.texture = info._imageId;
+}
+
+void CarouselHotBar::UpdateLaneFromPlayerBag()
+{
+	auto& lane = GetLane();
+
+	ItemId prevId = lane.GetSelectedItemId();
+
+	if (currentLane == USABLE)
+	{
+		lane.lane = Get<PlayerBag>(playerBag).GetUsableItemStacks();
+	}
+	if (currentLane == MATERIAL)
+	{
+		lane.lane = Get<PlayerBag>(playerBag).GetMaterialItemStacks();
+	}
+
+	auto itr = std::find_if(
+	    lane.lane.begin(),
+	    lane.lane.end(),
+	    [prevId](const ItemStack& _stack)
+	    {
+		    return _stack.id == prevId;
+	    });
+
+	if (itr != lane.lane.end())
+	{
+		std::size_t index = std::distance(lane.lane.begin(), itr);
+		lane.idx          = index;
+	}
+	else
+	{
+		if (lane.lane.empty() == false)
+		{
+			lane.idx = std::clamp(lane.idx, 0, static_cast<int>(lane.lane.size() - 1));
+		}
+		OnChangedSelectedItem();
+	}
 }
 
 void SlotItem::Reset()
@@ -334,4 +399,14 @@ CarouselHotBarData::CarouselHotBarData(
     GameObject _playerBag) :
     playerBag{ _playerBag }
 {
+}
+
+ItemId ItemLane::GetSelectedItemId()
+{
+	ItemId selectedId = EMPTY_ITEM_ID;
+	if (lane.empty() == false)
+	{
+		selectedId = lane[idx].id;
+	}
+	return selectedId;
 }

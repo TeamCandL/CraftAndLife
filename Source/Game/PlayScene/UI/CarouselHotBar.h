@@ -54,6 +54,7 @@ struct ItemLane
 {
 	std::vector<ItemStack> lane{};
 	int idx{ 0 };
+	ItemId GetSelectedItemId();
 };
 enum LaneType
 {
@@ -112,7 +113,11 @@ struct CarouselHotBar : ObjectBase<CarouselHotBarData>
 	size_t GetSlotIndexFrom(ItemType _itemType);
 	GameObject GetSlot(ItemType _itemType);
 	ItemLane& GetLane();
-	size_t GetSlotIndex(ItemLane& _lane, int _dir);
+	size_t GetSlotIndex(const ItemLane& _lane, int _dir) const;
+
+	void ActiveSlot(ItemLane& _lane, GameObject _slot, int _dir);
+
+	void UpdateLaneFromPlayerBag();
 };
 
 template <typename T>

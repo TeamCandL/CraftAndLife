@@ -58,7 +58,6 @@ void Player::Start()
 	// バッグ追加
 	Get<PlayerBag>(objPlayerBag).AddItem(19);
 	//  ホットバー作成
-	// objHotbar      = GetScene().Instantiate<HotBar>();
 	objSlideHotBar = GetScene().Instantiate<CarouselHotBar>(objPlayerBag);
 	// ホットバーが選択するアイテムが切り替わった際に呼ばれるコールバックをセット
 
