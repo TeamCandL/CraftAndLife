@@ -61,6 +61,8 @@ namespace cha
 		/// @return 現在のシーンの参照
 		cha::SceneBase& GetCurrentScene();
 
+		template <typename SceneT> SceneT& GetCurrentSceneCasted();
+
 		/// @brief シーン内からゲームオブジェクトの実体を参照する
 		/// @tparam T 指定の型
 		/// @param _gameObject ゲームオブジェクト
@@ -135,3 +137,5 @@ namespace cha
 		std::unique_ptr<std::function<void()>> pMakeNextSceneFactory_{};  ///< 次に遷移予定のシーン
 	};
 }  // namespace cha
+
+#include "SceneManager.inl"

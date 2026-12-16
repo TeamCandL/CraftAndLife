@@ -6,4 +6,6 @@ struct PlayScene : SceneBase
 {
 	/// @brief 開始処理
 	void Start() override;
+
+	GameObject objPlaySceneUIController{};
 };

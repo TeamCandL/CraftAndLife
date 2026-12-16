@@ -807,6 +807,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\Common\PerlinNoise.h" />
     <ClInclude Include="Source\Game\Common\SceneType.h" />
     <ClInclude Include="Source\Game\Common\ScoreManager.h" />
+    <ClInclude Include="Source\Game\Common\Sea.h" />
     <ClInclude Include="Source\Game\Common\Sky.h" />
     <ClInclude Include="Source\Game\Common\Sky\SkyMaterial.h" />
     <ClInclude Include="Source\Game\Common\Stage\BlockType.h" />
@@ -1180,6 +1181,7 @@ pre-commit install</Command>
     <FxCompile Include="Resource\Shader\DebugLine.hlsl" />
     <FxCompile Include="Resource\Shader\Entity.hlsl" />
     <FxCompile Include="Resource\Shader\EntityEdge.hlsl" />
+    <FxCompile Include="Resource\Shader\Sea.hlsl" />
     <FxCompile Include="Resource\Shader\Toon.hlsl" />
     <FxCompile Include="Resource\Shader\ShadowMap.hlsl" />
     <FxCompile Include="Resource\Shader\SkyBox.hlsl" />
