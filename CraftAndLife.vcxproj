@@ -1084,6 +1084,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\TitleScene\TeamSelect.h" />
     <ClInclude Include="Source\Game\TitleScene\TeamSelectStartGuide.h" />
     <ClInclude Include="Source\Game\TitleScene\TitleBGM.h" />
+    <ClInclude Include="Source\Game\TitleScene\TitleCamera.h" />
     <ClInclude Include="Source\Game\TitleScene\TitleLogo.h" />
     <ClInclude Include="Source\Game\TitleScene\TitleLogoStartGuide.h" />
     <ClInclude Include="Source\Game\TitleScene\TitleNetworkController.h" />

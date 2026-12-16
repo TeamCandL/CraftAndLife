@@ -17,6 +17,6 @@ void SeabirdWarScene::Start()
 	GameObject objNPCRobo = Instantiate<NPCRobo>();
 
 	Instantiate<DebugCamera>();
-	// Instantiate<SeabirdPlayer>(objNPCRobo);
+	Instantiate<SeabirdPlayer>(objNPCRobo);
 	Instantiate<SeabirdsController>(objNPCRobo);
 }

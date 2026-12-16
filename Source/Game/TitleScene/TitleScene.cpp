@@ -9,6 +9,12 @@
 #include "TitlePageContlroller.h"
 #include "TitleBGM.h"
 #include "LobbyJoinErrorUI.h"
+#include <Game/Common/Sky.h>
+#include <../Resource/MAP/MAP.h>
+#include <Game/Tool/DebugCamera.h>
+#include <Game/PlayScene/HarvestableController.h>
+#include <Game/PlayScene/NPC/NPCRobo.h>
+#include <Game/PlayScene/Gift/GiftRequestBox.h>
 
 #include "../PlayScene/Preloader.h"
 
@@ -30,4 +36,8 @@ void TitleScene::Start()
 	Instantiate<LobbyJoinErrorUI>();
 
 	Instantiate<Preloader>();
+
+	Instantiate<Sky>();
+
+	Instantiate<MAP>(Instantiate<HarvestableController>());
 }
