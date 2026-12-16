@@ -115,6 +115,12 @@ struct DayControllerData
 	// 現在の時間帯
 	bool isNight{ false };
 
+	// 霧の設定が初期化済みか
+	bool isFogInitialized{ false };
+
+	// 霧に設定した時間帯
+	bool isFogNight{ false };
+
 	// 現在の日付（1日目から開始）
 	int32_t currentDay{ 1 };
 
@@ -131,6 +137,16 @@ struct DayControllerData
 
 	// 環境音の初期化が済んでいるか
 	bool isAmbientInitialized{ false };
+
+	// 霧の現在の設定
+	float currentFogBegin{ 80.0f };
+	float currentFogEnd{ 220.0f };
+	Color currentFogColor{ 0.6f, 0.7f, 0.8f };
+
+	// 霧の目標設定
+	float targetFogBegin{ 80.0f };
+	float targetFogEnd{ 220.0f };
+	Color targetFogColor{ 0.6f, 0.7f, 0.8f };
 };
 
 /// @brief 昼夜サイクルを操作するオブジェクト

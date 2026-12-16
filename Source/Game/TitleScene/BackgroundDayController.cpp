@@ -1,6 +1,7 @@
-#include "pch\pch.h"
+#include "pch\\pch.h"
 #include "BackgroundDayController.h"
 
+#include <Game/Common/GameManager.h>
 #include <Game/Common/Sky.h>
 #include <Base/Manager/LightManager.h>
 #include <Base/Manager/FogManager.h>
@@ -42,14 +43,14 @@ void BackgroundDayController::Update()
 	// 時間を進める
 	const float DELTA_TIME = Get<DeltaTime>();
 
-	Data().currentTimeSec += DELTA_TIME;
+	GameManager::backgroundTimeSec += DELTA_TIME;
 
-	if (Data().currentTimeSec >= MAX_TIME)
+	if (GameManager::backgroundTimeSec >= MAX_TIME)
 	{
-		Data().currentTimeSec -= MAX_TIME;
+		GameManager::backgroundTimeSec -= MAX_TIME;
 	}
 
-	const float CURRENT_TIME = Data().currentTimeSec;
+	const float CURRENT_TIME = GameManager::backgroundTimeSec;
 
 	// 夜間だけ霧を暗くする
 	const bool IS_NIGHT = CURRENT_TIME >= 90.0f && CURRENT_TIME < 170.0f;

@@ -32,6 +32,8 @@
 
 float GameManager::backgroundCameraAngle = 0.0f;
 
+float GameManager::backgroundTimeSec = 0.0f;
+
 void GameManager::Start()
 {
 	GetScene().Instantiate<YzMassSystem>();
