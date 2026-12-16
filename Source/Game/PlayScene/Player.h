@@ -55,6 +55,7 @@ struct PlayerData
 	GameObject objHotbar{};
 	GameObject objOtherPlayerController{};  ///< 他プレイヤーのコントローラーオブジェクト
 	GameObject objGiftRequestSelector{};    ///< ギフトリクエストオブジェクト
+	GameObject objPlayerGetUp;
 	PlayerRoleType role{ PlayerRoleType_Max };
 
 	float angleX{};

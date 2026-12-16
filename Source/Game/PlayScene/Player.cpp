@@ -12,6 +12,7 @@
 #include <Game/PlayScene/UI/HotBar.h>
 #include <string>
 #include "PlayerHand.h"
+#include "PlayerGetUp.h"
 #include "Player/IPlayerJobController.h"
 #include "Player/PlayerJobControllerHealer.h"
 #include "Player/PlayerJobControllerTank.h"
@@ -25,6 +26,7 @@
 #include <Game/PlayScene/ClearFade.h>
 #include <Game/Common/EffectObject.h>
 #include "Gift/GiftRequestSelector.h"
+#include "PlayerGetUp.h"
 
 void Player::Start()
 {
@@ -44,6 +46,7 @@ void Player::Start()
 	// プレイヤーコントローラー作成
 	objPlayerController = GetScene().Instantiate<PlayerControllerNormal>();
 	objPlayerHand       = GetScene().Instantiate<PlayerHand>(this->ToGameObject());
+	objPlayerGetUp      = GetScene().Instantiate<PlayerGetUp>(this->ToGameObject());
 
 	// ジャンプの初期化
 	jumpVelocity = 0.0f;
@@ -200,7 +203,30 @@ void Player::Update()
 
 	if (helthState == HelthState_Live)
 	{
-		MoveBody();
+		// 起き上がり演出が完了しているか確認
+		if (!Get<PlayerGetUp>(objPlayerGetUp).IsGetUp())
+		{
+			static bool isCam = false;
+			if (Get<InputSystem>().GetKeyDown(KeyCode::U))
+			{
+				isCam = true;
+				// 起き上がり演出を開始
+				//
+			}
+
+			if (isCam)
+			{
+				// カメラ操作を無効化
+				Get<IMainCamera>(objMainCamera).SetActiveControl(false);
+			}
+
+			// 起き上がり演出中の更新
+			Get<PlayerGetUp>(objPlayerGetUp).Update(Data());
+		}
+		else
+		{
+			MoveBody();
+		}
 	}
 	else if (helthState == HelthState_Dead)
 	{

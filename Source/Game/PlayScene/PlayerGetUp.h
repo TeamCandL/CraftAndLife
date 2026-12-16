@@ -3,6 +3,13 @@
 
 struct PlayerData;
 
+enum class GetUpPhase
+{
+	None,            ///< 演出開始前
+	UpperBodyRaise,  ///< 上半身を起こす工程
+	Complete         ///< 演出完了
+};
+
 /// @brief プレイヤーが起き上がるデータ
 struct PlayerGetUpData
 {
@@ -18,9 +25,20 @@ struct PlayerGetUpData
 	Component<Transform> transform{};
 	Component<TransformAnimator> transformAnimator{};
 
+	static constexpr float HEAD_START_TIME = 0.3f;  ///< 頭を動かす工程の開始時間
+	static constexpr float HEAD_ANIM_SPEED = 0.5f;  ///< 頭を動かす工程のアニメーション速度
+
+	float headElapsedTime{ 0.0f };  ///< 頭を動かす工程の経過時間
+
 	bool isAnimPreviewingDebug{ false };
 
-	bool isAnimation{ false };  ///< アニメーション中か
+	bool isGetUpPlaying{ false };  ///< 起き上がりの条件を満たしたか
+	bool isAnimation{ false };     ///< アニメーション中か
+	bool isGetUp{ false };         ///< 起き上がったか
+
+	bool isHeadAnimation{ false };  ///< 頭を動かす工程のアニメーション中か
+
+	GetUpPhase phase{ 0 };
 };
 
 /// @brief プレイヤーが起き上がる処理
@@ -40,4 +58,21 @@ struct PlayerGetUp : ObjectBase<PlayerGetUpData>
 
 	/// @brief
 	void DrawShadowMap() override;
+
+	bool IsGetUp() const
+	{
+		return isGetUp;
+	}
+
+	/// @brief 起き上がるまでのアニメーションを順に制御する処理
+	void GetUpAnimation(PlayerData& _playerData);
+
+	/// @brief プレイヤーを横たわった姿勢にする
+	void SetLyingPose();
+
+	/// @brief 頭を動かす工程の実行
+	void UpdateTurnHead(PlayerData& _playerData);
+
+	/// @brief 上半身を起こす工程の実行
+	void UpdateUpperBodyRaise();
 };

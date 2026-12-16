@@ -1,5 +1,6 @@
 #include "pch\pch.h"
 #include "PlayerGetUp.h"
+#include "Player.h"
 
 void PlayerGetUp::Start()
 {
@@ -50,6 +51,7 @@ void PlayerGetUp::Start()
 		                       Quaternion::FromEuler(Vec3{ 0.0f, 0.0f, 0.0f }),
 		                       Vec3{ 1.0f, 1.0f, 1.0f } },
 	};
+	SetLyingPose();
 }
 
 void PlayerGetUp::Update(
@@ -64,8 +66,153 @@ void PlayerGetUp::Update(
 	ImGui::DragFloat3("angles", angles.v, DirectX::XM_PI / 180.0f);
 #endif
 	transform.rotation = Quaternion::FromEuler(angles);
+#ifdef USE_IMGUI
+	if (ImGui::Button("出力"))
+	{
+		fs::path filePath{ "./animDump.txt" };
+		std::ofstream ofs{ filePath, std::ios::app };
+		if (ofs)
+		{
+			ofs << std::format(
+			           "TransformAnimationKey{{ 0.0f, Vec3{{ {:f}f, {:f}f, {:f}f }}, Quaternion::FromEuler(Vec3{{ "
+			           "{:f}f, {:f}f, "
+			           "{:f}f }}), Vec3{{ "
+			           "{:f}f, {:f}f, "
+			           "{:f}f }} }}",
+			           transform.position.x,
+			           transform.position.y,
+			           transform.position.z,
+			           angles.x,
+			           angles.y,
+			           angles.z,
+			           transform.scale.x,
+			           transform.scale.y,
+			           transform.scale.z)
+			    << std::endl;
+			/*ofs << std::format(
+			           "TransformAnimationKey{ Vec3{{ {}, {}, {} }}, Quaternion::From(Vec3{{ {}, {}, {} }}), Vec3{{ "
+			           "{}, {}, "
+			           "{} }} }",
+			           transform.position.x,
+			           transform.position.y,
+			           transform.position.z,
+			           angles.x,
+			           angles.y,
+			           angles.z,
+			           transform.scale.x,
+			           transform.scale.y,
+			           transform.scale.z)
+			    << std::endl;*/
+		}
+		ofs.close();
+	}
+
+	if (ImGui::Button(isAnimPreviewingDebug ? "アニメーション設定終了" : "アニメーション設定する"))
+	{
+		isAnimPreviewingDebug = !isAnimPreviewingDebug;
+
+		if (isAnimPreviewingDebug)
+		{
+			transformAnimator.playAnimation = "";
+		}
+		else
+		{
+			transformAnimator.playAnimation = "idle";
+		}
+	}
+
+	ImGui::End();
+
+#endif  // USE_IMGUI
+	if (isAnimPreviewingDebug)
+	{
+		transformAnimator.playAnimation = "";
+		return;  // アニメーションプレビューデバッグ中なら無視
+	}
+
+	if (Get<InputSystem>().GetKeyDown(KeyCode::U))
+	{
+		isGetUpPlaying = true;
+		phase          = GetUpPhase::UpperBodyRaise;
+	}
+	if (isGetUpPlaying)
+	{
+		GetUpAnimation(_playerData);
+	}
 }
 
-void PlayerGetUp::Draw() {}
+void PlayerGetUp::Draw()
+{
+	// Get<Dx11Manager>().SetShader(shader);
+	// Get<Dx11Manager>().SetMaterial(transform.GetMaterial());
 
-void PlayerGetUp::DrawShadowMap() {}
+	// const auto& subParts[hModel.Get().subPart];
+	// for (const auto& parts : subParts)
+	//{
+	//	Get<Dx11Manager>().SetSurface(parts.mesh);
+	//	Get<Dx11Manager>().SetMaterial(parts.material);
+	//	Get<Dx11Manager>().SetMaterial(parts.transform);
+	//	Get<Dx11Manager>().Draw();
+	// }
+}
+
+void PlayerGetUp::DrawShadowMap()
+{
+	// if (hModel.IsNull())
+	//{
+	//	return;
+	// }
+
+	// Get<Dx11Manager>().SetShader(shadowShader);
+	// Get<Dx11Manager>().SetMaterial(transform.GetMaterial());
+
+	// const auto& subParts{ hModel.Get().subParts };
+	// for (const auto& parts : subParts)
+	//{
+	//	Get<Dx11Manager>().SetSurface(parts.mesh);
+	//	Get<Dx11Manager>().SetMaterial(parts.material);
+	//	Get<Dx11Manager>().SetMaterial(parts.transformMaterial);
+	//	Get<Dx11Manager>().Draw();
+	// }
+}
+
+void PlayerGetUp::GetUpAnimation(
+    PlayerData& _playerData)
+{
+	switch (phase)
+	{
+	case GetUpPhase::None:
+		SetLyingPose();
+		break;
+	case GetUpPhase::UpperBodyRaise:
+		UpdateTurnHead(_playerData);
+		UpdateUpperBodyRaise();
+		break;
+	case GetUpPhase::Complete:
+	default:
+		break;
+	}
+}
+
+void PlayerGetUp::SetLyingPose()
+{
+	transformAnimator.playAnimation = "lying";
+}
+
+void PlayerGetUp::UpdateTurnHead(
+    PlayerData& _playerData)
+{
+	// アニメーションの時間は0.3～0.5まで
+	//  頭のアニメーション開始まで待機
+	headElapsedTime += Get<DeltaTime>();
+
+	if (!isHeadAnimation && headElapsedTime >= 0.2f)
+	{
+		_playerData.animIndex = PlayerAnimType_Yes;
+		_playerData.animSpeed = 0.5f;
+
+		isHeadAnimation = true;
+	}
+}
+
+void PlayerGetUp::UpdateUpperBodyRaise() {}
