@@ -33,9 +33,12 @@
 #include "../../Resource/MAP/SeaMAP_Island.h"
 #include "NPC/NPCRobo.h"
 #include "Seabirds/SeabirdsController.h"
+#include <Base/Manager/FogManager.h>
 
 void PlayScene::Start()
 {
+	cha::ManagerRegistry::Ref<cha::FogManager>().SetEnabled(true);
+
 	// タイトルBGMを停止
 	ManagerRegistry::Ref<AudioManager>().SetBGMStop();
 

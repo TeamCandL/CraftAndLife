@@ -792,6 +792,18 @@
     <ClCompile Include="Source\Game\PlayScene\Seabirds\SeabirdBullet.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\PlayScene\UI\MiniMapBackground.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\PlayScene\UI\MiniMapBacksand.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\TitleScene\TitleCamera.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\TitleScene\BackgroundDayController.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Base\Core\ComponentPool\ComponentPool.h">
@@ -2204,6 +2216,21 @@
     <ClInclude Include="Source\Game\PlayScene\Seabirds\SeabirdBullet.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\PlayScene\UI\MiniMapBackground.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\PlayScene\UI\MiniMapBacksand.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\PlayScene\UI\ReticleCircle.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\TitleScene\TitleCamera.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\TitleScene\BackgroundDayController.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="Source\Base\Core\ComponentPool\ComponentPools.inl">
@@ -2305,9 +2332,9 @@
   <ItemGroup>
     <Library Include="Library\Release\DirectXTex.lib" />
     <Library Include="Library\Debug\DirectXTex.lib" />
-    <Library Include="Library\Debug\MawnScript.lib" />
-    <Library Include="Library\Release\MawnScript.lib" />
     <Library Include="Library\Debug\MTBinLibrary.lib" />
     <Library Include="Library\Release\MTBinLibrary.lib" />
+    <Library Include="Library\Debug\mawn.lib" />
+    <Library Include="Library\Release\mawn.lib" />
   </ItemGroup>
 </Project>

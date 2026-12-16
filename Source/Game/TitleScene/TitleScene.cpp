@@ -15,11 +15,16 @@
 #include <Game/PlayScene/HarvestableController.h>
 #include <Game/PlayScene/NPC/NPCRobo.h>
 #include <Game/PlayScene/Gift/GiftRequestBox.h>
+#include "TitleCamera.h"
+#include "BackgroundDayController.h"
+#include <Base/Manager/FogManager.h>
 
 #include "../PlayScene/Preloader.h"
 
 void TitleScene::Start()
 {
+	cha::ManagerRegistry::Ref<cha::FogManager>().SetEnabled(false);
+
 	Instantiate<GameManager>();
 
 	// タイトルBGM
@@ -37,7 +42,14 @@ void TitleScene::Start()
 
 	Instantiate<Preloader>();
 
-	Instantiate<Sky>();
+	// 背景
+	GameObject objSky = Instantiate<Sky>();
 
 	Instantiate<MAP>(Instantiate<HarvestableController>());
+
+	// 背景専用の昼夜管理
+	Instantiate<BackgroundDayController>(objSky);
+
+	// 背景カメラ
+	Instantiate<TitleCamera>();
 }

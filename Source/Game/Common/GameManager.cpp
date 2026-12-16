@@ -1,4 +1,3 @@
-
 #include "GameManager.h"
 #include "../System/InputSystem.h"
 #include "../System/DiscordSystem.h"
@@ -30,6 +29,8 @@
 #include <Game/PlayScene/EntitySystem.h>
 #include <Game/System/EffectSystem.h>
 #include <Game/PlayScene/TutorialSystem.h>
+
+float GameManager::backgroundCameraAngle = 0.0f;
 
 void GameManager::Start()
 {

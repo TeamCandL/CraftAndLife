@@ -10,6 +10,9 @@ struct GameManagerData
 /// @brief ゲームシーン問わず共通する処理を行うマネージャ
 struct GameManager : ObjectBase<GameManagerData>
 {
+	/// @brief 背景カメラの水平旋回角度
+	static float backgroundCameraAngle;
+
 	/// @brief 最初に１度だけ呼ばれる処理
 	void Start();
 
