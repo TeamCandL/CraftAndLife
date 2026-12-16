@@ -60,7 +60,7 @@ void PlayScene::Start()
 	Instantiate<DeathUI>(objPlayer, true);
 
 	// プレイ画面UIを生成
-	GameObject objPlaySceneUIController =
+	objPlaySceneUIController =
 	    Instantiate<PlaySceneUIController>(objPlayer, objOtherPlayerController, objDayController);
 	// ホスト判定オブジェクトを生成
 	GameObject objNetworkActorServer =

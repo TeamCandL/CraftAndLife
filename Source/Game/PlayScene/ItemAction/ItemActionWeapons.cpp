@@ -10,6 +10,9 @@
 #include "../Enemy.h"
 #include "../EntitySystem.h"
 #include <Base/Manager/AudioManager.h>
+#include "../UI/ReticleCircle.h"
+#include <Game/PlayScene/PlayScene.h>
+#include "../PlaySceneUIController.h"
 
 void ItemActionWeapons::Update(
     const ItemId _itemId,
@@ -71,6 +74,10 @@ void ItemActionWeapons::Action(
     PlayerData& _playerData,
     PlayerHandData& _playerHandData)
 {
+	PlaySceneUIController& uiContrller = Get<PlaySceneUIController>(GetScene<PlayScene>().objPlaySceneUIController);
+
+	Get<ReticleCircle>(uiContrller.Data().objReticleCircle).SetTime(0.4);
+
 	const float ACTION_RANGE  // アイテムアクションの届く範囲
 	    { _itemId == ITEM_ID_SWORD_BIG ? swordBigItemRange : standardItemRange };
 
