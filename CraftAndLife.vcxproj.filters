@@ -2328,6 +2328,7 @@
     <FxCompile Include="Resource\Shader\EntityEdge.hlsl" />
     <FxCompile Include="Resource\Shader\UnlitFbx.hlsl" />
     <FxCompile Include="Resource\Shader\UIImageCircle.hlsl" />
+    <FxCompile Include="Resource\Shader\Sea.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <Library Include="Library\Release\DirectXTex.lib" />
