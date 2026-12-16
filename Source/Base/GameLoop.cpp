@@ -39,6 +39,8 @@
 
 #include "Base/Manager/AudioManager.h"
 
+#include <gemilib/ServerProcesser.h>
+
 cha::GameLoop::GameLoop(
     const ClientConfig _clientConfig) :
     clientConfig_{ _clientConfig }
@@ -168,6 +170,8 @@ void cha::GameLoop::Run(
 
 	AudioManager& audioManager = ManagerRegistry::Add<AudioManager>();
 	audioManager.Start();
+
+	gemilib::ServerProcesser serverProcesser{ L"../CalServer/CalServer.exe" };
 
 	while (true)
 	{

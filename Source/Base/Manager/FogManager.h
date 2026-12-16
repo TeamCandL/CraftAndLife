@@ -17,8 +17,11 @@ namespace cha
 		/// @brief 解放処理
 		void Release() override;
 
-		/// @brief 霧の有効・無効を切り替える
-		void SetEnabled(bool _enabled);
+		/// @brief 霧を設定する
+		/// @param _begin 霧の開始距離
+		/// @param _end 霧の終了距離
+		/// @param _color 霧の色
+		void SetConfig(const float _begin, const float _end, const Color _color = { 0.6f, 0.7f, 0.8f });
 
 	  private:
 		Resource<Material> fogMaterial_{};

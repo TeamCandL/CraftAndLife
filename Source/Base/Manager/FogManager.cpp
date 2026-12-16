@@ -5,14 +5,28 @@
 FogManager::FogManager(
     Dx11Manager& _dx11Manager) :
     dx11Manager_{ _dx11Manager }
+{  // マテリアル作成
+	SetConfig(10.0f, 100.0f, Color{ 0.6f, 0.7f, 0.8f });
+}
+
+void FogManager::Update()
 {
-	// 通常の霧マテリアル
-	MaterialResource mat{ 8 };
-	mat.SetProperty<FogMaterialProperty>();
+	dx11Manager_.SetMaterial(fogMaterial_);
+}
 
-	FogMaterialProperty* pProp = static_cast<FogMaterialProperty*>(mat.pProperty.get());
+void FogManager::Release() {}
 
-	pProp->Get().FogMaterial_FogBegin_FogEnd = { 10.0f, 100.0f, 0.0f, 0.0f };
+void cha::FogManager::SetConfig(
+    const float _begin,
+    const float _end,
+    const Color _color)
+{
+	MaterialResource mat{ 8 };               // スロット8
+	mat.SetProperty<FogMaterialProperty>();  // 内部で安全に unique_ptr が作られる
+
+	FogMaterialProperty* pProp               = static_cast<FogMaterialProperty*>(mat.pProperty.get());
+	pProp->Get().FogMaterial_FogBegin_FogEnd = { _begin, _end, 0.0f, 0.0f };
+	pProp->Get().FogMaterial_FogColor        = _color;
 
 	pProp->Get().FogMaterial_FogColor = { 0.6f, 0.7f, 0.8f };
 
@@ -30,23 +44,3 @@ FogManager::FogManager(
 
 	noFogMaterial_ = Resource<ResourceType::Material>{ std::move(noFogMat) };
 }
-
-void FogManager::Update()
-{
-	if (isEnabled_)
-	{
-		dx11Manager_.SetMaterial(fogMaterial_);
-	}
-	else
-	{
-		dx11Manager_.SetMaterial(noFogMaterial_);
-	}
-}
-
-void FogManager::SetEnabled(
-    bool _enabled)
-{
-	isEnabled_ = _enabled;
-}
-
-void FogManager::Release() {}

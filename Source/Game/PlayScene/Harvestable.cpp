@@ -209,7 +209,7 @@ void Harvestable::OnBroken()
 
 	case HarvestableType::Grass:
 
-		Get<EntitySystem>().Spawn(ITEM_ID_Mushroom, transform.position + Vec3::Up(), Vec3::Up() * 0.05f);
+		Get<EntitySystem>().Spawn(ITEM_ID_Grass, transform.position + Vec3::Up(), Vec3::Up() * 0.05f);
 
 		break;
 	}
