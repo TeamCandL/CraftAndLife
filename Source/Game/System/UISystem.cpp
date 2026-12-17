@@ -4,6 +4,8 @@
 #include <Base/Manager/D2DManager.h>
 #include "../Component/UI/UITransform.h"
 #include "../Component/UI/UIImage.h"
+#include "../Component/UI/UIImageCircle.h"
+#include "../Component/UI/UIImageVector.h"
 #include "../Component/UI/UIText.h"
 #include "../Component/UI/UIRaycastTarget.h"
 #include "../Component/UI/UIWorldBinder.h"
@@ -180,6 +182,26 @@ void UISystem::UpdateBindWorld()
 
 void UISystem::UpdateRenderer()
 {
+	auto viewImageVector = GetView<UITransform, UIImageVector>();
+
+	viewImageVector.ForEachWithIndex(
+	    [this](const size_t _index, IObject& _object, UITransform& _transform, UIImageVector& _imageVector)
+	    {
+		    // NOTE: ラムダ式のキャプチャの関係上ここにポインターを持つ
+		    auto* pTransform   = &_transform;
+		    auto* pImageVector = &_imageVector;
+
+		    Get<UIManager>().AddRenderer(
+		        [this, pTransform, pImageVector]
+		        {
+			        D2DManager& d2d = Get<D2DManager>();
+
+			        d2d.DrawVector(pImageVector->svg, pTransform->position, pTransform->scale);
+		        },
+		        pTransform->layerOrder.WithUIType(UILayerOrder::UIType_Text),
+		        true);
+	    });
+
 	auto viewImageCircle = GetView<UITransform, UIImageCircle>();
 
 	viewImageCircle.ForEachWithIndex(

@@ -1,7 +1,6 @@
 #pragma once
 #include <Game/Game.h>
 
-/// @brief 起動シーンのロゴデータ
 struct BootSceneLogoData
 {
 	Resource<Texture> texture{ "ChaengineIcon.png" };  ///< ロゴの画像テクスチャ

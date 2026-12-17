@@ -9,7 +9,10 @@
 #pragma comment(lib, "dxgi.lib")
 #include <d3d11.h>
 
+#include <shlwapi.h>  // SVG用
+
 #include <d2d1_1.h>
+#include <d2d1_3.h>  // SVG用
 #include <dwrite_3.h>
 #include <dwrite.h>
 

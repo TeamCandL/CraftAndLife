@@ -1,4 +1,4 @@
-#ifdef _DEBUG or 1
+#ifdef _DEBUG
 #include <windows.h>
 #include <format>
 #include <string>

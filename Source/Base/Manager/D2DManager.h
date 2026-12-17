@@ -54,6 +54,12 @@ namespace cha
 		    const Vec2 _size,
 		    const Color _color = Color::BLACK);
 
+		/// @brief ベクター画像を描画する
+		/// @param _svg
+		/// @param _begin
+		/// @param _size
+		void DrawVector(const Resource<ResourceType::Svg>& _svg, const Vec2 _begin, const Vec2 _size);
+
 		/// @brief Direct Write Factoryを参照する
 		/// @tparam Func auto(ComPtr<IDWriteFactory3>&)
 		/// @param _func
@@ -105,15 +111,21 @@ namespace cha
 			}
 		}
 
-	  private:
-		Dx11Manager& dx11_;  // directx11の参照
+		inline ComPtr<ID2D1DeviceContext5>& RefD2DContext5()
+		{
+			return pD2DContext5_;
+		}
 
-		ComPtr<ID2D1Factory1> pD2DFactory_;          // d2dファクトリ v1 (direct x 11連携強化版)
-		ComPtr<ID2D1Device> pD2DDevice_;             // デバイス
-		ComPtr<ID2D1DeviceContext> pD2DContext_;     // デバイスコンテキスト
-		ComPtr<ID2D1Bitmap1> pD2DTargetBitmap_;      // 描画先
-		ComPtr<IDWriteFactory3> pDWriteFactory_;     // direct write のファクトリ
-		ComPtr<ID2D1SolidColorBrush> pTextBrush_;    // テキストのブラシ
-		ComPtr<ID2D1SolidColorBrush> pFigureBrush_;  // 図形描画用ブラシ
+	  private:
+		Dx11Manager& dx11_;  /// directx11の参照
+
+		ComPtr<ID2D1Factory1> pD2DFactory_;          ///< d2dファクトリ v1 (direct x 11連携強化版)
+		ComPtr<ID2D1Device> pD2DDevice_;             ///< デバイス
+		ComPtr<ID2D1DeviceContext> pD2DContext_;     ///< デバイスコンテキスト
+		ComPtr<ID2D1DeviceContext5> pD2DContext5_;   ///< SVG用デバイスコンテキスト
+		ComPtr<ID2D1Bitmap1> pD2DTargetBitmap_;      ///< 描画先
+		ComPtr<IDWriteFactory3> pDWriteFactory_;     ///< direct write のファクトリ
+		ComPtr<ID2D1SolidColorBrush> pTextBrush_;    ///< テキストのブラシ
+		ComPtr<ID2D1SolidColorBrush> pFigureBrush_;  ///< 図形描画用ブラシ
 	};
 }  // namespace cha

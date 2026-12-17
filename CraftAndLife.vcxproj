@@ -424,6 +424,7 @@ pre-commit install</Command>
     <ClCompile Include="Source\Base\Core\Resource\ShaderPro\ShaderProStepGeometry.cpp" />
     <ClCompile Include="Source\Base\Core\Resource\ShaderPro\ShaderProStepPixel.cpp" />
     <ClCompile Include="Source\Base\Core\Resource\ShaderPro\ShaderProStepVertex.cpp" />
+    <ClCompile Include="Source\Base\Core\Resource\Svg.cpp" />
     <ClCompile Include="Source\Base\Core\Resource\Texture.cpp" />
     <ClCompile Include="Source\Base\Core\SceneBase.cpp" />
     <ClCompile Include="Source\Base\EntryPoint\EntryPoint.cpp" />
@@ -755,6 +756,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Base\Core\Resource\Shader\RasterizerConfig.h" />
     <ClInclude Include="Source\Base\Core\Resource\Shader\ShaderCompileConfig.h" />
     <ClInclude Include="Source\Base\Core\Resource\Surface.h" />
+    <ClInclude Include="Source\Base\Core\Resource\Svg.h" />
     <ClInclude Include="Source\Base\Core\Resource\Texture.h" />
     <ClInclude Include="Source\Base\Core\SceneBase.h" />
     <ClInclude Include="Source\Base\Core\SystemObjectBase.h" />
@@ -822,6 +824,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\Component\EffectPlayer\EffectPlayer.h" />
     <ClInclude Include="Source\Game\Component\TransformAnimator.h" />
     <ClInclude Include="Source\Game\Component\UI\UIImageCircle.h" />
+    <ClInclude Include="Source\Game\Component\UI\UIImageVector.h" />
     <ClInclude Include="Source\Game\Component\UI\UIWorldBinder.h" />
     <ClInclude Include="Source\Game\Interface\ITerrain.h" />
     <ClInclude Include="Source\Game\LobbyScene\LobbyPlayerRoleSelectButton.h" />
@@ -1112,6 +1115,8 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\TitleScene\TitleNetworkController.h" />
     <ClInclude Include="Source\Game\TitleScene\TitlePageContlroller.h" />
     <ClInclude Include="Source\Game\TitleScene\TitleScene.h" />
+    <ClInclude Include="Source\Game\TitleScene\VirtualKeyboard.h" />
+    <ClInclude Include="Source\Game\TitleScene\VirtualKeyboard\VirtualKeyboardCap.h" />
     <ClInclude Include="Source\Game\TitleScene\WordInputPanel.h" />
     <ClInclude Include="Source\Game\TitleScene\WordJoinButton.h" />
     <ClInclude Include="Source\Game\Tool\DebugCamera.h" />

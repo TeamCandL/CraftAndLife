@@ -26,6 +26,7 @@
 #include "Core/Resource/ModelFbx.h"
 #include "Core/Resource/ShaderPro.h"
 #include "Core/Resource/Font.h"
+#include "Core/Resource/Svg.h"
 
 #include "Core/Resource/ShaderPro/ShaderProBuilder.h"
 

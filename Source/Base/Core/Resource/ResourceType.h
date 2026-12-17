@@ -11,6 +11,7 @@ namespace cha
 		Model,      ///< 3Dモデル
 		ModelFbx,   ///< 3Dモデル Fbx特化
 		Texture,    ///< テクスチャ
+		Svg,        ///< SVG画像
 		Audio,      ///< 音声
 		Material,   ///< コンスタントバッファへ送る素材データ
 		ShaderPro,  ///< 高自由度なシェーダ

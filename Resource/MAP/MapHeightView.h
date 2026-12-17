@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-class MAP;
+struct MAP;
 
 class MapHeightView
 {
