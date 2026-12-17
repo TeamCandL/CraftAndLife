@@ -47,7 +47,8 @@ struct ItemInfo
 
 	PlayerJobType canUseJobType{};  ///< 使用可能な職業タイプ
 
-	Vec3 colliderSize{};  ///< コライダーの大きさ
+	Vec3 colliderSize{};             ///< コライダーの大きさ
+	int32_t _craftOutputCount{ 1 };  ///< 1回のクラフトで生成されるアイテムの個数
 };
 
 /// @brief アイテムの全情報
@@ -69,7 +70,8 @@ struct ItemAllInfo
 
 	PlayerJobType canUseJobType{ PlayerJobType_Max };  ///<	使用可能な職業タイプ
 
-	Vec3 colliderSize{};  ///< コライダーの大きさ
+	Vec3 colliderSize{};                   ///< コライダーの大きさ
+	const int32_t _craftOutputCount{ 1 };  ///< 1回のクラフトで生成されるアイテムの個数
 };
 
 /// @brief アイテムのスタック(アイテムのIdと個数)

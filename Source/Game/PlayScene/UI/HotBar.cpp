@@ -212,7 +212,8 @@ void HotBar::RemoveConsumableItem(
 }
 
 bool HotBar::TrySetItem(
-    ItemId _id)
+    ItemId _id,
+    int _count)
 {
 	ItemInfo info    = Get<ItemSystem>().GetInfo(_id);
 	size_t slotIndex = GetSlotIndexFrom(info._type);
@@ -223,10 +224,11 @@ bool HotBar::TrySetItem(
 
 	SlotItemData& slotItemData = Get<SlotItem>(Get<Slot>(slots[slotIndex]).Data().slotItem).Data();
 
+	int32_t count = _count;
 	if (slotItemData.id == EMPTY_ITEM_ID)
 	{
-		slotItemData.id = _id;
-		slotItemData.count++;
+		slotItemData.id    = _id;
+		slotItemData.count = count;
 		if (slotIndex == currentSlotIdx)
 			OnChangedSelectedItem();
 		return true;
@@ -237,7 +239,7 @@ bool HotBar::TrySetItem(
 		if (cannotStack)
 			return false;
 		slotItemData.id = _id;
-		slotItemData.count++;
+		slotItemData.count += count;
 		return true;
 	}
 
@@ -246,7 +248,8 @@ bool HotBar::TrySetItem(
 
 bool HotBar::SwapWeaponItem(
     ItemId& _oldItemId,
-    ItemId _newItemId)
+    ItemId _newItemId,
+    int _count)
 {
 	ItemInfo info = Get<ItemSystem>().GetInfo(_newItemId);
 	if (info._type != ItemType::Weapons && info._type != ItemType::WeaponBow && info._type != ItemType::Shield)
@@ -255,13 +258,14 @@ bool HotBar::SwapWeaponItem(
 		return false;
 	}
 	ItemStack itemStack{};
-	bool result = SwapItemImpl(itemStack, _newItemId, WEAPON_SLOT_INDEX);
+	bool result = SwapItemImpl(itemStack, _newItemId, WEAPON_SLOT_INDEX, _count);
 	_oldItemId  = itemStack.id;
 	return result;
 }
 bool HotBar::SwapConsumableItem(
     ItemStack& _oldItemStack,
-    ItemId _newItemId)
+    ItemId _newItemId,
+    int _count)
 {
 	ItemInfo info = Get<ItemSystem>().GetInfo(_newItemId);
 	if (info._type != ItemType::Consumables && info._type != ItemType::Medicals && info._type != ItemType::Arrow)
@@ -270,19 +274,20 @@ bool HotBar::SwapConsumableItem(
 		return false;
 	}
 
-	return SwapItemImpl(_oldItemStack, _newItemId, CONSUMABLE_SLOT_INDEX);
+	return SwapItemImpl(_oldItemStack, _newItemId, CONSUMABLE_SLOT_INDEX, _count);
 }
 
 bool HotBar::SwapItem(
     ItemStack& _oldItemStack,
-    ItemId _newItemId)
+    ItemId _newItemId,
+    int _count)
 {
 	ItemInfo info    = Get<ItemSystem>().GetInfo(_newItemId);
 	size_t slotIndex = GetSlotIndexFrom(info._type);
 	if (slotIndex == -1)
 		return false;
 
-	return SwapItemImpl(_oldItemStack, _newItemId, static_cast<int>(slotIndex));
+	return SwapItemImpl(_oldItemStack, _newItemId, static_cast<int>(slotIndex), _count);
 }
 
 std::vector<ItemStack> HotBar::GetAllSlotItem()
@@ -360,7 +365,8 @@ void HotBar::RemoveItem(
 bool HotBar::SwapItemImpl(
     ItemStack& _oldItemStack,
     ItemId _newItemId,
-    int _index)
+    int _index,
+    int _count)
 {
 
 	SlotItemData& slotItemData = Get<SlotItem>(Get<Slot>(slots[_index]).Data().slotItem).Data();
@@ -375,7 +381,7 @@ bool HotBar::SwapItemImpl(
 
 	_oldItemStack.count = slotItemData.count;
 	RemoveItem(info._type, slotItemData.count);
-	TrySetItem(_newItemId);
+	TrySetItem(_newItemId, _count);
 	_oldItemStack.id = prevSlotItemId;
 	return true;
 }
@@ -403,10 +409,10 @@ SlotItemData& HotBar::GetSlotItemData(
 	return Get<SlotItem>(Get<Slot>(slots[_idx]).Data().slotItem).Data();
 }
 
-size_t HotBar::GetSlotIndexFrom(
+int HotBar::GetSlotIndexFrom(
     ItemType _itemType)
 {
-	size_t slotIndex = -1;
+	int slotIndex = -1;
 	switch (_itemType)
 	{
 	case ItemType::Weapons:

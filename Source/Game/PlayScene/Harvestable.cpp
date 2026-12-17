@@ -37,7 +37,7 @@ void Harvestable::Start()
 	case HarvestableType::Grass:
 		model         = Resource<Model>{ "Model/Harvestable/Grass.fbx" };
 		maxDurability = 10;
-		obb.scale     = { 0.5f, 1.0f, 0.5f };
+		obb.scale     = { 0.5f, 0.5f, 0.5f };
 		break;
 
 	default:

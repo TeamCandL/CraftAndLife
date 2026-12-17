@@ -27,7 +27,7 @@ void PlayerBag::Update()
 	ImGui::InputInt("ID", &id);
 	if (ImGui::Button("Add Item"))
 	{
-		AddItem(id);
+		AddItem(id, 1);
 	}
 
 	for (int i = 0; i < items.size(); i++)
@@ -196,9 +196,11 @@ bool PlayerBag::TryCraft(
 }
 
 void PlayerBag::AddItem(
-    const ItemId _id)
+    const ItemId _id,
+    const int _count)
 {
-	ItemType itemType = Get<ItemSystem>().GetInfo(_id)._type;
+	ItemInfo info     = Get<ItemSystem>().GetInfo(_id);
+	ItemType itemType = info._type;
 	if (itemType == ItemType::Weapons)
 		return;
 
@@ -215,7 +217,7 @@ void PlayerBag::AddItem(
 	    });
 
 	// 追加するアイテムの残り個数
-	int remain = 1;
+	int remain = _count;
 
 	// 同じIDのアイテムのスロットを走査
 	for (auto itr = begin; itr != end; itr++)

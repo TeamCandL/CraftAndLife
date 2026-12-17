@@ -89,8 +89,7 @@ struct PlayerBag : ObjectBase<PlayerBagData>
 
 	/// @brief バッグにアイテムを追加する
 	/// @param _id 追加するID
-	/// @param _count 追加するアイテムの個数
-	void AddItem(const ItemId _id);
+	void AddItem(const ItemId _id, const int _count);
 
 	/// @brief 指定したアイテムのクラフトに必要な素材の充足状況の配列を返す
 	/// @param _craftItemId
