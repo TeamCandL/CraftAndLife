@@ -244,7 +244,8 @@ ItemSystemData::ItemSystemData()
 	                            1,
 	                            1,
 	                            1,
-	                        } });
+	                        },
+	                        3 });
 	craft.clear();
 	craft.push_back({ 7, 3 });
 	craft.push_back({ 8, 10 });
@@ -487,8 +488,9 @@ ItemInfo ItemSystem::GetInfo(
 	info._damageForEnemy  = allItemList[id]._damageForEnemy;
 	info._damageForObject = allItemList[id]._damageForObject;
 
-	info.canUseJobType = allItemList[id].canUseJobType;
-	info.colliderSize  = allItemList[id].colliderSize;
+	info.canUseJobType     = allItemList[id].canUseJobType;
+	info.colliderSize      = allItemList[id].colliderSize;
+	info._craftOutputCount = allItemList[id]._craftOutputCount;
 	return info;
 }
 

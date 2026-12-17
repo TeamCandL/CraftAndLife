@@ -265,7 +265,8 @@ void CraftUI::Update()
 		Get<ChatTextLog>(objChatTextLog)
 		    .AddLogRequest(
 		        std::format("「{}」をクラフトした！ [{}]", info._name, Get<SessionManager>().RefStatus().name));
-		Get<Player>(objPlayer).TryAddItem(resultItemId);
+		int count = Get<ItemSystem>().GetInfo(resultItemId)._craftOutputCount;
+		Get<Player>(objPlayer).TryAddItem(resultItemId, count);
 	}
 }
 
