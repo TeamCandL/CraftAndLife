@@ -1181,7 +1181,12 @@ pre-commit install</Command>
     <FxCompile Include="Resource\Shader\DebugLine.hlsl" />
     <FxCompile Include="Resource\Shader\Entity.hlsl" />
     <FxCompile Include="Resource\Shader\EntityEdge.hlsl" />
-    <FxCompile Include="Resource\Shader\Sea.hlsl" />
+    <FxCompile Include="Resource\Shader\Sea.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </FxCompile>
     <FxCompile Include="Resource\Shader\Toon.hlsl" />
     <FxCompile Include="Resource\Shader\ShadowMap.hlsl" />
     <FxCompile Include="Resource\Shader\SkyBox.hlsl" />
