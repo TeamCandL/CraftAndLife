@@ -1,4 +1,3 @@
-
 #include "pch/pch.h"
 #include "TitlePageContlroller.h"
 
@@ -68,7 +67,23 @@ void TitlePageController::ClearPage()
 /// @brief タイトルページ
 void TitlePageController::CreateTitlePage()
 {
-	data.objUIs.push_back(GetScene().Instantiate<TitleLogo>());
+	// メインロゴ：白
+	data.objUIs.push_back(GetScene().Instantiate<TitleLogo>(Vec2{ 597, 369 }, Vec2{ 737, 170 }, Color::WHITE));
+
+	data.objUIs.push_back(GetScene().Instantiate<TitleLogo>(Vec2{ 597, 373 }, Vec2{ 737, 170 }, Color::WHITE));
+
+	// メインロゴ：黒
+	data.objUIs.push_back(GetScene().Instantiate<TitleLogo>(Vec2{ 591, 370 }, Vec2{ 737, 170 }, Color::BLACK));
+
+	data.objUIs.push_back(GetScene().Instantiate<TitleLogo>(Vec2{ 591, 369 }, Vec2{ 737, 170 }, Color::BLACK));
+
+	// サブタイトル：白
+	data.objUIs.push_back(
+	    GetScene().Instantiate<TitleLogo>(Vec2{ 782, 520 }, Vec2{ 363, 91 }, Color::WHITE, 64, "– クラライ -"));
+
+	// サブタイトル：黒
+	data.objUIs.push_back(
+	    GetScene().Instantiate<TitleLogo>(Vec2{ 778, 518 }, Vec2{ 363, 91 }, Color::BLACK, 64, "– クラライ -"));
 
 	// data.objUIs.push_back(GetScene().Instantiate<TitleLogoStartGuide>());
 }
