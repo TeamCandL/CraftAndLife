@@ -117,7 +117,7 @@ void PlayerGetUp::Update(
 		}
 		else
 		{
-			transformAnimator.playAnimation = "idle";
+			// transformAnimator.playAnimation = "idle";
 		}
 	}
 
@@ -134,10 +134,19 @@ void PlayerGetUp::Update(
 	{
 		isGetUpPlaying = true;
 		phase          = GetUpPhase::UpperBodyRaise;
+
+		headElapsedTime = 0.0f;
+		isHeadAnimation = false;
+		isSetAnimTime   = false;
 	}
 	if (isGetUpPlaying)
 	{
 		GetUpAnimation(_playerData);
+	}
+	else
+	{
+		// まだ起き上がる工程が始まっていない場合は横たわる姿勢を維持する
+		SetLyingPose();
 	}
 }
 
@@ -176,6 +185,11 @@ void PlayerGetUp::DrawShadowMap()
 	// }
 }
 
+void PlayerGetUp::RegisterAnimation(
+    TransformAnimation& _animator)
+{
+}
+
 void PlayerGetUp::GetUpAnimation(
     PlayerData& _playerData)
 {
@@ -196,7 +210,9 @@ void PlayerGetUp::GetUpAnimation(
 
 void PlayerGetUp::SetLyingPose()
 {
-	transformAnimator.playAnimation = "lying";
+
+	transformAnimator.playAnimation  = "lying";
+	transformAnimator.playingTimeSec = 0.0f;
 }
 
 void PlayerGetUp::UpdateTurnHead(
@@ -212,6 +228,8 @@ void PlayerGetUp::UpdateTurnHead(
 		_playerData.animSpeed = 0.5f;
 
 		isHeadAnimation = true;
+		isSetAnimTime   = true;
+		startAnimTime   = HEAD_START_TIME;
 	}
 }
 

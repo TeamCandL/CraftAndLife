@@ -211,7 +211,7 @@ void Player::Update()
 			{
 				isCam = true;
 				// 起き上がり演出を開始
-				//
+				// transform.rotation = Quaternion::FromEuler(Vec3{ -1.4f, 0.0f, 0.0f });
 			}
 
 			if (isCam)
@@ -222,6 +222,13 @@ void Player::Update()
 
 			// 起き上がり演出中の更新
 			Get<PlayerGetUp>(objPlayerGetUp).Update(Data());
+
+			//// 演出側のTransformをPlayer本体に反映
+			// const auto& getUpTransform = Get<PlayerGetUp>(objPlayerGetUp).GetTransform();
+
+			// transform.position = getUpTransform.position;
+			// transform.rotation = getUpTransform.rotation;
+			// transform.scale    = getUpTransform.scale;
 		}
 		else
 		{
@@ -319,6 +326,15 @@ void Player::Draw()
 
 	// Get<DeltaTime>() * animSpeed * 0.0001f
 	models[jobType].Get().Draw(Get<DeltaTime>() * animSpeed, animIndex);
+
+	// アニメーション開始時間を設定
+	PlayerGetUp& getUp = Get<PlayerGetUp>(objPlayerGetUp);
+
+	if (getUp.IsSetAnimTime())
+	{
+		models[jobType].Get().SetCurrentAnimTime(getUp.GetStartAnimTime());
+		getUp.ResetSetAnimTime();
+	}
 
 	const auto& subParts{ models[jobType].Get().subParts };
 

@@ -29,6 +29,7 @@ struct PlayerGetUpData
 	static constexpr float HEAD_ANIM_SPEED = 0.5f;  ///< 頭を動かす工程のアニメーション速度
 
 	float headElapsedTime{ 0.0f };  ///< 頭を動かす工程の経過時間
+	float startAnimTime{ 0.0f };    ///< アニメーションの開始時間
 
 	bool isAnimPreviewingDebug{ false };
 
@@ -37,6 +38,7 @@ struct PlayerGetUpData
 	bool isGetUp{ false };         ///< 起き上がったか
 
 	bool isHeadAnimation{ false };  ///< 頭を動かす工程のアニメーション中か
+	bool isSetAnimTime{ false };    ///< アニメーションの時間を設定したか
 
 	GetUpPhase phase{ 0 };
 };
@@ -56,12 +58,29 @@ struct PlayerGetUp : ObjectBase<PlayerGetUpData>
 	/// @brief 描画処理
 	void Draw() override;
 
-	/// @brief
+	/// @brief 影マップ描画処理
 	void DrawShadowMap() override;
+
+	void RegisterAnimation(TransformAnimation& _animator);
 
 	bool IsGetUp() const
 	{
 		return isGetUp;
+	}
+
+	bool IsSetAnimTime() const
+	{
+		return isSetAnimTime;
+	}
+
+	float GetStartAnimTime() const
+	{
+		return startAnimTime;
+	}
+
+	void ResetSetAnimTime()
+	{
+		isSetAnimTime = false;
 	}
 
 	/// @brief 起き上がるまでのアニメーションを順に制御する処理
