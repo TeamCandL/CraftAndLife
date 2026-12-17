@@ -639,6 +639,7 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\TitleScene\TitleNetworkController.cpp" />
     <ClCompile Include="Source\Game\TitleScene\TitlePageContlroller.cpp" />
     <ClCompile Include="Source\Game\TitleScene\TitleScene.cpp" />
+    <ClCompile Include="Source\Game\TitleScene\VirtualKeyboard.cpp" />
     <ClCompile Include="Source\Game\TitleScene\WordInputPanel.cpp" />
     <ClCompile Include="Source\Game\TitleScene\WordJoinButton.cpp" />
     <ClCompile Include="Source\Game\Tool\DebugCamera.cpp" />
@@ -757,6 +758,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Base\Core\Resource\Shader\ShaderCompileConfig.h" />
     <ClInclude Include="Source\Base\Core\Resource\Surface.h" />
     <ClInclude Include="Source\Base\Core\Resource\Svg.h" />
+    <ClInclude Include="Source\Base\Core\Resource\Svg\SvgAccessor.h" />
     <ClInclude Include="Source\Base\Core\Resource\Texture.h" />
     <ClInclude Include="Source\Base\Core\SceneBase.h" />
     <ClInclude Include="Source\Base\Core\SystemObjectBase.h" />
