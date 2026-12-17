@@ -761,7 +761,7 @@ void MAP::LoadMapPlacementCSV()
 				const int32_t value = std::stoi(cell, &parsedLength);
 
 				// 数字以外が混ざっているセルは無効
-				if (parsedLength != cell.size() || value < 0 || value > 7)
+				if (parsedLength != cell.size() || value < 0 || value > 8)
 				{
 					isValidRow = false;
 					break;
@@ -852,6 +852,10 @@ void MAP::PlaceMapObject(
 	case 7:  // Grass（地面アイテム）
 		Get<HarvestableController>(objHarvestableController).AddHarvestable(HarvestableType::Grass, position, 2.0f);
 		break;
+
+	case 8:  // Campfire（地面アイテム）
+		Get<HarvestableController>(objHarvestableController).AddHarvestable(HarvestableType::Campfire, position, 80.0f);
+		break;	
 
 	default:
 		break;
