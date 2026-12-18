@@ -468,8 +468,7 @@ ItemSystemData::ItemSystemData()
 	                        0,
 	                        0,
 	                        0,
-	                        PlayerJobType_Max,
-	                        Vec3{ 0.5f, 0.5f, 0.5f } });
+	                        PlayerJobType_Max });
 	craft.clear();
 }
 
