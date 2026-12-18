@@ -35,7 +35,7 @@ struct PlayerData
 	};
 	// Resource<Model> model{ "Model/kenney/kenney_mini-characters/Models/FBX format/character-female-a.fbx" };
 
-	Component<Transform> transform{ Vec3{ -88.0, 0.0, -91.0 } };
+	Component<Transform> transform{ Vec3{ -88.0, 0.0, -91.0 } };  // Playerの初期位置
 	Component<TransformAnimator> transformAnimator{};  ///< FBXではなくTransformコンポーネントのアニメーションするやつ
 	bool isAnimPreviewingDebug{};                      ///< アニメーションテスト用ふらぐ
 	Component<RigidBody> rigidBody{};
@@ -224,8 +224,8 @@ struct Player : ObjectBase<PlayerData>, IPlayer
 	float GetAngleY() const override;
 
 	void UpdatePickNearestItem();
-	void TryAddItem(ItemId _id);
-	void SpawnItem(ItemId _id);
+	void TryAddItem(ItemId _id, int _count = 1);
+	void SpawnItem(ItemId _id, int _count = 1);
 
 	void UpdateGiftRequestSelector();
 	void ShowGiftRequestSelector();

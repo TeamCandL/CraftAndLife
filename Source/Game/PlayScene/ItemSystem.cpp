@@ -244,7 +244,8 @@ ItemSystemData::ItemSystemData()
 	                            1,
 	                            1,
 	                            1,
-	                        } });
+	                        },
+	                        3 });
 	craft.clear();
 	craft.push_back({ 7, 3 });
 	craft.push_back({ 8, 10 });
@@ -442,8 +443,7 @@ ItemSystemData::ItemSystemData()
 	                        ItemType::Materials,
 	                        "草",
 	                        "Image/Item/IconGrass.png",
-	                        //"Model/HandMaterial/HandGrass.fbx",
-	                        {},
+	                        "Model/HandMaterial/HandGrass.fbx",
 
 	                        false,
 	                        craft,
@@ -459,8 +459,7 @@ ItemSystemData::ItemSystemData()
 	                        ItemType::Consumables,
 	                        "薬草",
 	                        "Image/Item/IconHerbs.png",
-	                        //"Model/HandFood/HandHerbs.fbx",
-	                        {},
+	                        "Model/HandFood/HandHerbs.fbx",
 
 	                        false,
 	                        craft,
@@ -490,8 +489,9 @@ ItemInfo ItemSystem::GetInfo(
 	info._damageForEnemy  = allItemList[id]._damageForEnemy;
 	info._damageForObject = allItemList[id]._damageForObject;
 
-	info.canUseJobType = allItemList[id].canUseJobType;
-	info.colliderSize  = allItemList[id].colliderSize;
+	info.canUseJobType     = allItemList[id].canUseJobType;
+	info.colliderSize      = allItemList[id].colliderSize;
+	info._craftOutputCount = allItemList[id]._craftOutputCount;
 	return info;
 }
 

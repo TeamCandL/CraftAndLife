@@ -12,7 +12,8 @@ enum class HarvestableType : int32_t
 	TreeHigh,  // 背の高い木
 	Rock,      // 岩
 	Mushroom,  // キノコ
-	Grass      // 草
+	Grass,     // 草
+	Campfire   // キャンプファイヤー
 };
 
 /// @brief 採取可能なもののデータ

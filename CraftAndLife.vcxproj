@@ -617,6 +617,7 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\TestScene\LifeChecker.cpp" />
     <ClCompile Include="Source\Game\TestScene\SceneTester.cpp" />
     <ClCompile Include="Source\Game\TestScene\TestScene.cpp" />
+    <ClCompile Include="Source\Game\TitleScene\BackgroundDayController.cpp" />
     <ClCompile Include="Source\Game\TitleScene\CreatePlayerName.cpp" />
     <ClCompile Include="Source\Game\TitleScene\GameStart.cpp" />
     <ClCompile Include="Source\Game\TitleScene\GameStartGuide.cpp" />
@@ -631,6 +632,7 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\TitleScene\TeamSelect.cpp" />
     <ClCompile Include="Source\Game\TitleScene\TeamSelectStartGuide.cpp" />
     <ClCompile Include="Source\Game\TitleScene\TitleBGM.cpp" />
+    <ClCompile Include="Source\Game\TitleScene\TitleCamera.cpp" />
     <ClCompile Include="Source\Game\TitleScene\TitleLogo.cpp" />
     <ClCompile Include="Source\Game\TitleScene\TitleLogoStartGuide.cpp" />
     <ClCompile Include="Source\Game\TitleScene\TitleNetworkController.cpp" />
@@ -1088,6 +1090,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\TestScene\LifeChecker.h" />
     <ClInclude Include="Source\Game\TestScene\SceneTester.h" />
     <ClInclude Include="Source\Game\TestScene\TestScene.h" />
+    <ClInclude Include="Source\Game\TitleScene\BackgroundDayController.h" />
     <ClInclude Include="Source\Game\TitleScene\CreatePlayerName.h" />
     <ClInclude Include="Source\Game\TitleScene\GameStart.h" />
     <ClInclude Include="Source\Game\TitleScene\GameStartGuide.h" />
@@ -1178,7 +1181,12 @@ pre-commit install</Command>
     <FxCompile Include="Resource\Shader\DebugLine.hlsl" />
     <FxCompile Include="Resource\Shader\Entity.hlsl" />
     <FxCompile Include="Resource\Shader\EntityEdge.hlsl" />
-    <FxCompile Include="Resource\Shader\Sea.hlsl" />
+    <FxCompile Include="Resource\Shader\Sea.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </FxCompile>
     <FxCompile Include="Resource\Shader\Toon.hlsl" />
     <FxCompile Include="Resource\Shader\ShadowMap.hlsl" />
     <FxCompile Include="Resource\Shader\SkyBox.hlsl" />
