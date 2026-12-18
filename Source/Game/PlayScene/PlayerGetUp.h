@@ -23,7 +23,7 @@ struct PlayerGetUpData
 	Resource<Shader> shadowShader{ "Shader/ShadowMap.hlsl" };
 
 	Component<Transform> transform{};
-	Component<TransformAnimator> transformAnimator{};
+	// Component<TransformAnimator> transformAnimator{};
 
 	static constexpr float HEAD_START_TIME = 0.3f;  ///< 頭を動かす工程の開始時間
 	static constexpr float HEAD_ANIM_SPEED = 0.5f;  ///< 頭を動かす工程のアニメーション速度
@@ -61,7 +61,7 @@ struct PlayerGetUp : ObjectBase<PlayerGetUpData>
 	/// @brief 影マップ描画処理
 	void DrawShadowMap() override;
 
-	void RegisterAnimation(TransformAnimation& _animator);
+	void RegisterAnimation(PlayerData& _playerData);
 
 	bool IsGetUp() const
 	{
@@ -87,11 +87,11 @@ struct PlayerGetUp : ObjectBase<PlayerGetUpData>
 	void GetUpAnimation(PlayerData& _playerData);
 
 	/// @brief プレイヤーを横たわった姿勢にする
-	void SetLyingPose();
+	void SetLyingPose(PlayerData& _playerData);
 
 	/// @brief 頭を動かす工程の実行
 	void UpdateTurnHead(PlayerData& _playerData);
 
 	/// @brief 上半身を起こす工程の実行
-	void UpdateUpperBodyRaise();
+	void UpdateUpperBodyRaise(PlayerData& _playerData);
 };

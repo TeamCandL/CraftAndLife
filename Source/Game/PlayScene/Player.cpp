@@ -47,6 +47,7 @@ void Player::Start()
 	objPlayerController = GetScene().Instantiate<PlayerControllerNormal>();
 	objPlayerHand       = GetScene().Instantiate<PlayerHand>(this->ToGameObject());
 	objPlayerGetUp      = GetScene().Instantiate<PlayerGetUp>(this->ToGameObject());
+	Get<PlayerGetUp>(objPlayerGetUp).RegisterAnimation(Data());
 
 	// ジャンプの初期化
 	jumpVelocity = 0.0f;
@@ -103,6 +104,13 @@ void Player::Start()
 			}
 		}
 	}
+
+	// transformAnimator.animations["lying"] = {
+	//	TransformAnimationKey{ 0.0f,
+	//	                       Vec3{ -88.0f, 0.1f, -91.0f },
+	//	                       Quaternion::FromEuler(Vec3{ -1.4f, 0.0f, 0.0f }),
+	//	                       Vec3{ 200.0f, 200.0f, 200.0f } },
+	// };
 }
 
 void Player::Update()
@@ -212,6 +220,7 @@ void Player::Update()
 				isCam = true;
 				// 起き上がり演出を開始
 				// transform.rotation = Quaternion::FromEuler(Vec3{ -1.4f, 0.0f, 0.0f });
+				// transformAnimator.playAnimation = "lying";
 			}
 
 			if (isCam)
@@ -220,7 +229,9 @@ void Player::Update()
 				Get<IMainCamera>(objMainCamera).SetActiveControl(false);
 			}
 
-			// 起き上がり演出中の更新
+			// bool flag = false;
+			// if (flag)
+			//  起き上がり演出中の更新
 			Get<PlayerGetUp>(objPlayerGetUp).Update(Data());
 
 			//// 演出側のTransformをPlayer本体に反映
