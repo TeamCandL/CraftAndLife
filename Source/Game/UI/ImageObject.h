@@ -6,6 +6,12 @@ struct ImageObjectData
 {
 	ImageObjectData() = default;
 	ImageObjectData(
+	    const std::string_view _imageFilePath) :
+	    texture{ _imageFilePath },
+	    image{ texture }
+	{
+	}
+	ImageObjectData(
 	    const std::string_view _imageFilePath,
 	    const Vec2& _begin,
 	    const Vec2& _scale,

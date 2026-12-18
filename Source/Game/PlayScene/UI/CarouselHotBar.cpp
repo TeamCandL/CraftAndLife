@@ -71,7 +71,7 @@ void CarouselHotBar::Start()
 		from_json(center["stack_count"], itemCountTextData);
 
 		// ボタン
-		centerSlotButton         = GetScene().Instantiate<ImageObject>();
+		centerSlotButton         = GetScene().Instantiate<ImageObject>("Image/UI/button_rt.png");
 		ImageObjectData& btnData = Get<ImageObject>(centerSlotButton).Data();
 		from_json_UITransform(center["button"], btnData.transform);
 	}
@@ -91,9 +91,13 @@ void CarouselHotBar::Start()
 		itemCountTextData.transform.layerOrder = 6;
 		from_json(left["stack_count"], itemCountTextData);
 		// ボタン
-		leftSlotButton           = GetScene().Instantiate<ImageObject>();
+		leftSlotButton           = GetScene().Instantiate<ImageObject>("Image/UI/button_lb.png");
 		ImageObjectData& btnData = Get<ImageObject>(leftSlotButton).Data();
 		from_json_UITransform(left["button"], btnData.transform);
+
+		leftArrow                  = GetScene().Instantiate<ImageObject>("Image/UI/arrow_left.png");
+		ImageObjectData& arrowData = Get<ImageObject>(leftArrow).Data();
+		from_json_UITransform(left["arrow"], arrowData.transform);
 	}
 	// 右のスロット
 	{
@@ -111,9 +115,41 @@ void CarouselHotBar::Start()
 		itemCountTextData.transform.layerOrder = 6;
 		from_json(right["stack_count"], itemCountTextData);
 		// ボタン
-		rightSlotButton          = GetScene().Instantiate<ImageObject>();
+		rightSlotButton          = GetScene().Instantiate<ImageObject>("Image/UI/button_rb.png");
 		ImageObjectData& btnData = Get<ImageObject>(rightSlotButton).Data();
 		from_json_UITransform(right["button"], btnData.transform);
+
+		rightArrow                 = GetScene().Instantiate<ImageObject>("Image/UI/arrow_right.png");
+		ImageObjectData& arrowData = Get<ImageObject>(rightArrow).Data();
+		from_json_UITransform(right["arrow"], arrowData.transform);
+	}
+	// レーン変更
+	{
+		nlohmann::json laneChange = j["lane_change"]["children"];
+		laneChangeButton          = GetScene().Instantiate<ImageObject>("Image/UI/button_y.png");
+		ImageObjectData& btnData  = Get<ImageObject>(laneChangeButton).Data();
+		from_json_UITransform(laneChange["button"], btnData.transform);
+
+		laneChangeSquare            = GetScene().Instantiate<ImageObject>("Image/UI/lane_change_square.png");
+		ImageObjectData& squareData = Get<ImageObject>(laneChangeSquare).Data();
+		from_json_UITransform(laneChange["square"], squareData.transform);
+
+		laneChangeArrow            = GetScene().Instantiate<ImageObject>("Image/UI/lane_change_arrow.png");
+		ImageObjectData& arrowData = Get<ImageObject>(laneChangeArrow).Data();
+		from_json_UITransform(laneChange["arrow"], arrowData.transform);
+	}
+
+	// アイテム捨てるUI
+	{
+		nlohmann::json itemThrow = j["item_throw"]["children"];
+
+		itemThrowButton             = GetScene().Instantiate<ImageObject>("Image/UI/button_b.png");
+		ImageObjectData& buttonData = Get<ImageObject>(itemThrowButton).Data();
+		from_json_UITransform(itemThrow["button"], buttonData.transform);
+
+		itemThrowIcon             = GetScene().Instantiate<ImageObject>("Image/UI/item_throw_icon.png");
+		ImageObjectData& iconData = Get<ImageObject>(itemThrowIcon).Data();
+		from_json_UITransform(itemThrow["icon"], iconData.transform);
 	}
 }
 
@@ -156,7 +192,7 @@ void CarouselHotBar::UpdateSlot()
 		else
 		{
 			currentLane     = USABLE;
-			usableLane.lane = Get<PlayerBag>(playerBag).GetMaterialItemStacks();
+			usableLane.lane = Get<PlayerBag>(playerBag).GetUsableItemStacks();
 		}
 
 		auto& currLane = GetLane();

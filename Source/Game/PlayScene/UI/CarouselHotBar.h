@@ -66,6 +66,13 @@ struct CarouselHotBarData
 	GameObject leftSlotButton{};
 	GameObject rightSlotButton{};
 
+	GameObject laneChangeButton{};
+	GameObject laneChangeSquare{};
+	GameObject laneChangeArrow{};
+
+	GameObject itemThrowButton{};
+	GameObject itemThrowIcon{};
+
 	GameObject playerBag{};
 	ItemLane usableLane;
 	ItemLane materialLane;
