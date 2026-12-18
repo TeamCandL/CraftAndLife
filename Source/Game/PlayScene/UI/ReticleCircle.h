@@ -4,13 +4,13 @@
 /// @brief レティクルのデータ
 struct ReticleCircleData
 {
-	Resource<Texture> texture{ "Image/UI/ui_reticle_outer_ring.png" };  ///< テクスチャ
+	Resource<Texture> texture{ "Image/UI/cool_time_circle.png" };  ///< テクスチャ
 
 	Component<UITransform> transform{ Vec2{ 895, 475 }, Vec2{ 130, 130 } };  ///< UI座標系
-	Component<UIImageCircle> image{};                                        ///< UIサークル画像
+	Component<UIImageCircle> image{ texture };                               ///< UIサークル画像
 
 	float maxRadius{ 65.0f };
-	float minRadius{ 65.0f - 17.0f };
+	float minRadius{ 0.0f - 0.0f };
 	float timeMaxSec{};      ///< 時間の最大数
 	float timeCurrentSec{};  ///< 現在の時間
 };
