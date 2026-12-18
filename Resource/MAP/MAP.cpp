@@ -854,7 +854,7 @@ void MAP::PlaceMapObject(
 		break;
 
 	case 8:  // Campfire（地面アイテム）
-		Get<HarvestableController>(objHarvestableController).AddHarvestable(HarvestableType::Campfire, position, 80.0f);
+		Get<HarvestableController>(objHarvestableController).AddHarvestable(HarvestableType::Campfire, position, 4.0f);
 		break;	
 
 	default:

@@ -41,7 +41,7 @@ void Harvestable::Start()
 		break;
 
 	case HarvestableType::Campfire:
-		model         = Resource<Model>{ " Model/Harvestable/campfire.fbx" };
+		model         = Resource<Model>{ "Model/Harvestable/campfire-pit.fbx" };
 		maxDurability = 10;
 		obb.scale     = { 0.5f, 0.5f, 0.5f };
 		break;
