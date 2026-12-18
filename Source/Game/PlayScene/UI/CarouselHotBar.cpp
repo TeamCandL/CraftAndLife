@@ -49,6 +49,17 @@ namespace
 }  // namespace
 void CarouselHotBar::Start()
 {
+	begin.x                                            = 400.0f;
+	begin.y                                            = 500.0f;
+	end.x                                              = 800.0f;
+	end.y                                              = 500.0f;
+	beginSize                                          = 24.0f;
+	endSize                                            = 72.0f;
+	testObj                                            = GetScene().Instantiate<TextObject>();
+	Get<TextObject>(testObj).Data().transform.position = begin;
+	Get<TextObject>(testObj).Data().transform.scale    = Vec2(1000.0f, 1000.0f);
+	Get<TextObject>(testObj).Data().text.content       = "aiueo";
+
 	std::ifstream i("UI/Carousel.json");
 	nlohmann::json j;
 	i >> j;
@@ -155,6 +166,34 @@ void CarouselHotBar::Start()
 
 void CarouselHotBar::Update()
 {
+	static bool start = false;
+	if (Get<InputSystem>().GetKeyDown(KeyCode::I))
+	{
+		start   = true;
+		elapsed = 0.0f;
+	}
+
+	if (start)
+	{
+		const float DELTA_TIME = Get<DeltaTime>();
+		elapsed += DELTA_TIME;
+		float progress = elapsed / duration;
+		// progress = std::clamp(progress, 0.0f, 1.0f);
+		Vec2 point                                         = begin + ((end - begin) * progress);
+		float size                                         = beginSize + ((endSize - beginSize) * progress);
+		Get<TextObject>(testObj).Data().transform.position = point;
+		FontLoadConfig config;
+		// 小数点を切り捨てないと、大量にフォントリソースが生成されてしまう
+		config.fontSize      = std::trunc(size);
+		config.textAlignment = DWRITE_TEXT_ALIGNMENT_LEADING;
+		Resource<Font> resf{ config };
+		Get<TextObject>(testObj).Data().text.font = resf;
+		if (progress >= 1.0f)
+		{
+			start = false;
+		}
+	}
+
 	UpdateLaneFromPlayerBag();
 	UpdateUI();
 }
@@ -414,7 +453,13 @@ void CarouselHotBar::ActiveSlot(
 	// スロットのアイテム数のテキスト
 	std::string itemCountStr = "";
 	ItemType type            = Get<ItemSystem>().GetInfo(stack.id)._type;
-
+	if (Get<InputSystem>().GetKeyDown(KeyCode::P))
+	{
+		FontLoadConfig config;
+		config.fontSize = 72;
+		Resource<Font> resf{ config };
+		itemCountData.text.font = resf;
+	}
 	if (CannotStack(type) == false && stack.id != EMPTY_ITEM_ID)
 	{
 		itemCountStr = std::to_string(stack.count);

@@ -116,6 +116,14 @@ struct CarouselHotBar : ObjectBase<CarouselHotBarData>
 	void ActiveSlot(ItemLane& _lane, GameObject _slot, int _dir);
 
 	void UpdateLaneFromPlayerBag();
+
+	GameObject testObj{};
+	Vec2 begin{};
+	Vec2 end{};
+	float elapsed{ 0.0f };
+	float duration{ 5.0f };
+	float beginSize{};
+	float endSize{};
 };
 
 template <typename T>
