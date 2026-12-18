@@ -829,7 +829,8 @@ void Player::UpdatePickNearestItem()
 }
 
 void Player::TryAddItem(
-    ItemId _id)
+    ItemId _id,
+    int _count)
 {
 	/// ----------------------------------------------
 	/// 今のjobで、引数のアイテムを追加できるか確認
@@ -852,13 +853,13 @@ void Player::TryAddItem(
 	ItemStack itemStack{};
 	HotBar& hotbar = Get<HotBar>(objHotbar);
 
-	if (hotbar.TrySetItem(_id))
+	if (hotbar.TrySetItem(_id, _count))
 	{
 		// アイテム入手SE
 		Get<AudioManager>().Play(obtainItemSE);
 		return;
 	}
-	else if (hotbar.SwapItem(itemStack, _id))
+	else if (hotbar.SwapItem(itemStack, _id, _count))
 	{
 		if (itemStack.id != EMPTY_ITEM_ID)
 		{
@@ -881,7 +882,7 @@ void Player::TryAddItem(
 
 	if (bag.CanAddItem(_id))
 	{
-		bag.AddItem(_id);
+		bag.AddItem(_id, _count);
 
 		// アイテム入手SE
 		Get<AudioManager>().Play(obtainItemSE);
@@ -894,12 +895,16 @@ void Player::TryAddItem(
 }
 
 void Player::SpawnItem(
-    ItemId _id)
+    ItemId _id,
+    int _count)
 {
-	Get<EntitySystem>().Spawn(
-	    _id,
-	    transform.position + Vec3::Up() * 2.0f,
-	    transform.Forward() * 3.0f + Vec3::Up() * 2.0f);
+	for (int i = 0; i < _count; i++)
+	{
+		Get<EntitySystem>().Spawn(
+		    _id,
+		    transform.position + Vec3::Up() * 2.0f,
+		    transform.Forward() * 3.0f + Vec3::Up() * 2.0f);
+	}
 
 	VCU_LOG("objPawn");
 }

@@ -25,6 +25,10 @@ namespace cha
 
 	  private:
 		Resource<Material> fogMaterial_{};
+		Resource<Material> noFogMaterial_{};
+
 		Dx11Manager& dx11Manager_;
+
+		bool isEnabled_{ true };
 	};
 }  // namespace cha

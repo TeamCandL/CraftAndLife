@@ -224,8 +224,8 @@ struct Player : ObjectBase<PlayerData>, IPlayer
 	float GetAngleY() const override;
 
 	void UpdatePickNearestItem();
-	void TryAddItem(ItemId _id);
-	void SpawnItem(ItemId _id);
+	void TryAddItem(ItemId _id, int _count = 1);
+	void SpawnItem(ItemId _id, int _count = 1);
 
 	void UpdateGiftRequestSelector();
 	void ShowGiftRequestSelector();

@@ -262,10 +262,14 @@ void CraftUI::Update()
 	// クラフトを試みて、成功した場合
 	if (playerBag.TryCraft(resultItemId))
 	{
-		Get<ChatTextLog>(objChatTextLog)
-		    .AddLogRequest(
-		        std::format("「{}」をクラフトした！ [{}]", info._name, Get<SessionManager>().RefStatus().name));
-		Get<Player>(objPlayer).TryAddItem(resultItemId);
+		int count = Get<ItemSystem>().GetInfo(resultItemId)._craftOutputCount;
+		for (int i = 0; i < count; i++)
+		{
+			Get<ChatTextLog>(objChatTextLog)
+			    .AddLogRequest(
+			        std::format("「{}」をクラフトした！ [{}]", info._name, Get<SessionManager>().RefStatus().name));
+		}
+		Get<Player>(objPlayer).TryAddItem(resultItemId, count);
 	}
 }
 

@@ -3,6 +3,7 @@
 #include <Game/Common/Sky.h>
 #include <Game/Manager/SessionManager.h>
 #include <Base/Manager/AudioManager.h>
+#include <Base/Manager/FogManager.h>
 
 void DayController::Update()
 {
@@ -99,6 +100,26 @@ void DayController::Update()
 		audioManager.SetAmbientSound(daytimeAmbientSE);
 
 		isNight = false;
+	}
+
+	// --------------------------------
+	// 霧の色を昼夜で切り替える
+	// --------------------------------
+	if (!isFogInitialized || isFogNight != nowNight)
+	{
+		if (nowNight)
+		{
+			// 夜：暗い青黒色
+			Get<FogManager>().SetConfig(40.0f, 180.0f, Color{ 0.12f, 0.14f, 0.20f });
+		}
+		else
+		{
+			// 昼：通常の色
+			Get<FogManager>().SetConfig(40.0f, 180.0f, Color{ 0.6f, 0.7f, 0.8f });
+		}
+
+		isFogNight       = nowNight;
+		isFogInitialized = true;
 	}
 
 	// 現在の時間帯を更新

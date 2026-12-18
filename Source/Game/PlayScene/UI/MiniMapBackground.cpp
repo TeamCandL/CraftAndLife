@@ -13,7 +13,7 @@ void MiniMapBackground::Start()
 	image.uvOffset = { 0.0f, 0.0f };
 
 	// 背景画像のサイズ
-	transform.scale = { 400.0f, 400.0f };
+	transform.scale = { 400.0f, 400.0f };  // 画像の横幅、高さ設定
 
 	// 背景画像の表示位置
 	transform.position = { centerPosition.x - transform.scale.x * 0.5f, centerPosition.y - transform.scale.y * 0.5f };
