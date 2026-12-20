@@ -10,6 +10,7 @@
 #include "pch\pch.h"
 #include <Game/Common/GameManager.h>
 #include <Game/Common/Sky.h>
+#include <Game/Common/Sea.h>
 #include <Game/Terrain/Terrain.h>
 #include "DayController.h"
 #include "OtherEnemy.h"
@@ -44,6 +45,7 @@ void PlayScene::Start()
 	Instantiate<GameManager>();
 
 	GameObject objSky = Instantiate<Sky>();
+	Instantiate<Sea>();
 
 	GameObject objHarvestableController = Instantiate<HarvestableController>();
 	GameObject objTerrain               = Instantiate<MAP>(objHarvestableController);

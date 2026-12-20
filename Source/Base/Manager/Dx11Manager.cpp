@@ -7,31 +7,36 @@
 #include "../Core/Resource/Shader.h"
 #include "../Core/Resource/Audio.h"
 #include "../Core/Resource/Texture.h"
+#include "../Core/Resource/TextureWritable.h"
 #include "../Core/Resource/ShaderPro.h"
 
 #include "../../Game/System/CameraSystem/CameraMaterialProperty.h"
+
+#include "ReflectionRenderManager.h"
 
 // simple transparent queue
 static std::vector<std::function<void()>> g_transparentQueue;
 
 cha::Dx11Manager::Dx11Manager(
-	const HWND _hWnd,
-	const Vec2Int _clientSize,
-	const Vec2 _shadowMapSize,
-	const bool _isWindow) :
-	WND_HANDLE_{ _hWnd },
-	CLIENT_SIZE_{ _clientSize },
-	SHADOW_MAP_SIZE_{ _shadowMapSize },
-	IS_WINDOW_{ _isWindow }
+    const HWND _hWnd,
+    const Vec2Int _clientSize,
+    const Vec2 _shadowMapSize,
+    const bool _isWindow) :
+    WND_HANDLE_{ _hWnd },
+    CLIENT_SIZE_{ _clientSize },
+    SHADOW_MAP_SIZE_{ _shadowMapSize },
+    IS_WINDOW_{ _isWindow }
 {
 }
 
-void cha::Dx11Manager::EnqueueTransparent(std::function<void()> _fn)
+void cha::Dx11Manager::EnqueueTransparent(
+    std::function<void()> _fn)
 {
 	g_transparentQueue.push_back(std::move(_fn));
 }
 
-void cha::Dx11Manager::EnqueueTransparentFront(std::function<void()> _fn)
+void cha::Dx11Manager::EnqueueTransparentFront(
+    std::function<void()> _fn)
 {
 	g_transparentQueue.insert(g_transparentQueue.begin(), std::move(_fn));
 }
@@ -71,16 +76,16 @@ bool cha::Dx11Manager::Initialize()
 
 	D3D_FEATURE_LEVEL futureLevel{};
 	hResult = D3D11CreateDevice(
-		nullptr,
-		D3D_DRIVER_TYPE_HARDWARE,
-		nullptr,
-		flags,
-		nullptr,
-		0,
-		D3D11_SDK_VERSION,
-		pDevice_.GetAddressOf(),
-		&futureLevel,
-		pContext_.GetAddressOf());
+	    nullptr,
+	    D3D_DRIVER_TYPE_HARDWARE,
+	    nullptr,
+	    flags,
+	    nullptr,
+	    0,
+	    D3D11_SDK_VERSION,
+	    pDevice_.GetAddressOf(),
+	    &futureLevel,
+	    pContext_.GetAddressOf());
 	if (FAILED(hResult))
 	{
 		VCU_ASSERT(SUCCEEDED(hResult) && "DeviceとDeviceContextの作成に失敗");
@@ -97,46 +102,43 @@ bool cha::Dx11Manager::Initialize()
 
 	// 普通の深度ステート
 	currentDepthStateType_ = DepthStateType_Standard;
-	succeed = GenerateDepthState(
-		{
-			.DepthEnable = TRUE,
-			.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL,
-			.DepthFunc = D3D11_COMPARISON_LESS,
-			.StencilEnable = {},
-			.StencilReadMask = {},
-			.StencilWriteMask = {},
-			.FrontFace = {},
-			.BackFace = {},
-		});
+	succeed                = GenerateDepthState({
+	                   .DepthEnable      = TRUE,
+	                   .DepthWriteMask   = D3D11_DEPTH_WRITE_MASK_ALL,
+	                   .DepthFunc        = D3D11_COMPARISON_LESS,
+	                   .StencilEnable    = {},
+	                   .StencilReadMask  = {},
+	                   .StencilWriteMask = {},
+	                   .FrontFace        = {},
+	                   .BackFace         = {},
+    });
 	VCU_ASSERT(succeed && "深度ステート(スタンダード)の作成に失敗");
 
 	// 最背面描画用の深度ステート
 	currentDepthStateType_ = DepthStateType_Background;
-	succeed = GenerateDepthState(
-		{
-			.DepthEnable = TRUE,
-			.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO,
-			.DepthFunc = D3D11_COMPARISON_LESS_EQUAL,
-			.StencilEnable = {},
-			.StencilReadMask = {},
-			.StencilWriteMask = {},
-			.FrontFace = {},
-			.BackFace = {},
-		});
+	succeed                = GenerateDepthState({
+	                   .DepthEnable      = TRUE,
+	                   .DepthWriteMask   = D3D11_DEPTH_WRITE_MASK_ZERO,
+	                   .DepthFunc        = D3D11_COMPARISON_LESS_EQUAL,
+	                   .StencilEnable    = {},
+	                   .StencilReadMask  = {},
+	                   .StencilWriteMask = {},
+	                   .FrontFace        = {},
+	                   .BackFace         = {},
+    });
 	VCU_ASSERT(succeed && "深度ステート(スタンダード)の作成に失敗");
 
 	currentDepthStateType_ = DepthStateType_None;
-	succeed = GenerateDepthState(
-		{
-			.DepthEnable = FALSE,                        // 深度テスト自体を無効化
-			.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO, // 深度バッファに書き込まない
-			.DepthFunc = D3D11_COMPARISON_ALWAYS,         // 常に合格
-			.StencilEnable = {},
-			.StencilReadMask = {},
-			.StencilWriteMask = {},
-			.FrontFace = {},
-			.BackFace = {},
-		});
+	succeed                = GenerateDepthState({
+	                   .DepthEnable      = FALSE,                        // 深度テスト自体を無効化
+	                   .DepthWriteMask   = D3D11_DEPTH_WRITE_MASK_ZERO,  // 深度バッファに書き込まない
+	                   .DepthFunc        = D3D11_COMPARISON_ALWAYS,      // 常に合格
+	                   .StencilEnable    = {},
+	                   .StencilReadMask  = {},
+	                   .StencilWriteMask = {},
+	                   .FrontFace        = {},
+	                   .BackFace         = {},
+    });
 	VCU_ASSERT(succeed && "深度ステート(None)の作成に失敗");
 
 	// デフォルトでスタンダード描画
@@ -151,26 +153,22 @@ bool cha::Dx11Manager::Initialize()
 	}
 
 	// シャドウマップの作成
-	GenerateShadowMap(
-		static_cast<UINT>(SHADOW_MAP_SIZE_.x),
-		static_cast<UINT>(SHADOW_MAP_SIZE_.y));
+	GenerateShadowMap(static_cast<UINT>(SHADOW_MAP_SIZE_.x), static_cast<UINT>(SHADOW_MAP_SIZE_.y));
 
 	return GenerateSwapChain(factory);
 }
 
 void cha::Dx11Manager::Clear()
 {
-	pContext_->ClearRenderTargetView(
-		pBackBufferRTV_.Get(),
-		fillColor_.f);
+	pContext_->ClearRenderTargetView(pBackBufferRTV_.Get(), fillColor_.f);
 
 	if (depthState_[DepthStateType_Standard].pDepthStencilView_)
 	{
 		pContext_->ClearDepthStencilView(
-			depthState_[DepthStateType_Standard].pDepthStencilView_.Get(),
-			D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL,
-			1.0f,  // 最大深度でクリア
-			0      // ステンシルクリア値
+		    depthState_[DepthStateType_Standard].pDepthStencilView_.Get(),
+		    D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL,
+		    1.0f,  // 最大深度でクリア
+		    0      // ステンシルクリア値
 		);
 	}
 }
@@ -190,23 +188,21 @@ void cha::Dx11Manager::ClearAndBindShadowMap()
 	pContext_->OMSetRenderTargets(1, &nullRTV, pShadowDSV_.Get());
 
 	// シャドウマップ用のビューポート
-	D3D11_VIEWPORT shadowViewport
-	{
-		.TopLeftX = 0,
-		.TopLeftY = 0,
-		.Width = SHADOW_MAP_SIZE_.x,  // テクスチャ作成時の幅
-		.Height = SHADOW_MAP_SIZE_.y, // テクスチャ作成時の高さ
-		.MinDepth = 0.0f,
-		.MaxDepth = 1.0f
-	};
+	D3D11_VIEWPORT shadowViewport{ .TopLeftX = 0,
+		                           .TopLeftY = 0,
+		                           .Width    = SHADOW_MAP_SIZE_.x,  // テクスチャ作成時の幅
+		                           .Height   = SHADOW_MAP_SIZE_.y,  // テクスチャ作成時の高さ
+		                           .MinDepth = 0.0f,
+		                           .MaxDepth = 1.0f };
 	// ビューポートをセット
 	pContext_->RSSetViewports(1, &shadowViewport);
 }
 
 void cha::Dx11Manager::UnbindShadowMap()
 {
-	ID3D11ShaderResourceView* nullSRV[1] = { nullptr };
+	ID3D11ShaderResourceView* nullSRV[] = { nullptr, nullptr, nullptr, nullptr, nullptr };
 	pContext_->PSSetShaderResources(10, 1, nullSRV);
+	pContext_->VSSetShaderResources(10, 1, nullSRV);
 
 	ID3D11RenderTargetView* nullRTV[1] = { nullptr };
 	pContext_->OMSetRenderTargets(1, nullRTV, nullptr);
@@ -215,23 +211,77 @@ void cha::Dx11Manager::UnbindShadowMap()
 	ResetRenderTargets();
 }
 
+void cha::Dx11Manager::SetRenderTarget(
+    const Resource<ResourceType::TextureWritable>& _resource)
+{
+	ID3D11ShaderResourceView* nullSRVs[5] = { nullptr, nullptr, nullptr, nullptr, nullptr };
+	pContext_->PSSetShaderResources(0, 5, nullSRVs);
+	pContext_->VSSetShaderResources(0, 5, nullSRVs);
+
+	ResetViewport(_resource.Get().imageSize);
+	pContext_->OMSetRenderTargets(1, _resource.Get().pRTV.GetAddressOf(), nullptr);
+}
+
+void cha::Dx11Manager::SetRenderTarget(
+    const Resource<ResourceType::TextureWritable>& _resource,
+    const Resource<ResourceType::TextureWritable>& _depthBufferResource)
+{
+	ID3D11ShaderResourceView* nullSRVs[5] = { nullptr, nullptr, nullptr, nullptr, nullptr };
+	pContext_->PSSetShaderResources(0, 5, nullSRVs);
+	pContext_->VSSetShaderResources(0, 5, nullSRVs);
+
+	ResetViewport(_resource.Get().imageSize);
+	pContext_->OMSetRenderTargets(1, _resource.Get().pRTV.GetAddressOf(), _depthBufferResource.Get().pDSV.Get());
+}
+
+void cha::Dx11Manager::ClearRenderTarget(
+    const Resource<ResourceType::TextureWritable>& _resource,
+    const Color& _color)
+{
+	pContext_->ClearRenderTargetView(_resource.Get().pRTV.Get(), _color.f);
+}
+
+void cha::Dx11Manager::ClearRenderTarget(
+    const Resource<ResourceType::TextureWritable>& _resource,
+    const Color& _color,
+    const Resource<ResourceType::TextureWritable>& _depthBufferResource)
+{
+	pContext_->ClearRenderTargetView(_resource.Get().pRTV.Get(), _color.f);
+	if (_depthBufferResource.Get().pDSV)
+	{
+		pContext_->ClearDepthStencilView(
+		    _depthBufferResource.Get().pDSV.Get(),
+		    D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL,
+		    1.0f,
+		    0);
+	}
+}
+
+void cha::Dx11Manager::ClearResources()
+{
+	ID3D11ShaderResourceView* nullSRVs[5] = { nullptr, nullptr, nullptr, nullptr, nullptr };
+	pContext_->PSSetShaderResources(0, 5, nullSRVs);
+	pContext_->VSSetShaderResources(0, 5, nullSRVs);
+}
+
 void cha::Dx11Manager::BindShadowMap()
 {
 	SetTexture(*pShadowTexture_.get(), 10);
 }
 
 void cha::Dx11Manager::SetSurface(
-	const Resource<ResourceType::Surface>& _resource)
+    const Resource<ResourceType::Surface>& _resource)
 {
 	SetSurface(_resource.Get());
 }
 
-void cha::Dx11Manager::SetSurface(const SurfaceResource& surface)
+void cha::Dx11Manager::SetSurface(
+    const SurfaceResource& surface)
 {
 	UINT stride{ surface.size };
 	UINT offset{ surface.offset };
 	pContext_->IASetVertexBuffers(0, 1, surface.pVertexBuffer.GetAddressOf(), &stride, &offset);
-	
+
 	// もしインデックスバッファが指定されていればセットする
 	if (surface.pIndexBuffer)
 	{
@@ -243,7 +293,7 @@ void cha::Dx11Manager::SetSurface(const SurfaceResource& surface)
 	}
 	pContext_->IASetPrimitiveTopology(surface.toplogy);
 
-	drawIndexCount_ = surface.indexCount;
+	drawIndexCount_  = surface.indexCount;
 	drawVertexCount_ = surface.vertexCount;
 
 #if 0  // フルで描画ログを出す
@@ -257,7 +307,8 @@ void cha::Dx11Manager::SetSurface(const SurfaceResource& surface)
 #endif
 }
 
-void cha::Dx11Manager::SetShader(const Resource<ResourceType::Shader>& _resource)
+void cha::Dx11Manager::SetShader(
+    const Resource<ResourceType::Shader>& _resource)
 {
 	pContext_->VSSetShader(_resource.Get().pVertexShader.Get(), nullptr, 0);
 	pContext_->IASetInputLayout(_resource.Get().pInputLayout.Get());
@@ -266,7 +317,8 @@ void cha::Dx11Manager::SetShader(const Resource<ResourceType::Shader>& _resource
 	pContext_->GSSetShader(nullptr, nullptr, 0);
 }
 
-void cha::Dx11Manager::SetShader(const Resource<ResourceType::ShaderPro>& _resource)
+void cha::Dx11Manager::SetShader(
+    const Resource<ResourceType::ShaderPro>& _resource)
 {
 	// 一旦すべてのシェーダを取り外す
 	pContext_->VSSetShader(nullptr, nullptr, 0);
@@ -275,13 +327,13 @@ void cha::Dx11Manager::SetShader(const Resource<ResourceType::ShaderPro>& _resou
 	pContext_->RSSetState(nullptr);
 	pContext_->GSSetShader(nullptr, nullptr, 0);
 
-	//VCU_LOG("SetShader(ShaderProResource): steps count={}", static_cast<int>(_resource.Get().steps.size()));
+	// VCU_LOG("SetShader(ShaderProResource): steps count={}", static_cast<int>(_resource.Get().steps.size()));
 	//// 自身を参照させセットする
-	//for (size_t i = 0; i < _resource.Get().steps.size(); ++i)
+	// for (size_t i = 0; i < _resource.Get().steps.size(); ++i)
 	//{
 	//	VCU_LOG("SetShader(ShaderProResource): calling step {}", static_cast<int>(i));
 	//	_resource.Get().steps[i]->Set(*this);
-	//}
+	// }
 
 	for (auto& pStep : _resource.Get().steps)
 	{
@@ -289,15 +341,32 @@ void cha::Dx11Manager::SetShader(const Resource<ResourceType::ShaderPro>& _resou
 	}
 }
 
-void cha::Dx11Manager::SetTexture(const Resource<ResourceType::Texture>& _resource, const UINT _slot)
+void cha::Dx11Manager::SetTexture(
+    const Resource<ResourceType::Texture>& _resource,
+    const UINT _slot)
+{
+	pContext_->PSSetShaderResources(_slot, 1, _resource.Get().pSRV.GetAddressOf());
+	pContext_->PSSetSamplers(_slot, 1, _resource.Get().pSamplerState.GetAddressOf());
+
+	pContext_->VSSetShaderResources(_slot, 1, _resource.Get().pSRV.GetAddressOf());
+	pContext_->VSSetSamplers(_slot, 1, _resource.Get().pSamplerState.GetAddressOf());
+}
+
+void cha::Dx11Manager::SetTexture(
+    const Resource<ResourceType::TextureWritable>& _resource,
+    const UINT _slot)
 {
 	auto& test = _resource.Get();
 
 	pContext_->PSSetShaderResources(_slot, 1, _resource.Get().pSRV.GetAddressOf());
 	pContext_->PSSetSamplers(_slot, 1, _resource.Get().pSamplerState.GetAddressOf());
+
+	pContext_->VSSetShaderResources(_slot, 1, _resource.Get().pSRV.GetAddressOf());
+	pContext_->VSSetSamplers(_slot, 1, _resource.Get().pSamplerState.GetAddressOf());
 }
 
-void cha::Dx11Manager::SetMaterial(const Resource<ResourceType::Material>& _resource)
+void cha::Dx11Manager::SetMaterial(
+    const Resource<ResourceType::Material>& _resource)
 {
 	const MaterialResource& material = _resource.Get();
 
@@ -318,12 +387,12 @@ void cha::Dx11Manager::SetMaterial(const Resource<ResourceType::Material>& _reso
 	{
 		D3D11_MAPPED_SUBRESOURCE mappedResource{};
 		HRESULT hResult = pContext_->Map(
-			material.pConstantBuffer.Get(),
-			0,
-			D3D11_MAP_WRITE_DISCARD,  // 破棄する
-			//D3D11_MAP_WRITE_NO_OVERWRITE,
-			0,
-			&mappedResource);
+		    material.pConstantBuffer.Get(),
+		    0,
+		    D3D11_MAP_WRITE_DISCARD,  // 破棄する
+		    // D3D11_MAP_WRITE_NO_OVERWRITE,
+		    0,
+		    &mappedResource);
 
 		if (FAILED(hResult))
 		{
@@ -344,14 +413,15 @@ void cha::Dx11Manager::SetMaterial(const Resource<ResourceType::Material>& _reso
 	}
 
 	// TODO: 一時的に0
-	if (0) {
+	if (0)
+	{
 		// 1. 本番バッファと同じサイズのステージングバッファを用意
 		D3D11_BUFFER_DESC desc = {};
 		material.pConstantBuffer->GetDesc(&desc);
-		desc.Usage = D3D11_USAGE_STAGING;      // CPU読み取り用
-		desc.BindFlags = 0;                    // パイプラインにはバインドしない
+		desc.Usage          = D3D11_USAGE_STAGING;  // CPU読み取り用
+		desc.BindFlags      = 0;                    // パイプラインにはバインドしない
 		desc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
-		desc.MiscFlags = 0;
+		desc.MiscFlags      = 0;
 
 		ComPtr<ID3D11Buffer> pStagingBuffer{};
 		pDevice_->CreateBuffer(&desc, nullptr, &pStagingBuffer);
@@ -364,7 +434,7 @@ void cha::Dx11Manager::SetMaterial(const Resource<ResourceType::Material>& _reso
 		if (SUCCEEDED(pContext_->Map(pStagingBuffer.Get(), 0, D3D11_MAP_READ, 0, &mappedResource)))
 		{
 			// 送信した構造体でキャストして読み取る
-			//CameraMaterialProperty* data = static_cast<CameraMaterialProperty*>(mappedResource.pData);
+			// CameraMaterialProperty* data = static_cast<CameraMaterialProperty*>(mappedResource.pData);
 			DirectX::XMMATRIX* rowData{ static_cast<DirectX::XMMATRIX*>(mappedResource.pData) };
 			// data->toWorldMatrix などを確認
 
@@ -382,12 +452,14 @@ void cha::Dx11Manager::Draw() const
 	pContext_->DrawIndexed(drawIndexCount_, 0, 0);
 }
 
-void cha::Dx11Manager::Draw(const UINT _indexCount) const
+void cha::Dx11Manager::Draw(
+    const UINT _indexCount) const
 {
 	pContext_->DrawIndexed(_indexCount, 0, 0);
 }
 
-void cha::Dx11Manager::DrawVertex(const UINT _vertexCount) const
+void cha::Dx11Manager::DrawVertex(
+    const UINT _vertexCount) const
 {
 	// Diagnostic: query current IA and shader bindings to help debug pipeline state
 	D3D11_PRIMITIVE_TOPOLOGY currentTopology = D3D11_PRIMITIVE_TOPOLOGY_UNDEFINED;
@@ -420,40 +492,34 @@ void cha::Dx11Manager::DrawVertex(const UINT _vertexCount) const
 	pContext_->Draw(_vertexCount, 0);
 }
 
-bool cha::Dx11Manager::GenerateSwapChain(ComPtr<IDXGIFactory>& _factory)
+bool cha::Dx11Manager::GenerateSwapChain(
+    ComPtr<IDXGIFactory>& _factory)
 {
-	DXGI_SWAP_CHAIN_DESC desc
-	{
-		.BufferDesc
-		{
-			.Width = static_cast<UINT>(CLIENT_SIZE_.x),
-			.Height = static_cast<UINT>(CLIENT_SIZE_.y),
-			.RefreshRate
-			{
-				.Numerator = 0,
-				.Denominator = 1,
-			},
-			.Format = DXGI_FORMAT_R8G8B8A8_UNORM,
-			.ScanlineOrdering = DXGI_MODE_SCANLINE_ORDER_UNSPECIFIED,
-			.Scaling = DXGI_MODE_SCALING_UNSPECIFIED,
+	DXGI_SWAP_CHAIN_DESC desc{
+		.BufferDesc{
+		    .Width  = static_cast<UINT>(CLIENT_SIZE_.x),
+		    .Height = static_cast<UINT>(CLIENT_SIZE_.y),
+		    .RefreshRate{
+		        .Numerator   = 0,
+		        .Denominator = 1,
+		    },
+		    .Format           = DXGI_FORMAT_R8G8B8A8_UNORM,
+		    .ScanlineOrdering = DXGI_MODE_SCANLINE_ORDER_UNSPECIFIED,
+		    .Scaling          = DXGI_MODE_SCALING_UNSPECIFIED,
 		},
-		.SampleDesc
-		{
-			.Count = 1,
-			.Quality = 0,
+		.SampleDesc{
+		    .Count   = 1,
+		    .Quality = 0,
 		},
-		.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT,
-		.BufferCount = 2,
+		.BufferUsage  = DXGI_USAGE_RENDER_TARGET_OUTPUT,
+		.BufferCount  = 2,
 		.OutputWindow = WND_HANDLE_,
-		.Windowed = IS_WINDOW_,  // ウィンドウモード
-		.SwapEffect = DXGI_SWAP_EFFECT_DISCARD,
-		.Flags = DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH,
+		.Windowed     = IS_WINDOW_,  // ウィンドウモード
+		.SwapEffect   = DXGI_SWAP_EFFECT_DISCARD,
+		.Flags        = DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH,
 	};
 
-	HRESULT hResult = _factory->CreateSwapChain(
-		pDevice_.Get(),
-		&desc,
-		pSwapChain_.GetAddressOf());
+	HRESULT hResult = _factory->CreateSwapChain(pDevice_.Get(), &desc, pSwapChain_.GetAddressOf());
 
 	if (FAILED(hResult))
 	{
@@ -464,11 +530,11 @@ bool cha::Dx11Manager::GenerateSwapChain(ComPtr<IDXGIFactory>& _factory)
 	return GenerateBackBufferRTV(desc);
 }
 
-bool cha::Dx11Manager::GenerateBackBufferRTV(const DXGI_SWAP_CHAIN_DESC& _swapChainDesc)
+bool cha::Dx11Manager::GenerateBackBufferRTV(
+    const DXGI_SWAP_CHAIN_DESC& _swapChainDesc)
 {
-	const D3D11_RENDER_TARGET_VIEW_DESC DESC
-	{
-		.Format = _swapChainDesc.BufferDesc.Format,
+	const D3D11_RENDER_TARGET_VIEW_DESC DESC{
+		.Format        = _swapChainDesc.BufferDesc.Format,
 		.ViewDimension = D3D11_RTV_DIMENSION_TEXTURE2D,
 		.Buffer{},
 	};
@@ -483,10 +549,7 @@ bool cha::Dx11Manager::GenerateBackBufferRTV(const DXGI_SWAP_CHAIN_DESC& _swapCh
 		return false;
 	}
 
-	hResult = pDevice_->CreateRenderTargetView(
-		pBackBuffer.Get(),
-		&DESC,
-		pBackBufferRTV_.GetAddressOf());
+	hResult = pDevice_->CreateRenderTargetView(pBackBuffer.Get(), &DESC, pBackBufferRTV_.GetAddressOf());
 	if (FAILED(hResult))
 	{
 		VCU_ASSERT(SUCCEEDED(hResult) && "スワップチェーンのバッファRTV作成に失敗");
@@ -496,19 +559,20 @@ bool cha::Dx11Manager::GenerateBackBufferRTV(const DXGI_SWAP_CHAIN_DESC& _swapCh
 	return ResetRenderTargets();
 }
 
-bool cha::Dx11Manager::ResetViewport(const Vec2 _size)
+bool cha::Dx11Manager::ResetViewport(
+    const Vec2 _size)
 {
 	if (_size.x <= 0.0f || _size.y <= 0.0f)
 	{
+		VCU_ASSERT(false && "ビューポートのサイズ0を指定していますよ！");
 		return false;
 	}
 
-	currentViewport_ = D3D11_VIEWPORT
-	{
+	currentViewport_ = D3D11_VIEWPORT{
 		.TopLeftX = 0,
 		.TopLeftY = 0,
-		.Width = _size.x,
-		.Height = _size.y,
+		.Width    = _size.x,
+		.Height   = _size.y,
 		.MinDepth = 0.0,
 		.MaxDepth = 1.0,
 	};
@@ -520,28 +584,32 @@ bool cha::Dx11Manager::ResetViewport(const Vec2 _size)
 
 bool cha::Dx11Manager::ResetRenderTargets()
 {
+	ResetViewport(CLIENT_SIZE_);
+
 	// レンダーターゲットを再セット
 	pContext_->OMSetRenderTargets(
-		1,
-		pBackBufferRTV_.GetAddressOf(),
-		depthState_[currentDepthStateType_].pDepthStencilView_.Get());
+	    1,
+	    pBackBufferRTV_.GetAddressOf(),
+	    depthState_[currentDepthStateType_].pDepthStencilView_.Get());
 	return true;
 }
 
-void cha::Dx11Manager::SetBlendState(const BlendStateType _type)
+void cha::Dx11Manager::SetBlendState(
+    const BlendStateType _type)
 {
 	// ブレンドステーターにコンテキストとともに渡す
 	blendStater.Set(_type, pContext_);
 }
 
-bool cha::Dx11Manager::GenerateDepthState(const D3D11_DEPTH_STENCIL_DESC& _desc)
+bool cha::Dx11Manager::GenerateDepthState(
+    const D3D11_DEPTH_STENCIL_DESC& _desc)
 {
 	HRESULT hResult{};
 
 	hResult = pDevice_->CreateDepthStencilView(
-		pDepthStencilBuffer_.Get(),
-		nullptr,
-		depthState_[currentDepthStateType_].pDepthStencilView_.GetAddressOf());
+	    pDepthStencilBuffer_.Get(),
+	    nullptr,
+	    depthState_[currentDepthStateType_].pDepthStencilView_.GetAddressOf());
 	if (FAILED(hResult))
 	{
 		VCU_ASSERT(SUCCEEDED(hResult) && "深度バッファビューの作成に失敗");
@@ -549,7 +617,9 @@ bool cha::Dx11Manager::GenerateDepthState(const D3D11_DEPTH_STENCIL_DESC& _desc)
 	}
 
 	{
-		hResult = pDevice_->CreateDepthStencilState(&_desc, depthState_[currentDepthStateType_].pDepthStencilState_.GetAddressOf());
+		hResult = pDevice_->CreateDepthStencilState(
+		    &_desc,
+		    depthState_[currentDepthStateType_].pDepthStencilState_.GetAddressOf());
 		if (FAILED(hResult))
 		{
 			VCU_ASSERT(SUCCEEDED(hResult) && "深度バッファステートの作成に失敗");
@@ -563,27 +633,23 @@ bool cha::Dx11Manager::GenerateDepthState(const D3D11_DEPTH_STENCIL_DESC& _desc)
 	return true;
 }
 
-bool cha::Dx11Manager::GenerateDepthBuffer(const Vec2 _size)
+bool cha::Dx11Manager::GenerateDepthBuffer(
+    const Vec2 _size)
 {
 	HRESULT hResult{};
 
 	// 深度バッファ作成
-	const D3D11_TEXTURE2D_DESC DESC
-	{
-		.Width = static_cast<UINT>(_size.x),
-		.Height = static_cast<UINT>(_size.y),
-		.MipLevels = 1,
-		.ArraySize = 1,
-		.Format = DXGI_FORMAT_D24_UNORM_S8_UINT,  // 深度フォーマット
-		.SampleDesc =
-		{
-			.Count = 1,
-			.Quality = 0
-		},
-		.Usage = D3D11_USAGE_DEFAULT,
-		.BindFlags = D3D11_BIND_DEPTH_STENCIL,
+	const D3D11_TEXTURE2D_DESC DESC{
+		.Width          = static_cast<UINT>(_size.x),
+		.Height         = static_cast<UINT>(_size.y),
+		.MipLevels      = 1,
+		.ArraySize      = 1,
+		.Format         = DXGI_FORMAT_D24_UNORM_S8_UINT,  // 深度フォーマット
+		.SampleDesc     = { .Count = 1, .Quality = 0 },
+		.Usage          = D3D11_USAGE_DEFAULT,
+		.BindFlags      = D3D11_BIND_DEPTH_STENCIL,
 		.CPUAccessFlags = 0,
-		.MiscFlags = 0,
+		.MiscFlags      = 0,
 	};
 
 	hResult = pDevice_->CreateTexture2D(&DESC, nullptr, pDepthStencilBuffer_.GetAddressOf());
@@ -596,7 +662,9 @@ bool cha::Dx11Manager::GenerateDepthBuffer(const Vec2 _size)
 	return true;
 }
 
-bool cha::Dx11Manager::GenerateShadowMap(const UINT _shadowMapWidth, const UINT _shadowMapHeight)
+bool cha::Dx11Manager::GenerateShadowMap(
+    const UINT _shadowMapWidth,
+    const UINT _shadowMapHeight)
 {
 	HRESULT hResult{};
 
@@ -629,23 +697,14 @@ bool cha::Dx11Manager::GenerateShadowMap(const UINT _shadowMapWidth, const UINT 
 	}
 
 	{  // テクスチャを作る
-		pShadowTexture_ = std::make_unique<Resource<ResourceType::Texture>>(
-			TextureType_ShadowMap,
-			pShadowTexture2D_
-		);
+		pShadowTexture_ = std::make_unique<Resource<ResourceType::Texture>>(TextureType_ShadowMap, pShadowTexture2D_);
 	}
 
 	{  // 深度ステンシルビューを作る
-		const D3D11_DEPTH_STENCIL_VIEW_DESC DESC
-		{
-			.Format = DXGI_FORMAT_D24_UNORM_S8_UINT,  // 深度型は24D
-			.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D,
-			.Flags = {},
-			.Texture2D
-			{
-				.MipSlice = 0
-		}
-		};
+		const D3D11_DEPTH_STENCIL_VIEW_DESC DESC{ .Format        = DXGI_FORMAT_D24_UNORM_S8_UINT,  // 深度型は24D
+			                                      .ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D,
+			                                      .Flags         = {},
+			                                      .Texture2D{ .MipSlice = 0 } };
 
 		hResult = pDevice_->CreateDepthStencilView(pShadowTexture2D_.Get(), &DESC, pShadowDSV_.GetAddressOf());
 		if (FAILED(hResult))
@@ -658,18 +717,19 @@ bool cha::Dx11Manager::GenerateShadowMap(const UINT _shadowMapWidth, const UINT 
 	return true;
 }
 
-
-void cha::Dx11Manager::ChangeDepthState(const DepthStateType _depthStateType)
+void cha::Dx11Manager::ChangeDepthState(
+    const DepthStateType _depthStateType,
+    const bool _isResetRenderTarget)
 {
 	currentDepthStateType_ = _depthStateType;
-	ResetRenderTargets();
+	if (_isResetRenderTarget)
+	{
+		ResetRenderTargets();
+	}
 
 	if (depthState_[currentDepthStateType_].pDepthStencilState_)
 	{
-		pContext_->OMSetDepthStencilState(
-			depthState_[currentDepthStateType_].pDepthStencilState_.Get(),
-			1
-		);
+		pContext_->OMSetDepthStencilState(depthState_[currentDepthStateType_].pDepthStencilState_.Get(), 1);
 	}
 	else
 	{

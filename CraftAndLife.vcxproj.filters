@@ -813,6 +813,18 @@
     <ClCompile Include="Source\Game\TitleScene\BackgroundDayController.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Base\Core\Resource\TextureWritable.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Base\Manager\ReflectionRenderManager.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Common\Sea.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Common\SurfacePlane.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Base\Core\ComponentPool\ComponentPool.h">
@@ -2258,6 +2270,24 @@
     <ClInclude Include="Source\Game\Common\Sea.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Base\Core\Resource\TextureWritable.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Base\Manager\ReflectionRenderManager.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Base\Manager\ReflectionRenderManager\ReflMaterial.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Common\Sea\SeaCameraMaterial.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Common\Sea\SeaMaterial.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Common\SurfacePlane.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="Source\Base\Core\ComponentPool\ComponentPools.inl">
@@ -2327,6 +2357,10 @@
     <None Include="Resource\Shader\Material\UIImageCircleMaterial.hlsli" />
     <None Include="Resource\Script\AI\TestNPC.mon" />
     <None Include="Resource\Shader\Material\FogMaterial.hlsli" />
+    <None Include="Resource\Shader\SeaRender.hlsli" />
+    <None Include="Resource\Shader\Material\ReflMaterial.hlsli" />
+    <None Include="Resource\Shader\Material\SeaCameraMaterial.hlsli" />
+    <None Include="Resource\Shader\Material\SeaMaterial.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Resource\Resource.rc">
@@ -2356,6 +2390,10 @@
     <FxCompile Include="Resource\Shader\UnlitFbx.hlsl" />
     <FxCompile Include="Resource\Shader\UIImageCircle.hlsl" />
     <FxCompile Include="Resource\Shader\Sea.hlsl" />
+    <FxCompile Include="Resource\Shader\SeaCamera.hlsl" />
+    <FxCompile Include="Resource\Shader\SeaCopy.hlsl" />
+    <FxCompile Include="Resource\Shader\SeaInput.hlsl" />
+    <FxCompile Include="Resource\Shader\SeaWave.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <Library Include="Library\Release\DirectXTex.lib" />

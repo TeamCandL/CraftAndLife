@@ -18,6 +18,7 @@
 #include "TitleCamera.h"
 #include "BackgroundDayController.h"
 #include <Base/Manager/FogManager.h>
+#include <Game/Common/Sea.h>
 
 #include "../PlayScene/Preloader.h"
 
@@ -43,6 +44,7 @@ void TitleScene::Start()
 
 	// 背景
 	GameObject objSky = Instantiate<Sky>();
+	Instantiate<Sea>();
 
 	Instantiate<MAP>(Instantiate<HarvestableController>());
 

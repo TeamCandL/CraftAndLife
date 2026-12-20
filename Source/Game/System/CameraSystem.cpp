@@ -3,6 +3,7 @@
 #include <Base/Manager/ScreenSize.h>
 #include <Base/Manager/Dx11Manager.h>
 #include "CameraSystem/CameraMaterialProperty.h"
+#include <Base/Manager/ReflectionRenderManager.h>
 
 void CameraSystem::Start()
 {
@@ -14,15 +15,15 @@ void CameraSystem::Start()
 	// 投影モードによる分岐
 	switch (projectionMode)
 	{
-	case CameraSystemProjectionMode::Orthographic: // 並行投影
+	case CameraSystemProjectionMode::Orthographic:  // 並行投影
 		projectionMatrix =
 		    XMMatrixOrthographicLH(orthographicSize.x, orthographicSize.y, nearClipDistance, farClipDistance);
 		break;
-	case CameraSystemProjectionMode::Perspective: // 透視投影
+	case CameraSystemProjectionMode::Perspective:  // 透視投影
 		projectionMatrix =
 		    XMMatrixPerspectiveFovLH(fieldOfViewRad, SCREEN_SIZE.x / SCREEN_SIZE.y, nearClipDistance, farClipDistance);
 		break;
-	default: // 知らない投影
+	default:  // 知らない投影
 		assert(false && "知らない投影方法");
 		break;
 	}
@@ -43,7 +44,11 @@ void CameraSystem::Update()
 	CameraMaterialProperty* pCameraMaterialProperty = static_cast<CameraMaterialProperty*>(material.pProperty.get());
 
 	(*pCameraMaterialProperty)->viewProjectionMatrix = viewMatrix * projectionMatrix;
-	(*pCameraMaterialProperty)->position = transform.position;
+	(*pCameraMaterialProperty)->position             = transform.position;
 
 	Get<Dx11Manager>().SetMaterial(cameraMaterial);
+
+	// 反射の描画用に更新
+	Get<ReflectionRenderManager>()
+	    .UpdateCamera(transform.position, viewMatrix, fieldOfViewRad, nearClipDistance, farClipDistance);
 }

@@ -14,7 +14,12 @@ struct TerrainData
 	};
 
 #pragma region ほかのパーツと共通化できそうなリソースたち
-	Resource<Shader> shader{ "Shader/Terrain.hlsl" };  ///< 地形描画のシェーダ
+	Resource<Shader> shader{ "Shader/Terrain.hlsl",
+		                     RasterizerConfig{
+		                         D3D11_CULL_NONE,   // 表面・裏面の両方を描画
+		                         D3D11_FILL_SOLID,  // 塗りつぶし
+		                         true               // 反時計回りを表面と判定
+		                     } };  ///< 地形描画のシェーダ
 	Resource<Texture> texture{ "Texture/Terrain/grass_01.png",
 		                       //"Texture/Terrain/TileGrass.png",
 		                       true,

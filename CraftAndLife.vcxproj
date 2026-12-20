@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -425,6 +425,7 @@ pre-commit install</Command>
     <ClCompile Include="Source\Base\Core\Resource\ShaderPro\ShaderProStepPixel.cpp" />
     <ClCompile Include="Source\Base\Core\Resource\ShaderPro\ShaderProStepVertex.cpp" />
     <ClCompile Include="Source\Base\Core\Resource\Texture.cpp" />
+    <ClCompile Include="Source\Base\Core\Resource\TextureWritable.cpp" />
     <ClCompile Include="Source\Base\Core\SceneBase.cpp" />
     <ClCompile Include="Source\Base\EntryPoint\EntryPoint.cpp" />
     <ClCompile Include="Source\Base\GameLoop.cpp" />
@@ -438,6 +439,7 @@ pre-commit install</Command>
     <ClCompile Include="Source\Base\Manager\ImGuiManager.cpp" />
     <ClCompile Include="Source\Base\Manager\LightManager.cpp" />
     <ClCompile Include="Source\Base\Manager\RawMouseInputManager.cpp" />
+    <ClCompile Include="Source\Base\Manager\ReflectionRenderManager.cpp" />
     <ClCompile Include="Source\Base\Manager\SceneManager.cpp" />
     <ClCompile Include="Source\Base\Manager\UIManager.cpp" />
     <ClCompile Include="Source\Base\Manager\WinMessageManager.cpp" />
@@ -453,8 +455,10 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\Common\EffectObject.cpp" />
     <ClCompile Include="Source\Game\Common\GameManager.cpp" />
     <ClCompile Include="Source\Game\Common\ScoreManager.cpp" />
+    <ClCompile Include="Source\Game\Common\Sea.cpp" />
     <ClCompile Include="Source\Game\Common\Sky.cpp" />
     <ClCompile Include="Source\Game\Common\Stage\StageLoader.cpp" />
+    <ClCompile Include="Source\Game\Common\SurfacePlane.cpp" />
     <ClCompile Include="Source\Game\Common\UI\Button.cpp" />
     <ClCompile Include="Source\Game\Common\UI\Image.cpp" />
     <ClCompile Include="Source\Game\Common\VirtualInputManager.cpp" />
@@ -756,6 +760,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Base\Core\Resource\Shader\ShaderCompileConfig.h" />
     <ClInclude Include="Source\Base\Core\Resource\Surface.h" />
     <ClInclude Include="Source\Base\Core\Resource\Texture.h" />
+    <ClInclude Include="Source\Base\Core\Resource\TextureWritable.h" />
     <ClInclude Include="Source\Base\Core\SceneBase.h" />
     <ClInclude Include="Source\Base\Core\SystemObjectBase.h" />
     <ClInclude Include="Source\Base\Core\SystemRegistry.h" />
@@ -781,6 +786,8 @@ pre-commit install</Command>
     <ClInclude Include="Source\Base\Manager\LightManager\LightMaterial.h" />
     <ClInclude Include="Source\Base\Manager\RawMouseInputManager.h" />
     <ClInclude Include="Source\Base\Manager\RawMouseInput\MouseCode.h" />
+    <ClInclude Include="Source\Base\Manager\ReflectionRenderManager.h" />
+    <ClInclude Include="Source\Base\Manager\ReflectionRenderManager\ReflMaterial.h" />
     <ClInclude Include="Source\Base\Manager\SceneManager.h" />
     <ClInclude Include="Source\Base\Manager\ScreenSize.h" />
     <ClInclude Include="Source\Base\Manager\UIManager.h" />
@@ -808,10 +815,13 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\Common\SceneType.h" />
     <ClInclude Include="Source\Game\Common\ScoreManager.h" />
     <ClInclude Include="Source\Game\Common\Sea.h" />
+    <ClInclude Include="Source\Game\Common\Sea\SeaCameraMaterial.h" />
+    <ClInclude Include="Source\Game\Common\Sea\SeaMaterial.h" />
     <ClInclude Include="Source\Game\Common\Sky.h" />
     <ClInclude Include="Source\Game\Common\Sky\SkyMaterial.h" />
     <ClInclude Include="Source\Game\Common\Stage\BlockType.h" />
     <ClInclude Include="Source\Game\Common\Stage\StageLoader.h" />
+    <ClInclude Include="Source\Game\Common\SurfacePlane.h" />
     <ClInclude Include="Source\Game\Component\Character.h" />
     <ClInclude Include="Source\Game\Component\Tag.h">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
@@ -1140,6 +1150,9 @@ pre-commit install</Command>
     <None Include="Resource\Shader\Material\FogMaterial.hlsli" />
     <None Include="Resource\Shader\Material\LightMaterial.hlsli" />
     <None Include="Resource\Shader\Material\ModelMaterial.hlsli" />
+    <None Include="Resource\Shader\Material\ReflMaterial.hlsli" />
+    <None Include="Resource\Shader\Material\SeaCameraMaterial.hlsli" />
+    <None Include="Resource\Shader\Material\SeaMaterial.hlsli" />
     <None Include="Resource\Shader\Material\ShadowMapMaterial.hlsli" />
     <None Include="Resource\Shader\Material\SkyMaterial.hlsli" />
     <None Include="Resource\Shader\Material\SpriteRendererMaterial.hlsli" />
@@ -1148,6 +1161,7 @@ pre-commit install</Command>
     <None Include="Resource\Shader\Material\UICircleImageMaterial.hlsli" />
     <None Include="Resource\Shader\Material\UIImageCircleMaterial.hlsli" />
     <None Include="Resource\Shader\ModelTransform.hlsli" />
+    <None Include="Resource\Shader\SeaRender.hlsli" />
     <None Include="Resource\Shader\ShadowMapTexture.hlsli" />
     <None Include="Resource\Shader\Transform.hlsli" />
     <None Include="Resource\Shader\UITransform.hlsli" />
@@ -1182,11 +1196,19 @@ pre-commit install</Command>
     <FxCompile Include="Resource\Shader\Entity.hlsl" />
     <FxCompile Include="Resource\Shader\EntityEdge.hlsl" />
     <FxCompile Include="Resource\Shader\Sea.hlsl">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+      </ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      </ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+      </ExcludedFromBuild>
     </FxCompile>
+    <FxCompile Include="Resource\Shader\SeaCamera.hlsl" />
+    <FxCompile Include="Resource\Shader\SeaCopy.hlsl" />
+    <FxCompile Include="Resource\Shader\SeaInput.hlsl" />
+    <FxCompile Include="Resource\Shader\SeaWave.hlsl" />
     <FxCompile Include="Resource\Shader\Toon.hlsl" />
     <FxCompile Include="Resource\Shader\ShadowMap.hlsl" />
     <FxCompile Include="Resource\Shader\SkyBox.hlsl" />

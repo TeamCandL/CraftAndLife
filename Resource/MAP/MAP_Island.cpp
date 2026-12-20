@@ -4,6 +4,7 @@
 #include "MAP.h"
 
 #include <Game/Terrain/TerrainMaterial.h>
+#include <Base/Manager/ReflectionRenderManager.h>
 
 #include <algorithm>
 #include <cmath>
@@ -171,6 +172,11 @@ void MAP_Island::Update() {}
 
 void MAP_Island::Draw()
 {
+	if (Get<ReflectionRenderManager>().IsReflectionRenderering())
+	{
+		return;  // 反射描画中は無視する
+	}
+
 	Dx11Manager& dx11 = Get<Dx11Manager>();
 
 	dx11.SetMaterial(transform.GetMaterial());
