@@ -8,6 +8,8 @@
 #include <Game/PlayScene/TerrainSystem.h>
 #include <Game/PlayScene/EntitySystem.h>
 #include <Game/Manager/SessionManager.h>
+#include <Game/Common/Sea.h>
+#include <Game/PlayScene/PlayScene.h>
 #include <Game/PlayScene/PlayerBag.h>
 #include <Game/PlayScene/UI/HotBar.h>
 #include <string>
@@ -272,6 +274,13 @@ void Player::Update()
 	}
 
 	Get<LightManager>().SetPosition(transform.position);
+
+	Get<Sea>(GetScene<PlayScene>().objSea)
+	    .AddWaveSource({
+	        .position = transform.position,
+	        .radius   = 0.5f,
+	        .velocity = rigidBody.velocity.Length() * -0.001f,
+	    });
 }
 
 void Player::Draw()

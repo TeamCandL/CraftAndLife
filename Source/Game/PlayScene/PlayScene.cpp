@@ -45,7 +45,7 @@ void PlayScene::Start()
 	Instantiate<GameManager>();
 
 	GameObject objSky = Instantiate<Sky>();
-	Instantiate<Sea>();
+	objSea            = Instantiate<Sea>();
 
 	GameObject objHarvestableController = Instantiate<HarvestableController>();
 	GameObject objTerrain               = Instantiate<MAP>(objHarvestableController);

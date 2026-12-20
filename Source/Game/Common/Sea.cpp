@@ -38,13 +38,6 @@ void Sea::Update()
 	{
 		AddWaveSource({ .position = { 50.0f, height, 50.0f }, .radius = 5.0f, .velocity = 1.0f });
 	}
-
-	CameraSystemData& cameraSystemData = Get<CameraSystem>().Data();
-	const Vec3 cameraPos               = cameraSystemData.transform.position;
-
-	// カメラの XZ を海面高さへ揃えて 3D 距離で打ち切られないようにする
-	// （高度差も反映したい場合は radius を大きくするか、SeaInput.hlsl 側で Y 距離を減衰させる）
-	AddWaveSource({ .position = { cameraPos.x, height, cameraPos.z }, .radius = 5.0f, .velocity = -1.0f });
 }
 
 void Sea::Draw()
