@@ -43,12 +43,6 @@ void NPCRobo::Update()
 	{
 		Get<Transform>(objDebugPoint).position = posMoveTo;
 	}
-
-	ImGui::Begin("NPCRobo");
-
-	ImGui::DragFloat3("move to", posMoveTo.v);
-
-	ImGui::End();
 }
 
 void NPCRobo::Draw()
