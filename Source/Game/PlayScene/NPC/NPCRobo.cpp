@@ -11,6 +11,8 @@
 #include <shigaLibrary/SgRandom.h>
 #include <Game/PlayScene/DebugPoint.h>
 #include <Game/System/RaycastSystem.h>
+#include <Game/PlayScene/PlayScene.h>
+#include <Game/Common/Sea.h>
 
 namespace
 {
@@ -43,6 +45,13 @@ void NPCRobo::Update()
 	{
 		Get<Transform>(objDebugPoint).position = posMoveTo;
 	}
+
+	Get<Sea>(GetScene<PlayScene>().objSea)
+	    .AddWaveSource({
+	        .position = transform.position,
+	        .radius   = 0.5f,
+	        .velocity = -0.01f,
+	    });
 }
 
 void NPCRobo::Draw()
