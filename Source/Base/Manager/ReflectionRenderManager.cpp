@@ -87,6 +87,13 @@ bool cha::ReflectionRenderManager::EndRender()
 	pMat->Get().ReflMaterial_IsRender_Level = { 0.0f, height, 0.0f, 0.0f };
 	dx11Manager_.SetMaterial(materialRefl);
 
+	MaterialResource& material                       = cameraMaterial.Get();
+	auto* pCameraMaterialProperty                    = static_cast<CameraMaterialProperty*>(material.pProperty.get());
+	(*pCameraMaterialProperty)->viewProjectionMatrix = cameraViewProjMatrix;
+	(*pCameraMaterialProperty)->position             = cameraPosition;
+
+	dx11Manager_.SetMaterial(cameraMaterial);
+
 	dx11Manager_.ResetRenderTargets();
 
 	isReflectionRenderering_ = false;
