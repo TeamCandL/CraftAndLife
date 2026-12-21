@@ -7,6 +7,8 @@ enum class GetUpPhase
 {
 	None,            ///< 演出開始前
 	UpperBodyRaise,  ///< 上半身を起こす工程
+	LookAround,      /// < 首を左右に振る工程
+	StandUp,         /// < 立ち上がる工程
 	Complete         ///< 演出完了
 };
 
@@ -89,9 +91,15 @@ struct PlayerGetUp : ObjectBase<PlayerGetUpData>
 	/// @brief プレイヤーを横たわった姿勢にする
 	void SetLyingPose(PlayerData& _playerData);
 
-	/// @brief 頭を動かす工程の実行
+	/// @brief 頭を動かすアニメーションの実行
 	void UpdateTurnHead(PlayerData& _playerData);
 
-	/// @brief 上半身を起こす工程の実行
+	/// @brief 上半身を起こすアニメーションの実行
 	void UpdateUpperBodyRaise(PlayerData& _playerData);
+
+	/// @brief 周囲を見回すアニメーションの実行
+	void UpdateLookAround(PlayerData& _playerData);
+
+	/// @brief 立ち上がるアニメーションの実行
+	void UpdateStandUp(PlayerData& _playerData);
 };

@@ -14,6 +14,8 @@ void PlayerGetUp::Start()
 	///
 	/// animindex 26 上半身起き上がった状態で右に首振り
 	/// animindex 27 上半身起きあがった状態で左に首振り
+	/// 上記ともにアニメーション時間は0.333f
+	/// 0.15fまでの時間を上記ともに再生後、見渡しで左右を見渡す
 	///
 	/// この後に立つまでをいったん
 	///
@@ -160,37 +162,43 @@ void PlayerGetUp::RegisterAnimation(
     PlayerData& _playerData)
 {
 	auto& transformAnimator = _playerData.transformAnimator;
+	Vec3 scale              = _playerData.transform.scale;
+
 	// 横たわる姿勢
 	transformAnimator.animations["lying"] = {
 		TransformAnimationKey{ 0.0f,
-		                       Vec3{ -88.0f, 0.1f, -91.0f },
+		                       Vec3{ -88.0f, 0.0f, -91.0f },
 		                       Quaternion::FromEuler(Vec3{ -1.4f, 0.0f, 0.0f }),
-		                       Vec3{ 200.0f, 200.0f, 200.0f } },
+		                       Vec3{ scale.x, scale.y, scale.z } },
 	};
 
 	// 上半身だけ起き上がるアニメーション
-	// transformAnimator.animations["upperBodyRaise"] = {
-	//	TransformAnimationKey{ 0.0f,
-	//	                       Vec3{ -88.0f, 0.1f, -91.0f },
-	//	                       Quaternion::FromEuler(Vec3{ -1.4f, 0.0f, 0.0f }),
-	//	                       Vec3{ 1.0f, 1.0f, 1.0f } },
-	//	TransformAnimationKey{ 0.2f,
-	//	                       Vec3{ -88.0f, 0.1f, -91.0f },
-	//	                       Quaternion::FromEuler(Vec3{ -1.0f, 0.0f, 0.0f }),
-	//	                       Vec3{ 1.0f, 1.0f, 1.0f } },
-	//	TransformAnimationKey{ 0.4f,
-	//	                       Vec3{ -88.0f, 0.1f, -91.0f },
-	//	                       Quaternion::FromEuler(Vec3{ -0.6f, 0.0f, 0.0f }),
-	//	                       Vec3{ 1.0f, 1.0f, 1.0f } },
-	//	TransformAnimationKey{ 0.6f,
-	//	                       Vec3{ -88.0f, 0.1f, -91.0f },
-	//	                       Quaternion::FromEuler(Vec3{ -0.2f, 0.0f, 0.0f }),
-	//	                       Vec3{ 1.0f, 1.0f, 1.0f } },
-	//	TransformAnimationKey{ 0.7f,
-	//	                       Vec3{ -88.0f, 0.1f, -91.0f },
-	//	                       Quaternion::FromEuler(Vec3{ 0.0f, 0.0f, 0.0f }),
-	//	                       Vec3{ 1.0f, 1.0f, 1.0f } },
-	//};
+	transformAnimator.animations["upperBodyRaise"] = {
+		TransformAnimationKey{ 0.0f,
+		                       Vec3{ -88.0f, 0.0f, -91.0f },
+		                       Quaternion::FromEuler(Vec3{ -1.4f, 0.0f, 0.0f }),
+		                       Vec3{ scale.x, scale.y, scale.z } },
+		TransformAnimationKey{ 0.2f,
+		                       Vec3{ -88.0f, 0.0f, -91.0f },
+		                       Quaternion::FromEuler(Vec3{ -1.3f, 0.0f, 0.0f }),
+		                       Vec3{ scale.x, scale.y, scale.z } },
+		TransformAnimationKey{ 0.3f,
+		                       Vec3{ -88.0f, 0.0f, -91.0f },
+		                       Quaternion::FromEuler(Vec3{ -1.0f, 0.0f, 0.0f }),
+		                       Vec3{ scale.x, scale.y, scale.z } },
+		TransformAnimationKey{ 0.4f,
+		                       Vec3{ -88.0f, 0.0f, -91.0f },
+		                       Quaternion::FromEuler(Vec3{ -0.6f, 0.0f, 0.0f }),
+		                       Vec3{ scale.x, scale.y, scale.z } },
+		TransformAnimationKey{ 0.5f,
+		                       Vec3{ -88.0f, 0.0f, -91.0f },
+		                       Quaternion::FromEuler(Vec3{ -0.1f, 0.0f, 0.0f }),
+		                       Vec3{ scale.x, scale.y, scale.z } },
+		TransformAnimationKey{ 0.6f,
+		                       Vec3{ -88.0f, 0.0f, -91.0f },
+		                       Quaternion::FromEuler(Vec3{ 0.0f, 0.0f, 0.0f }),
+		                       Vec3{ scale.x, scale.y, scale.z } },
+	};
 }
 
 void PlayerGetUp::GetUpAnimation(
@@ -204,6 +212,12 @@ void PlayerGetUp::GetUpAnimation(
 	case GetUpPhase::UpperBodyRaise:
 		UpdateTurnHead(_playerData);
 		UpdateUpperBodyRaise(_playerData);
+		break;
+	case GetUpPhase::LookAround:
+		UpdateLookAround(_playerData);
+		break;
+	case GetUpPhase::StandUp:
+		UpdateStandUp(_playerData);
 		break;
 	case GetUpPhase::Complete:
 	default:
@@ -233,18 +247,47 @@ void PlayerGetUp::UpdateTurnHead(
 	//  頭のアニメーション開始まで待機
 	headElapsedTime += Get<DeltaTime>();
 
-	if (!isHeadAnimation && headElapsedTime >= 0.2f)
+	if (!isHeadAnimation && headElapsedTime >= HEAD_START_TIME)
 	{
 		_playerData.animIndex = PlayerAnimType_Yes;
-		_playerData.animSpeed = 0.5f;
+		//_playerData.animSpeed = 0.5f;
 
 		isHeadAnimation = true;
 		isSetAnimTime   = true;
 		startAnimTime   = HEAD_START_TIME;
 	}
+
+	if (isHeadAnimation && headElapsedTime >= 0.5f)
+	{
+		_playerData.animIndex = PlayerAnimType_PourRight;
+	}
 }
 
 void PlayerGetUp::UpdateUpperBodyRaise(
+    PlayerData& _playerData)
+{
+	auto& animator = _playerData.transformAnimator;
+
+	// アニメーション開始
+	if (animator.playAnimation != "upperBodyRaise")
+	{
+		animator.playingTimeSec = 0.0f;
+		animator.playAnimation  = "upperBodyRaise";
+		animator.isFinished     = false;
+	}
+
+	if (animator.isFinished)
+	{
+		phase = GetUpPhase::LookAround;
+	}
+}
+
+void PlayerGetUp::UpdateLookAround(
+    PlayerData& _playerData)
+{
+}
+
+void PlayerGetUp::UpdateStandUp(
     PlayerData& _playerData)
 {
 }
