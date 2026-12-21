@@ -16,6 +16,7 @@ struct SlotItem : ObjectBase<SlotItemData>
 {
 	using ObjectBase<SlotItemData>::ObjectBase;
 	void Reset();
+	void CalculateUIWorld();
 };
 
 struct SlotData
@@ -108,8 +109,6 @@ struct CarouselHotBar : ObjectBase<CarouselHotBarData>
 	bool CanRemoveItem(ItemId _id);
 	void RemoveItem(ItemId _id);
 
-	size_t GetSlotIndexFrom(ItemType _itemType);
-	GameObject GetSlot(ItemType _itemType);
 	ItemLane& GetLane();
 	size_t GetSlotIndex(const ItemLane& _lane, int _dir) const;
 
@@ -117,13 +116,37 @@ struct CarouselHotBar : ObjectBase<CarouselHotBarData>
 
 	void UpdateLaneFromPlayerBag();
 
+	bool isAnimation{ false };
+	void Animation();
+	void ResetAnimation();
 	GameObject testObj{};
 	Vec2 begin{};
 	Vec2 end{};
 	float elapsed{ 0.0f };
-	float duration{ 5.0f };
+	float duration{ 0.5f };
 	float beginSize{};
 	float endSize{};
+
+	// アニメーション用
+	int dir{ 0 };
+
+	// スロットの座標、サイズ
+	Vec2 leftSlotBegin{};
+	Vec2 rightSlotBegin{};
+	Vec2 centerSlotBegin{};
+
+	Vec2 leftSlotSize{};
+	Vec2 rightSlotSize{};
+	Vec2 centerSlotSize{};
+
+	// アイテムの座標、サイズ
+	Vec2 leftItemBegin{};
+	Vec2 rightItemBegin{};
+	Vec2 centerItemBegin{};
+
+	Vec2 leftItemSize{};
+	Vec2 rightItemSize{};
+	Vec2 centerItemSize{};
 };
 
 template <typename T>
