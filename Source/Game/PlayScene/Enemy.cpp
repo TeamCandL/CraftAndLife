@@ -195,6 +195,64 @@ void Enemy::Update()
 	}
 }
 
+void Enemy::InitializeAI()
+{
+	using namespace Mawn;
+	commandBundles =
+	    Mawn::CommandBundlesBuilder::Make()
+	        .Add(
+	            "/println",
+	            [](const Mawn::CallCmdAST& node, Mawn::IEvaluator& evaluator, const Mawn::Config& config) -> Mawn::Value
+	            {
+		            Value val = evaluator.Evaluate(node.args[0]);
+		            std::visit(
+		                Overloaded{ [&](double d)
+		                            {
+			                            config.os << evaluator.FormatCleanDouble(d) << std::endl;
+		                            },
+		                            [&](bool b)
+		                            {
+			                            config.os << (b ? "true" : "false") << std::endl;
+		                            },
+		                            [&](std::string s)
+		                            {
+			                            config.os << s << std::endl;
+		                            },
+		                            [&](Ptr p)
+		                            {
+			                            if (evaluator.IsObjectPtr(p))
+			                            {
+				                            config.os << "[ObjectPtr: " << evaluator.GetRawIndex(p) << "]" << std::endl;
+			                            }
+			                            else
+			                            {
+				                            config.os << "[LamdaPtr: " << evaluator.GetRawIndex(p) << "]" << std::endl;
+			                            }
+		                            } },
+		                val);
+		            return 0.0;
+	            },
+	            1)
+	        .Build();
+
+	fs::path fileName{ "Script/AI/Enemy.mon" };
+	if (!fs::is_regular_file(fileName))
+	{
+		assert("指定のAIのScriptファイルが存在しません: {}", fileName.string());
+		return;
+	}
+
+	std::ifstream ifs{ fileName };
+	if (!ifs || !ifs.is_open())
+	{
+		assert("AIのScriptファイルを開けませんでした: {}", fileName.string());
+		return;
+	}
+
+	std::string content((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());
+	enemySource = content;
+}
+
 /// @brief ターゲットの方向に移動する
 /// @param target_ ターゲットの位置
 /// @param pos_ 自身の位置

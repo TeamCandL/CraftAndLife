@@ -288,6 +288,9 @@ struct EnemyData
 	float rotationAnglePerSec{};          ///< 回転速度
 	float torque{};                       ///< 回転力
 
+	std::vector<Mawn::CommandBundle> commandBundles{};  ///< NPC用コマンドバンドル
+	std::string enemySource{};                          ///< 敵のAIスクリプト
+
 	int32_t dropItemID{};    ///< ドロップアイテムのID
 	int32_t dropMinCount{};  ///< ドロップアイテムの最小個数
 	int32_t dropMaxCount{};  ///< ドロップアイテムの最大個数
@@ -308,9 +311,11 @@ struct Enemy : ObjectBase<EnemyData>
 
 	/// @brief 開始処理
 	void Start() override;
-
 	/// @brief 更新処理
 	void Update() override;
+	///	@brief AIの初期化
+	void InitializeAI();
+
 	/// @brief 移動処理
 	/// @param vecX_ X軸の移動量
 	/// @param vecZ_ Z軸の移動量
