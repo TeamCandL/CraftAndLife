@@ -38,13 +38,15 @@ namespace cha
 		    const Mat4x4& _cameraViewMatrix,
 		    const float _cameraFOV,
 		    const float _cameraNearClipDistance,
-		    const float _cameraFarClipDistance)
+		    const float _cameraFarClipDistance,
+		    const Mat4x4& _cameraViewProjMatrix)
 		{
 			cameraPosition         = _cameraPosition;
 			cameraViewMatrix       = _cameraViewMatrix;
 			cameraFOV              = _cameraFOV;
 			cameraNearClipDistance = _cameraNearClipDistance;
 			cameraFarClipDistance  = _cameraFarClipDistance;
+			cameraViewProjMatrix   = _cameraViewProjMatrix;
 		}
 
 		/// @brief 反射面の高さを取得する
@@ -86,6 +88,8 @@ namespace cha
 		float cameraFarClipDistance{};   ///< カメラのファークリッピング平面までの距離
 
 		bool isReflectionRenderering_{};  ///< 反射の描画中か true / false
+
+		Mat4x4 cameraViewProjMatrix{};  ///< カメラのビュープロジェクション行列
 
 		Dx11Manager& dx11Manager_;
 	};

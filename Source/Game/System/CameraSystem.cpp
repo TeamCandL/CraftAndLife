@@ -49,6 +49,11 @@ void CameraSystem::Update()
 	Get<Dx11Manager>().SetMaterial(cameraMaterial);
 
 	// 反射の描画用に更新
-	Get<ReflectionRenderManager>()
-	    .UpdateCamera(transform.position, viewMatrix, fieldOfViewRad, nearClipDistance, farClipDistance);
+	Get<ReflectionRenderManager>().UpdateCamera(
+	    transform.position,
+	    viewMatrix,
+	    fieldOfViewRad,
+	    nearClipDistance,
+	    farClipDistance,
+	    viewMatrix * projectionMatrix);
 }
