@@ -91,7 +91,7 @@ void ItemActionWeapons::Action(
 		    _itemId == ITEM_ID_SWORD_BIG ? ITEM_ID_PLAYER_ATTACK_SWORD_BIG : ITEM_ID_PLAYER_ATTACK_SWORD,
 		    _playerData.transform.position + (_playerData.transform.Forward() * (ACTION_RANGE * 0.5f)),
 		    _playerData.transform.Forward() * 20.0f);
-		return;
+		// return;
 	}
 
 	// 斧・ハンマーの攻撃音
@@ -188,7 +188,7 @@ void ItemActionWeapons::Action(
 						break;
 
 					case HarvestableType::Grass:
-						if (_itemId == ITEM_ID_PLAYER_ATTACK_SWORD || ITEM_ID_SWORD_BIG || ITEM_ID_AXE)
+						if (_itemId == ITEM_ID_SWORD || _itemId == ITEM_ID_SWORD_BIG || _itemId == ITEM_ID_AXE)
 						{
 							harvestable.TakeDamage(ITEM_INFO._damageForObject);
 							GetScene().Instantiate<OnceEffectObject>("Effect/Hit.efkefc", hitInfo.hitPosition);
