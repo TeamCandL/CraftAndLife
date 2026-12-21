@@ -12,7 +12,7 @@ struct SeaData
 		float velocity{ 1.0f };
 	};
 
-	float height{ -3.0f };  ///< 水面の高さ
+	float height{ -1.1f };  ///< 水面の高さ
 
 	Resource<Shader> shaderMain{ "Shader/SeaCamera.hlsl",
 		                         RasterizerConfig{
