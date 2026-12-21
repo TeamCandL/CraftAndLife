@@ -82,7 +82,7 @@ ItemSystemData::ItemSystemData()
 
 	                        0.6f,
 	                        15,
-	                        0,
+	                        5,
 	                        0,
 
 	                        PlayerJobType_Max });

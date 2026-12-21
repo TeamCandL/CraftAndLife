@@ -10,6 +10,7 @@ struct ItemActionWeaponsData
 	const ItemId ITEM_ID_AXE{ 6 };                       ///< oh-noのアイテムId
 	const ItemId ITEM_ID_SWORD_BIG{ 17 };                ///< 大剣のアイテムId
 	const ItemId ITEM_ID_PLAYER_ATTACK_SWORD{ 22 };      ///< 剣のアタックアイテムId
+	const ItemId ITEM_ID_SWORD{ 4 };                     ///< 剣のアイテムId
 	const ItemId ITEM_ID_PLAYER_ATTACK_SWORD_BIG{ 23 };  ///< 剣のアタックアイテムId
 	const ItemId ITEM_ID_PLAYER_ATTACK_OTHER{ 27 };      ///< 他のアタックアイテムId
 
