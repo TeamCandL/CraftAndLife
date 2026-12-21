@@ -83,6 +83,8 @@ int32_t MAP_IslandData::GetIndex(
 // MAP_IslandData：砂浜の地形生成
 // ============================================================
 
+
+
 void MAP_IslandData::Generate(
     MAP& mainMap)
 {
@@ -91,45 +93,53 @@ void MAP_IslandData::Generate(
 
 	heights.resize(static_cast<size_t>(VERTEX_WIDTH) * static_cast<size_t>(VERTEX_DEPTH));
 
-	// 砂浜全体の頂点を生成
+	// メインマップの最低高度を取得
+	float MIN_HEIGHT = mainMap.GetHeight(-IslandConfig::HALF_WIDTH, -IslandConfig::HALF_DEPTH);
+
+	for (float z = -IslandConfig::HALF_DEPTH; z <= IslandConfig::HALF_DEPTH; z += IslandConfig::TILE_SIZE)
+	{
+		for (float x = -IslandConfig::HALF_WIDTH; x <= IslandConfig::HALF_WIDTH; x += IslandConfig::TILE_SIZE)
+		{
+			MIN_HEIGHT = std::min(MIN_HEIGHT, mainMap.GetHeight(x, z));
+		}
+	}
+
+	// 砂浜生成
 	for (int32_t z = 0; z < VERTEX_DEPTH; ++z)
 	{
 		for (int32_t x = 0; x < VERTEX_WIDTH; ++x)
 		{
-			// ワールド座標
 			const float WORLD_X = x * IslandConfig::TILE_SIZE - (IslandConfig::HALF_WIDTH + IslandConfig::BEACH_WIDTH);
 
 			const float WORLD_Z = z * IslandConfig::TILE_SIZE - (IslandConfig::HALF_DEPTH + IslandConfig::BEACH_WIDTH);
 
-			// メインマップの範囲内に収めた座標
 			const float MAIN_X = ClampValue(WORLD_X, -IslandConfig::HALF_WIDTH, IslandConfig::HALF_WIDTH);
 
 			const float MAIN_Z = ClampValue(WORLD_Z, -IslandConfig::HALF_DEPTH, IslandConfig::HALF_DEPTH);
 
-			// メインマップの外周の高さを取得
+			// 接合部分の高さ
 			const float MAIN_HEIGHT = mainMap.GetHeight(MAIN_X, MAIN_Z);
 
-			// メインマップの外側までの距離
 			const float DISTANCE_X = std::max(0.0f, std::abs(WORLD_X) - IslandConfig::HALF_WIDTH);
 
 			const float DISTANCE_Z = std::max(0.0f, std::abs(WORLD_Z) - IslandConfig::HALF_DEPTH);
 
-			// 外周からの距離
 			const float DISTANCE = std::sqrt(DISTANCE_X * DISTANCE_X + DISTANCE_Z * DISTANCE_Z);
 
-			// 砂浜の外側に向かう割合
 			const float RATE = ClampValue(DISTANCE / IslandConfig::BEACH_WIDTH, 0.0f, 1.0f);
 
-			// 滑らかに下がる割合
 			const float BLEND_RATE = SmoothStep(RATE);
 
-			// 外側に向かって徐々に低くする
-			const float BEACH_HEIGHT = MAIN_HEIGHT - IslandConfig::BEACH_DROP * BLEND_RATE;
+			// 接合部分の高さから最低高度へ滑らかに変化
+			const float TARGET_HEIGHT = std::min(MAIN_HEIGHT, MIN_HEIGHT);
+
+			const float BEACH_HEIGHT = Lerp(MAIN_HEIGHT, TARGET_HEIGHT - IslandConfig::BEACH_DROP, BLEND_RATE);
 
 			heights[GetIndex(x, z)] = BEACH_HEIGHT;
 		}
 	}
 }
+
 
 // ============================================================
 // MAP_Island：初期化
