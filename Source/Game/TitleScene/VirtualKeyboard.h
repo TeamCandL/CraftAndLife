@@ -1,11 +1,30 @@
 #pragma once
 #include <Game/Game.h>
 
-struct VirtualKeyboardData
+/// @brief 仮想キーボード入力モード
+using VirtualKeyboardInputType = int32_t;
+/// @brief 仮想キーボード入力モード
+enum VirtualKeyboardInputType_ : VirtualKeyboardInputType
 {
-	Resource<Svg> qwerty{};
+	VirtualKeyboardInputType_Qwerty,    ///< Qwerty配列
+	VirtualKeyboardInputType_Hiragana,  ///< ひらがな
+	VirtualKeyboardInputType_Katakana,  ///< カタカナ
+	VirtualKeyboardInputType_Max,       ///< 最大数
 };
 
+/// @brief 仮想キーボードのキーキャップのデータ
+struct VirtualKeyboardData
+{
+	std::array<Resource<Svg>, VirtualKeyboardInputType_Max> keyboardSvgs{
+		"keyboard_qwerty.svg",
+		"keyboard_hiragana.svg",
+		"keyboard_katakana.svg",
+	};
+
+	std::vector<GameObject> objCaps{};  ///< 表示中のキーキャップオブジェクト
+};
+
+/// @brief 仮想キーボードのキーキャップ
 struct VirtualKeyboard : ObjectBase<VirtualKeyboardData>
 {
 	/// @brief 開始処理

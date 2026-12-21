@@ -2,6 +2,8 @@
 #include "Svg.h"
 #include <Base/Manager/D2DManager.h>
 
+#pragma comment(lib, "shlwapi.lib")
+
 bool cha::SvgRegistry::TryLoad(
     SvgLoadConfig&& _config,
     SvgResource& _out)

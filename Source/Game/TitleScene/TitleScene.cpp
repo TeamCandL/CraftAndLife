@@ -18,6 +18,7 @@
 #include "TitleCamera.h"
 #include "BackgroundDayController.h"
 #include <Base/Manager/FogManager.h>
+#include "VirtualKeyboard.h"
 
 #include "../PlayScene/Preloader.h"
 
@@ -51,4 +52,7 @@ void TitleScene::Start()
 
 	// 背景カメラ
 	Instantiate<TitleCamera>();
+
+	// 仮想キーボード
+	Instantiate<VirtualKeyboard>();
 }
