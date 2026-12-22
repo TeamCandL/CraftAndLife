@@ -21,7 +21,8 @@ struct VirtualKeyboardData
 		"keyboard_katakana.svg",
 	};
 
-	std::vector<GameObject> objCaps{};  ///< 表示中のキーキャップオブジェクト
+	VirtualKeyboardInputType inputType{};  ///< 現在の入力タイプ
+	std::vector<GameObject> objCaps{};     ///< 表示中のキーキャップオブジェクト
 };
 
 /// @brief 仮想キーボードのキーキャップ
@@ -31,6 +32,10 @@ struct VirtualKeyboard : ObjectBase<VirtualKeyboardData>
 	void Start() override;
 	/// @brief 更新処理
 	void Update() override;
+
+	/// @brief キーボードを変更する
+	/// @param _type キーボードの種類
+	void ChangeKeyboard(const VirtualKeyboardInputType _type = -1);
 
 	/// @brief SVGからキーボードを読み込む
 	/// @param _svg SVG

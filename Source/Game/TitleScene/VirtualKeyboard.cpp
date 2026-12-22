@@ -5,10 +5,38 @@
 
 void VirtualKeyboard::Start()
 {
-	Load(keyboardSvgs[VirtualKeyboardInputType_Hiragana]);
+	ChangeKeyboard(VirtualKeyboardInputType_Qwerty);
 }
 
-void VirtualKeyboard::Update() {}
+void VirtualKeyboard::Update()
+{
+	if (Get<InputSystem>().GetKeyDown(KeyCode::Alpha8))
+	{
+		ChangeKeyboard();
+	}
+}
+
+void VirtualKeyboard::ChangeKeyboard(
+    const VirtualKeyboardInputType _type)
+{
+	for (const auto& obj : objCaps)
+	{
+		GetScene().Destroy(obj);
+	}
+	objCaps.clear();
+
+	if (_type <= -1)
+	{
+		inputType++;
+	}
+	else
+	{
+		inputType = _type;
+	}
+	inputType %= VirtualKeyboardInputType_Max;
+
+	Load(keyboardSvgs[inputType]);
+}
 
 void VirtualKeyboard::Load(
     const Resource<Svg>& _svg)

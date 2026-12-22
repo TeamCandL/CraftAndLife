@@ -12,7 +12,7 @@ void Main(
 #if _DEBUG
 		.clientSize = { 1920, 1080 },
 		.targetFPS  = 60,
-		.isWindow   = true,
+		.isWindow   = false,
 #elif 1
 		.clientSize = { 1920, 1080 },
 		.targetFPS  = 60,
