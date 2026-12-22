@@ -198,41 +198,16 @@ void Enemy::Update()
 void Enemy::InitializeAI()
 {
 	using namespace Mawn;
-	commandBundles =
-	    Mawn::CommandBundlesBuilder::Make()
-	        .Add(
-	            "/println",
-	            [](const Mawn::CallCmdAST& node, Mawn::IEvaluator& evaluator, const Mawn::Config& config) -> Mawn::Value
-	            {
-		            Value val = evaluator.Evaluate(node.args[0]);
-		            std::visit(
-		                Overloaded{ [&](double d)
-		                            {
-			                            config.os << evaluator.FormatCleanDouble(d) << std::endl;
-		                            },
-		                            [&](bool b)
-		                            {
-			                            config.os << (b ? "true" : "false") << std::endl;
-		                            },
-		                            [&](std::string s)
-		                            {
-			                            config.os << s << std::endl;
-		                            },
-		                            [&](Ptr p)
-		                            {
-			                            if (evaluator.IsObjectPtr(p))
-			                            {
-				                            config.os << "[ObjectPtr: " << evaluator.GetRawIndex(p) << "]" << std::endl;
-			                            }
-			                            else
-			                            {
-				                            config.os << "[LamdaPtr: " << evaluator.GetRawIndex(p) << "]" << std::endl;
-			                            }
-		                            } },
-		                val);
-		            return 0.0;
-	            },
-	            1)
+	commandBundles = Mawn::CommandBundlesBuilder::Make()
+		.Add(
+			"視認距離内のプレイヤーを検知", 
+			[&](const Mawn::CallCmdAST& node,
+				Mawn::IEvaluator& evaluator,
+				const Mawn::Config& config) -> Mawn::Value
+	{
+
+	},
+	0)
 	        .Build();
 
 	fs::path fileName{ "Script/AI/Enemy.mon" };
