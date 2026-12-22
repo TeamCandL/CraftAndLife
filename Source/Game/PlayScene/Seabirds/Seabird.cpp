@@ -24,7 +24,7 @@ void Seabird::UpdateInput(
 		dirToTarget = (Get<Transform>(objTarget).position - transform.position).Normalize();
 	}
 
-	if (_data.onFire)
+	if (_data.onFire && false)
 	{
 		float dot = DirectX::XMVectorGetX(DirectX::XMVector3Dot(transform.Forward(), dirToTarget));
 		if (dot >= CONFIG.MIN_FIRE_DOT)
