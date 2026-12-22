@@ -72,6 +72,8 @@ void TitlePageController::CreateTitlePage()
 
 	data.objUIs.push_back(GetScene().Instantiate<TitleLogo>(Vec2{ 597, 373 }, Vec2{ 737, 170 }, Color::WHITE));
 
+	data.objUIs.push_back(GetScene().Instantiate<TitleLogo>(Vec2{ 588, 364 }, Vec2{ 737, 170 }, Color::WHITE));
+
 	// メインロゴ：黒
 	data.objUIs.push_back(GetScene().Instantiate<TitleLogo>(Vec2{ 591, 370 }, Vec2{ 737, 170 }, Color::BLACK));
 
@@ -80,6 +82,9 @@ void TitlePageController::CreateTitlePage()
 	// サブタイトル：白
 	data.objUIs.push_back(
 	    GetScene().Instantiate<TitleLogo>(Vec2{ 782, 520 }, Vec2{ 363, 91 }, Color::WHITE, 64, "– クラライ -"));
+
+	data.objUIs.push_back(
+	    GetScene().Instantiate<TitleLogo>(Vec2{ 776, 516 }, Vec2{ 363, 91 }, Color::WHITE, 64, "– クラライ -"));
 
 	// サブタイトル：黒
 	data.objUIs.push_back(

@@ -44,7 +44,6 @@ void TitleScene::Start()
 
 	// 背景
 	GameObject objSky = Instantiate<Sky>();
-	Instantiate<Sea>();
 
 	Instantiate<MAP>(Instantiate<HarvestableController>());
 
