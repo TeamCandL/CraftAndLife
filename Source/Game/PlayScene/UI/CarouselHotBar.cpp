@@ -53,6 +53,21 @@ namespace
 	{
 		return begin + ((end - begin) * t);
 	}
+	void LerpFontSize(
+	    TextObject& _textObj,
+	    const float _a,
+	    const float _b,
+	    const float _t)
+	{
+		DWRITE_TEXT_ALIGNMENT alignment = _textObj.Data().text.font.Get().pTextFormat->GetTextAlignment();
+		float size                      = _a + ((_b - _a) * _t);
+		FontLoadConfig config;
+		// 小数点切り捨て(大量にフォントリソースが生成されるの防ぐ)
+		config.fontSize      = std::trunc(size);
+		config.textAlignment = alignment;
+		Resource<Font> resFont{ config };
+		_textObj.Data().text.font = resFont;
+	}
 }  // namespace
 
 void CarouselHotBar::Start()
@@ -95,6 +110,9 @@ void CarouselHotBar::Start()
 		TextObjectData& itemCountTextData      = Get<TextObject>(itemData.objItemCount).Data();
 		itemCountTextData.transform.layerOrder = 6;
 		from_json(center["stack_count"], itemCountTextData);
+		centerStackCountBegin    = itemCountTextData.transform.position;
+		centerStackCountSize     = itemCountTextData.transform.scale;
+		centerStackCountFontSize = itemCountTextData.text.font.Get().pTextFormat->GetFontSize();
 
 		// ボタン
 		centerSlotButton         = GetScene().Instantiate<ImageObject>("Image/UI/button_rt.png");
@@ -123,6 +141,10 @@ void CarouselHotBar::Start()
 		TextObjectData& itemCountTextData      = Get<TextObject>(itemData.objItemCount).Data();
 		itemCountTextData.transform.layerOrder = 6;
 		from_json(left["stack_count"], itemCountTextData);
+		leftStackCountBegin            = itemCountTextData.transform.position;
+		leftStackCountSize             = itemCountTextData.transform.scale;
+		leftAndRightStackCountFontSize = itemCountTextData.text.font.Get().pTextFormat->GetFontSize();
+
 		// ボタン
 		leftSlotButton           = GetScene().Instantiate<ImageObject>("Image/UI/button_lb.png");
 		ImageObjectData& btnData = Get<ImageObject>(leftSlotButton).Data();
@@ -154,6 +176,9 @@ void CarouselHotBar::Start()
 		TextObjectData& itemCountTextData      = Get<TextObject>(itemData.objItemCount).Data();
 		itemCountTextData.transform.layerOrder = 6;
 		from_json(right["stack_count"], itemCountTextData);
+		rightStackCountBegin = itemCountTextData.transform.position;
+		rightStackCountSize  = itemCountTextData.transform.scale;
+
 		// ボタン
 		rightSlotButton          = GetScene().Instantiate<ImageObject>("Image/UI/button_rb.png");
 		ImageObjectData& btnData = Get<ImageObject>(rightSlotButton).Data();
@@ -578,6 +603,23 @@ void CarouselHotBar::Animation()
 			// アイテム画像
 			SlotItemData& itemData = Get<SlotItem>(leftSlotData.slotItem).Data();
 			lerpTransform(itemData.transform, leftItemBegin, centerItemBegin, leftItemSize, centerItemSize, PROGRESS);
+
+			// スタック数
+			UITransform& itemCountTransform = Get<TextObject>(itemData.objItemCount).Data().transform;
+			lerpTransform(
+			    itemCountTransform,
+			    leftStackCountBegin,
+			    centerStackCountBegin,
+			    leftStackCountSize,
+			    centerStackCountSize,
+			    PROGRESS);
+
+			// スタック数のフォントサイズ
+			LerpFontSize(
+			    Get<TextObject>(itemData.objItemCount),
+			    leftAndRightStackCountFontSize,
+			    centerStackCountFontSize,
+			    PROGRESS);
 		}
 		{
 			// 真ん中スロット
@@ -594,6 +636,23 @@ void CarouselHotBar::Animation()
 			// アイテム画像
 			SlotItemData& itemData = Get<SlotItem>(centerSlotData.slotItem).Data();
 			lerpTransform(itemData.transform, centerItemBegin, rightItemBegin, centerItemSize, rightItemSize, PROGRESS);
+
+			// スタック数
+			UITransform& itemCountTransform = Get<TextObject>(itemData.objItemCount).Data().transform;
+			lerpTransform(
+			    itemCountTransform,
+			    centerStackCountBegin,
+			    rightStackCountBegin,
+			    centerStackCountSize,
+			    rightStackCountSize,
+			    PROGRESS);
+
+			// スタック数のフォントサイズ
+			LerpFontSize(
+			    Get<TextObject>(itemData.objItemCount),
+			    centerStackCountFontSize,
+			    leftAndRightStackCountFontSize,
+			    PROGRESS);
 		}
 		{
 			// 右スロット
@@ -608,6 +667,18 @@ void CarouselHotBar::Animation()
 			// アイテム画像
 			SlotItemData& itemData = Get<SlotItem>(rightSlotData.slotItem).Data();
 			lerpTransform(itemData.transform, rightItemBegin, leftItemBegin, rightItemSize, leftItemSize, PROGRESS);
+
+			// スタック数
+			UITransform& itemCountTransform = Get<TextObject>(itemData.objItemCount).Data().transform;
+			lerpTransform(
+			    itemCountTransform,
+			    rightStackCountBegin,
+			    leftStackCountBegin,
+			    rightStackCountSize,
+			    leftStackCountSize,
+			    PROGRESS);
+
+			// 左右スロットの移動なので、フォントサイズの変化は無し
 		}
 	}
 
@@ -631,6 +702,23 @@ void CarouselHotBar::Animation()
 			// アイテム画像
 			SlotItemData& itemData = Get<SlotItem>(centerSlotData.slotItem).Data();
 			lerpTransform(itemData.transform, centerItemBegin, leftItemBegin, centerItemSize, leftItemSize, PROGRESS);
+
+			// スタック数
+			UITransform& itemCountTransform = Get<TextObject>(itemData.objItemCount).Data().transform;
+			lerpTransform(
+			    itemCountTransform,
+			    centerStackCountBegin,
+			    leftStackCountBegin,
+			    centerStackCountSize,
+			    leftStackCountSize,
+			    PROGRESS);
+
+			// スタック数のフォントサイズ
+			LerpFontSize(
+			    Get<TextObject>(itemData.objItemCount),
+			    centerStackCountFontSize,
+			    leftAndRightStackCountFontSize,
+			    PROGRESS);
 		}
 		{
 			// 右スロット
@@ -646,6 +734,23 @@ void CarouselHotBar::Animation()
 			// アイテム画像
 			SlotItemData& itemData = Get<SlotItem>(rightSlotData.slotItem).Data();
 			lerpTransform(itemData.transform, rightItemBegin, centerItemBegin, rightItemSize, centerItemSize, PROGRESS);
+
+			// スタック数
+			UITransform& itemCountTransform = Get<TextObject>(itemData.objItemCount).Data().transform;
+			lerpTransform(
+			    itemCountTransform,
+			    rightStackCountBegin,
+			    centerStackCountBegin,
+			    rightStackCountSize,
+			    centerStackCountSize,
+			    PROGRESS);
+
+			// スタック数のフォントサイズ
+			LerpFontSize(
+			    Get<TextObject>(itemData.objItemCount),
+			    leftAndRightStackCountFontSize,
+			    centerStackCountFontSize,
+			    PROGRESS);
 		}
 		{
 			// 左スロット
@@ -654,6 +759,18 @@ void CarouselHotBar::Animation()
 			// アイテム画像
 			SlotItemData& itemData = Get<SlotItem>(leftSlotData.slotItem).Data();
 			lerpTransform(itemData.transform, leftItemBegin, rightItemBegin, leftItemSize, rightItemSize, PROGRESS);
+
+			// スタック数
+			UITransform& itemCountTransform = Get<TextObject>(itemData.objItemCount).Data().transform;
+			lerpTransform(
+			    itemCountTransform,
+			    leftStackCountBegin,
+			    rightStackCountBegin,
+			    leftStackCountSize,
+			    rightStackCountSize,
+			    PROGRESS);
+
+			// 左右スロットの移動なので、フォントサイズの変化は無し
 		}
 	}
 	Slot& lSlot = Get<Slot>(leftSlot);

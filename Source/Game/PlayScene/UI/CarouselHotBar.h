@@ -147,6 +147,19 @@ struct CarouselHotBar : ObjectBase<CarouselHotBarData>
 	Vec2 leftItemSize{};
 	Vec2 rightItemSize{};
 	Vec2 centerItemSize{};
+
+	// スタック数の座標、サイズ
+	Vec2 leftStackCountBegin{};
+	Vec2 rightStackCountBegin{};
+	Vec2 centerStackCountBegin{};
+
+	Vec2 leftStackCountSize{};
+	Vec2 rightStackCountSize{};
+	Vec2 centerStackCountSize{};
+
+	// スタック数のフォントサイズ
+	float leftAndRightStackCountFontSize{};
+	float centerStackCountFontSize{};
 };
 
 template <typename T>
