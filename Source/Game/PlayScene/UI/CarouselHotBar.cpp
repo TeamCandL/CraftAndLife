@@ -256,21 +256,19 @@ void CarouselHotBar::UpdateSlot()
 			isAnimation = true;
 			ResetAnimation();
 			dir = -1;
-			// MoveFocusToLeft();
 			//  SEを再生
 			Get<AudioManager>().Play(moveHotbarSlotSE);
 
-			// OnChangedSelectedItem();
+			OnChangedSelectedItem();
 		}
 		if (Get<InputSystem>().GetKeyDown(KeyCode::O) || uiInput->IsMovedRightTab())
 		{
 			isAnimation = true;
 			ResetAnimation();
 			dir = 1;
-			// MoveFocusToRight();
 			//  SEを再生
 			Get<AudioManager>().Play(moveHotbarSlotSE);
-			// OnChangedSelectedItem();
+			OnChangedSelectedItem();
 		}
 		// レーン切り替え
 		if (Get<InputSystem>().GetKeyDown(KeyCode::L))
@@ -382,6 +380,10 @@ void CarouselHotBar::MoveFocusToLeft()
 
 ItemId CarouselHotBar::GetSelectedItemId()
 {
+	if (isAnimation)
+	{
+		return EMPTY_ITEM_ID;
+	}
 	ItemLane& lane = GetLane();
 	if (lane.lane.empty())
 		return EMPTY_ITEM_ID;
