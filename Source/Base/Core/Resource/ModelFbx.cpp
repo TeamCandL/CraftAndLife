@@ -1078,3 +1078,9 @@ void cha::ModelFbxResource::SetCurrentAnimTime(
 {
 	currentAnimTime = _time;
 }
+
+float cha::ModelFbxResource::GetCurrentAnimTime() const
+{
+
+	return static_cast<float>(currentAnimTime);
+}

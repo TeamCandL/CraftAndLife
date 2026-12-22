@@ -61,8 +61,9 @@ struct PlayerData
 	float angleX{};
 	float angleY{};
 
-	PlayerAnimType animIndex{};  ///< アニメーション
-	float animSpeed{ 1.0f };     ///< アニメーションの再生速度 通常が1.0f
+	PlayerAnimType animIndex{};     ///< アニメーション
+	float animSpeed{ 1.0f };        ///< アニメーションの再生速度 通常が1.0f
+	float currentAnimTime{ 0.0f };  ///< アニメーションのカレントタイム
 
 	// パラメータ
 	int32_t maxHP{ 100 };         ///< 最大HP

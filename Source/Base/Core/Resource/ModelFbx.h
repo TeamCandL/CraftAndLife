@@ -131,6 +131,10 @@ namespace cha
 		/// @param _time 現在のアニメーション時間
 		void SetCurrentAnimTime(const float _time);
 
+		/// @brief 現在のアニメーション時間を取得する
+		/// @return 現在のアニメーション時間
+		float GetCurrentAnimTime() const;
+
 		fs::path file{};  ///< モデルファイル
 
 		std::vector<ModelParts> subParts{};

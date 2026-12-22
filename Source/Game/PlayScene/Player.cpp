@@ -232,6 +232,7 @@ void Player::Update()
 			// bool flag = false;
 			// if (flag)
 			//  起き上がり演出中の更新
+			currentAnimTime = models[jobType].Get().GetCurrentAnimTime();
 			Get<PlayerGetUp>(objPlayerGetUp).Update(Data());
 
 			//// 演出側のTransformをPlayer本体に反映

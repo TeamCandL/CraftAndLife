@@ -7,8 +7,9 @@ enum class GetUpPhase
 {
 	None,            ///< 演出開始前
 	UpperBodyRaise,  ///< 上半身を起こす工程
-	LookAround,      /// < 首を左右に振る工程
-	StandUp,         /// < 立ち上がる工程
+	LookAround,      ///< 首を左右に振る工程
+	SlowLookAround,  ///< ゆっくりと首を左右に振る工程
+	StandUp,         ///< 立ち上がる工程
 	Complete         ///< 演出完了
 };
 
@@ -33,14 +34,20 @@ struct PlayerGetUpData
 	float headElapsedTime{ 0.0f };  ///< 頭を動かす工程の経過時間
 	float startAnimTime{ 0.0f };    ///< アニメーションの開始時間
 
+	int LookAroundAnimCount{ 0 };  ///< 周囲を見回す工程のアニメーション回数
+
 	bool isAnimPreviewingDebug{ false };
 
 	bool isGetUpPlaying{ false };  ///< 起き上がりの条件を満たしたか
 	bool isAnimation{ false };     ///< アニメーション中か
 	bool isGetUp{ false };         ///< 起き上がったか
 
-	bool isHeadAnimation{ false };  ///< 頭を動かす工程のアニメーション中か
+	bool isHeadAnimation{ false };  ///< 頭を縦に動かす工程のアニメーション中か
 	bool isSetAnimTime{ false };    ///< アニメーションの時間を設定したか
+
+	bool lookLeft{ false };     ///< 周囲を見回す工程で左を向くか
+	bool lookRight{ false };    ///< 周囲を見回す工程で右を向くか
+	bool reverseAnim{ false };  ///< 周囲を見回す工程で逆アニメーション中か否か
 
 	GetUpPhase phase{ 0 };
 };
@@ -99,6 +106,9 @@ struct PlayerGetUp : ObjectBase<PlayerGetUpData>
 
 	/// @brief 周囲を見回すアニメーションの実行
 	void UpdateLookAround(PlayerData& _playerData);
+
+	/// @brief ゆっくり周囲を見渡すアニメーションの実行
+	void UpdateSlowLookAround(PlayerData& _playerData);
 
 	/// @brief 立ち上がるアニメーションの実行
 	void UpdateStandUp(PlayerData& _playerData);

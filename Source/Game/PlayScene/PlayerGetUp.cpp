@@ -216,6 +216,9 @@ void PlayerGetUp::GetUpAnimation(
 	case GetUpPhase::LookAround:
 		UpdateLookAround(_playerData);
 		break;
+	case GetUpPhase::SlowLookAround:
+		UpdateSlowLookAround(_playerData);
+		break;
 	case GetUpPhase::StandUp:
 		UpdateStandUp(_playerData);
 		break;
@@ -278,11 +281,58 @@ void PlayerGetUp::UpdateUpperBodyRaise(
 
 	if (animator.isFinished)
 	{
-		phase = GetUpPhase::LookAround;
+		phase    = GetUpPhase::LookAround;
+		lookLeft = true;
 	}
 }
 
 void PlayerGetUp::UpdateLookAround(
+    PlayerData& _playerData)
+{
+	float currentAnimTime = _playerData.currentAnimTime;
+
+	if (lookLeft)
+	{
+		_playerData.animIndex = 27;
+		if (!reverseAnim && currentAnimTime >= 0.15f)
+		{
+			reverseAnim = true;
+			_playerData.animSpeed *= -1.0f;
+		}
+	}
+
+	if (lookRight)
+	{
+		_playerData.animIndex = 26;
+		if (!reverseAnim && currentAnimTime >= 0.15f)
+		{
+			reverseAnim = true;
+			_playerData.animSpeed *= -1.0f;
+		}
+	}
+
+	// 逆アニメーションが完了したらlookLeftをfalseにしてlookRightをtrueにする
+	if (reverseAnim && currentAnimTime <= 0.0f)
+	{
+		reverseAnim = false;
+		_playerData.animSpeed *= -1.0f;
+		lookLeft  = !lookLeft;
+		lookRight = !lookRight;
+		LookAroundAnimCount++;
+	}
+
+	if (LookAroundAnimCount > 4)
+	{
+		/*if (_playerData.animSpeed < 0)
+		{
+		    _playerData.animSpeed *= 1.0f;
+		}*/
+		phase = GetUpPhase::SlowLookAround;
+	}
+	VCU_LOG("現在のカレントタイム currentTime={} :", currentAnimTime);
+}
+
+void PlayerGetUp::UpdateSlowLookAround(
     PlayerData& _playerData)
 {
 }
