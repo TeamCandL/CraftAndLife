@@ -1121,6 +1121,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\TitleScene\VirtualKeyboard.h" />
     <ClInclude Include="Source\Game\TitleScene\VirtualKeyboard\VirtualKeyboardCap.h" />
     <ClInclude Include="Source\Game\TitleScene\VirtualKeyboard\VirtualKeyboardCapText.h" />
+    <ClInclude Include="Source\Game\TitleScene\VirtualKeyboard\VirtualKeyboardSelector.h" />
     <ClInclude Include="Source\Game\TitleScene\WordInputPanel.h" />
     <ClInclude Include="Source\Game\TitleScene\WordJoinButton.h" />
     <ClInclude Include="Source\Game\Tool\DebugCamera.h" />

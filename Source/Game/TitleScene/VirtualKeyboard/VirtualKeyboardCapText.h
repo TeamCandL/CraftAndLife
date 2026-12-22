@@ -19,8 +19,8 @@ struct VirtualKeyboardCapTextData
 		                     .WithFontAlignment(FontAlignment_Center) };
 	Resource<Texture> texture{};  ///< テクスチャ
 
-	Component<UITransform> transform{};  ///< 座標系
-	Component<UIText> text{ font };      ///< 文字
+	Component<UITransform> transform{};            ///< 座標系
+	Component<UIText> text{ font, Color::WHITE };  ///< 文字
 };
 
 struct VirtualKeyboardCapText : ObjectBase<VirtualKeyboardCapTextData>

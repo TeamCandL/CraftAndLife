@@ -12,10 +12,10 @@ struct VirtualKeyboardCapData
 	{
 		text = _text;
 	}
-	Resource<Texture> texture{};         ///< テクスチャ
-	Component<UITransform> transform{};  ///< 座標系
-	Component<UIImage> image{};          ///< 画像
-	GameObject objText{};                ///< テキストオブジェクト
+	Resource<Texture> texture{};                                 ///< テクスチャ
+	Component<UITransform> transform{};                          ///< 座標系
+	Component<UIImage> image{ "Image/UI/Keyboard/keycap.png" };  ///< 画像
+	GameObject objText{};                                        ///< テキストオブジェクト
 
 	std::string text{};
 };
