@@ -119,13 +119,8 @@ struct CarouselHotBar : ObjectBase<CarouselHotBarData>
 	bool isAnimation{ false };
 	void Animation();
 	void ResetAnimation();
-	GameObject testObj{};
-	Vec2 begin{};
-	Vec2 end{};
 	float elapsed{ 0.0f };
 	float duration{ 0.5f };
-	float beginSize{};
-	float endSize{};
 
 	// アニメーション用
 	int dir{ 0 };
@@ -160,6 +155,8 @@ struct CarouselHotBar : ObjectBase<CarouselHotBarData>
 	// スタック数のフォントサイズ
 	float leftAndRightStackCountFontSize{};
 	float centerStackCountFontSize{};
+
+	Vec3 rotate{};
 };
 
 template <typename T>

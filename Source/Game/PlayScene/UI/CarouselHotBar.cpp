@@ -68,21 +68,12 @@ namespace
 		Resource<Font> resFont{ config };
 		_textObj.Data().text.font = resFont;
 	}
+	Quaternion quat{};
+	DirectX::XMMATRIX rotMat{};
 }  // namespace
 
 void CarouselHotBar::Start()
 {
-	begin.x                                            = 400.0f;
-	begin.y                                            = 500.0f;
-	end.x                                              = 800.0f;
-	end.y                                              = 500.0f;
-	beginSize                                          = 24.0f;
-	endSize                                            = 72.0f;
-	testObj                                            = GetScene().Instantiate<TextObject>();
-	Get<TextObject>(testObj).Data().transform.position = begin;
-	Get<TextObject>(testObj).Data().transform.scale    = Vec2(1000.0f, 1000.0f);
-	Get<TextObject>(testObj).Data().text.content       = "aiueo";
-
 	std::ifstream i("UI/Carousel.json");
 	nlohmann::json j;
 	i >> j;
@@ -234,15 +225,28 @@ void CarouselHotBar::Update()
 		elapsed += Get<DeltaTime>();
 		Animation();
 	}
-	ImGui::Begin("Slot");
-	// usableLane.idx
-	size_t idx0 = GetSlotIndex(usableLane, -1);
-	ImGui::Text("left %lu", idx0);
-	size_t idx1 = GetSlotIndex(usableLane, 0);
-	ImGui::Text("center %lu", idx1);
-	size_t idx2 = GetSlotIndex(usableLane, 1);
-	ImGui::Text("right %lu", idx2);
-	ImGui::End();
+
+	// スロットの回転
+	Slot& lSlot = Get<Slot>(leftSlot);
+	Get<SlotItem>(lSlot.Data().slotItem).CalculateUIWorld();
+	lSlot.CalculateUIWorld();
+
+	Slot& rSlot = Get<Slot>(rightSlot);
+	Get<SlotItem>(rSlot.Data().slotItem).CalculateUIWorld();
+	rSlot.CalculateUIWorld();
+
+	Slot& cSlot = Get<Slot>(centerSlot);
+	Get<SlotItem>(cSlot.Data().slotItem).CalculateUIWorld();
+	cSlot.CalculateUIWorld();
+
+	static DirectX::XMVECTOR euler{ 0.0f, 0.0f, 0.0f, 0.0f };
+	if (Get<InputSystem>().GetKey(KeyCode::M))
+	{
+		float x = DirectX::XMVectorGetX(euler);
+		x += 0.1f;
+		euler = DirectX::XMVectorSetX(euler, x);
+	}
+	quat = Quaternion::FromEuler(euler);
 }
 
 void CarouselHotBar::UpdateSlot()
@@ -775,17 +779,6 @@ void CarouselHotBar::Animation()
 			// 左右スロットの移動なので、フォントサイズの変化は無し
 		}
 	}
-	Slot& lSlot = Get<Slot>(leftSlot);
-	Get<SlotItem>(lSlot.Data().slotItem).CalculateUIWorld();
-	lSlot.CalculateUIWorld();
-
-	Slot& rSlot = Get<Slot>(rightSlot);
-	Get<SlotItem>(rSlot.Data().slotItem).CalculateUIWorld();
-	rSlot.CalculateUIWorld();
-
-	Slot& cSlot = Get<Slot>(centerSlot);
-	Get<SlotItem>(cSlot.Data().slotItem).CalculateUIWorld();
-	cSlot.CalculateUIWorld();
 }
 
 void CarouselHotBar::ResetAnimation()
@@ -819,8 +812,10 @@ ItemId ItemLane::GetSelectedItemId()
 void SlotItem::CalculateUIWorld()
 {
 	using namespace DirectX;
+	XMMatrixRotationRollPitchYaw(rotate.x, rotate.y, rotate.z);
+	auto mat          = DirectX::XMMatrixRotationQuaternion(quat);
 	transform.uiWorld = transform.uiLocal =
-	    XMMatrixIdentity() * DirectX::XMMatrixScaling(transform.scale.x, transform.scale.y, 1.0f) *
+	    XMMatrixIdentity() * DirectX::XMMatrixScaling(transform.scale.x, transform.scale.y, 1.0f) * mat *
 	    DirectX::XMMatrixTranslation(transform.position.x, transform.position.y, 0.0f);
 }
 void Slot::CalculateUIWorld()
