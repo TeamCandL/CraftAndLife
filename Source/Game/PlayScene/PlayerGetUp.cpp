@@ -291,6 +291,8 @@ void PlayerGetUp::UpdateLookAround(
 {
 	float currentAnimTime = _playerData.currentAnimTime;
 
+	VCU_LOG("現在のカレントタイム currentTime={} :", currentAnimTime);
+
 	if (lookLeft)
 	{
 		_playerData.animIndex = 27;
@@ -329,7 +331,6 @@ void PlayerGetUp::UpdateLookAround(
 		}*/
 		phase = GetUpPhase::SlowLookAround;
 	}
-	VCU_LOG("現在のカレントタイム currentTime={} :", currentAnimTime);
 }
 
 void PlayerGetUp::UpdateSlowLookAround(
