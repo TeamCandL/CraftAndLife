@@ -34,7 +34,7 @@ struct VirtualKeyboardData
 	VirtualKeyboardInputType inputType{};                 ///< 現在の入力タイプ
 	std::vector<GameObject> objCaps{};                    ///< 表示中のキーキャップオブジェクト
 	std::vector<std::vector<int32_t>> capsLinkIndices{};  ///< 各キーキャップが参照可能なオブジェクトのインデックスたち
-	float thresholdCanMoveDistance{ 100.0f };
+	float thresholdCanMoveDistance{ 150.0f };
 
 	GameObject objCursor{};  ///< キーカーソル
 };

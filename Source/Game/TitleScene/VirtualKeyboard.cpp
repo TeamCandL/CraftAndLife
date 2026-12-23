@@ -29,7 +29,7 @@ void VirtualKeyboard::Draw()
 {
 	for (size_t i = 0; i < objCaps.size(); i++)
 	{
-		if (Get<UIRaycastTarget>(objCaps[i]).currentState != UIRaycastTargetState_Hovered)
+		if (Get<UIRaycastTarget>(objCaps[i]).currentState != UIRaycastTargetState_Pressed)
 		{
 			continue;
 		}
