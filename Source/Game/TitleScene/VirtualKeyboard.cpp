@@ -4,12 +4,13 @@
 #include <gemilib/UTF8.h>
 #include "VirtualKeyboard/VirtualKeyboardCursor.h"
 #include <Game/System/AbstructInputSystem.h>
+#include <Game/Common/Canvas.h>
 
 void VirtualKeyboard::Start()
 {
 	ChangeKeyboard(VirtualKeyboardInputType_Qwerty);
 
-	objCursor = GetScene().Instantiate<VirtualKeyboardCursor>(objCanvas);
+	objCursor = GetScene().Instantiate<VirtualKeyboardCursor>();
 }
 
 void VirtualKeyboard::Update()
@@ -24,6 +25,23 @@ void VirtualKeyboard::Update()
 	// if (pUIInput->)
 }
 
+void VirtualKeyboard::Draw()
+{
+	for (size_t i = 0; i < objCaps.size(); i++)
+	{
+		if (Get<UIRaycastTarget>(objCaps[i]).currentState != UIRaycastTargetState_Hovered)
+		{
+			continue;
+		}
+		Vec2 fromPosition{ Get<UITransform>(objCaps[i]).GetCenter() };
+		for (int32_t linkTargetIndex : capsLinkIndices[i])
+		{
+			Vec2 toPosition = Get<UITransform>(objCaps[linkTargetIndex]).GetCenter();
+			Get<Canvas>().DrawLine(fromPosition, toPosition, Color::FromWebCode(0x39AC00), UILayerOrder{}, 10.0f);
+		}
+	}
+}
+
 void VirtualKeyboard::ChangeKeyboard(
     const VirtualKeyboardInputType _type)
 {
@@ -32,6 +50,7 @@ void VirtualKeyboard::ChangeKeyboard(
 		GetScene().Destroy(obj);
 	}
 	objCaps.clear();
+	capsLinkIndices.clear();
 
 	if (_type <= -1)
 	{
@@ -141,5 +160,26 @@ void VirtualKeyboard::Load(
 			break;
 		}
 		child = nextChild;
+	}
+
+	// リンク生成
+	capsLinkIndices.resize(objCaps.size());
+
+	for (size_t i = 0; i < objCaps.size() - 1; i++)
+	{
+		Vec2 selfPosition = Get<UITransform>(objCaps[i]).position;
+		for (size_t j = i + 1; j < objCaps.size(); j++)
+		{
+			Vec2 targetPosition = Get<UITransform>(objCaps[j]).position;
+
+			if ((targetPosition - selfPosition).Length() > thresholdCanMoveDistance)
+			{
+				continue;
+			}
+
+			// 移動可能な範囲内なら互いにリンクさせる( *^-^)ρ(*╯^╰)
+			capsLinkIndices[i].push_back(static_cast<int32_t>(j));
+			capsLinkIndices[j].push_back(static_cast<int32_t>(i));
+		}
 	}
 }

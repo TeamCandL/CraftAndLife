@@ -14,6 +14,7 @@ struct VirtualKeyboardCapData
 	}
 	Resource<Texture> texture{};                                 ///< テクスチャ
 	Component<UITransform> transform{};                          ///< 座標系
+	Component<UIRaycastTarget> target{};                         ///< 座標系
 	Component<UIImage> image{ "Image/UI/Keyboard/keycap.png" };  ///< 画像
 	GameObject objText{};                                        ///< テキストオブジェクト
 

@@ -4,13 +4,8 @@
 /// @brief 仮想キーボード選択カーソル
 struct VirtualKeyboardCursorData
 {
-	VirtualKeyboardCursorData(
-	    const GameObject _objCanvas) :
-	    objCanvas{ _objCanvas }
-	{
-	}
+	VirtualKeyboardCursorData() {}
 
-	GameObject objCanvas{};
 	Component<UITransform> transform{};  ///< UI座標系
 };
 

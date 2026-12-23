@@ -8,40 +8,51 @@
 struct UITransform : ComponentBase<UITransform>
 {
 	inline UITransform() :
-		UITransform{ Vec2::Zero(), Vec2::Zero() }
-	{}
+	    UITransform{ Vec2::Zero(), Vec2::Zero() }
+	{
+	}
 
-	inline UITransform(const Vec2 _begin, const Vec2 _scale, UILayerOrder _layerOrder = 0) :
-		position{ _begin },
-		scale{ _scale },
-		layerOrder{ _layerOrder }
-	{}
+	inline UITransform(
+	    const Vec2 _begin,
+	    const Vec2 _scale,
+	    UILayerOrder _layerOrder = 0) :
+	    position{ _begin },
+	    scale{ _scale },
+	    layerOrder{ _layerOrder }
+	{
+	}
 
 	/// @brief Transform のマテリアルを取得
 	/// @return マテリアルの参照ポインタ
 	inline const Resource<ResourceType::Material>& GetMaterial()
 	{
 		MaterialResource& transformMaterial = material.Get();
-		transformMaterial.slot = 2;
+		transformMaterial.slot              = 2;
 		if (!transformMaterial.pProperty)
 		{
 			transformMaterial.SetProperty<UITransformMaterialProperty>();
 		}
 
 		UITransformMaterialProperty* pProperty =
-			static_cast<UITransformMaterialProperty*>(transformMaterial.pProperty.get());
+		    static_cast<UITransformMaterialProperty*>(transformMaterial.pProperty.get());
 
 		// スクリーンのサイズ
 		const Vec2 SCREEN_SIZE = ManagerRegistry::Ref<ScreenSize>();
 
 		// NCD座標に変換する行列を作る
 		(*pProperty)->ncd =
-			uiWorld
-			* DirectX::XMMatrixOrthographicOffCenterLH(0.0f, SCREEN_SIZE.x, SCREEN_SIZE.y, 0.0f, 0.0f, 1.0f);
+		    uiWorld * DirectX::XMMatrixOrthographicOffCenterLH(0.0f, SCREEN_SIZE.x, SCREEN_SIZE.y, 0.0f, 0.0f, 1.0f);
 		return material;
 	}
 
-	Vec2 position{};          // 基準点の座標
+	/// @brief UIの中心座標を取得する
+	/// @return 中心座標
+	inline Vec2 GetCenter() const
+	{
+		return position + scale * 0.5f;
+	}
+
+	Vec2 position{};               // 基準点の座標
 	Vec2 scale{};                  // 基準点からの大きさ
 	UILayerOrder layerOrder{ 0 };  // レイヤーオーダー
 
@@ -50,6 +61,6 @@ struct UITransform : ComponentBase<UITransform>
 
 	GameObject parent{};  // 親ゲームオブジェクト
 
-private:
+  private:
 	Resource<ResourceType::Material> material{ MaterialResource::InstanceEmpty<UITransformMaterialProperty>() };
 };

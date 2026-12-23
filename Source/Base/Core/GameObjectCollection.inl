@@ -149,19 +149,29 @@ namespace cha
 
 		const size_t INDEX{ IdToRegistryIndex(_id) };
 
-		if (INDEX == 0 || INDEX >= registry_.size())
+		if (INDEX == 0)
 		{
-			return nullptr;
+			return nullptr;  // nullsystem object はコンポーネント持ってないよ！
 		}
 
 		const uint64_t COMPONENT_INDEX{ ComponentRegistry::GetComponentIndex<ComponentT>() };
 
-		if (!registry_[INDEX].componentFlag.test(COMPONENT_INDEX))
+		if (registry_.size() <= INDEX && INDEX < (registry_.size() + toAdd_.size()))
 		{
-			return nullptr;
+			// 追加予定のオブジェクト内から
+			const size_t INDEX_IN_TO_ADD = INDEX - registry_.size();
+			if (toAdd_[INDEX_IN_TO_ADD].componentFlag.test(COMPONENT_INDEX))
+			{
+				IComponent* pComponent = PreviousComponentRegister::registry_[INDEX_IN_TO_ADD][COMPONENT_INDEX].first;
+				return dynamic_cast<ComponentT*>(pComponent);  // TODO: dynamic!
+			}
+		}
+		else if (registry_[INDEX].componentFlag.test(COMPONENT_INDEX))
+		{
+			return &pComponentPools_->template At<ComponentT>(INDEX);
 		}
 
-		return &pComponentPools_->template At<ComponentT>(INDEX);
+		return nullptr;
 	}
 
 	template <typename Func>

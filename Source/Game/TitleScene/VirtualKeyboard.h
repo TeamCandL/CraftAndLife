@@ -22,11 +22,7 @@ enum VirtualKeyboardInputType_ : VirtualKeyboardInputType
 /// @brief 仮想キーボードのキーキャップのデータ
 struct VirtualKeyboardData
 {
-	VirtualKeyboardData(
-	    const GameObject _objCanvas) :
-	    objCanvas{ _objCanvas }
-	{
-	}
+	VirtualKeyboardData() {}
 
 	std::array<Resource<Svg>, VirtualKeyboardInputType_Max> keyboardSvgs{
 		"keyboard_qwerty.svg",         "keyboard_qwertylower.svg",    "keyboard_hiragana.svg",
@@ -35,9 +31,10 @@ struct VirtualKeyboardData
 		"keyboard_katakanalower.svg",
 	};
 
-	VirtualKeyboardInputType inputType{};  ///< 現在の入力タイプ
-	std::vector<GameObject> objCaps{};     ///< 表示中のキーキャップオブジェクト
-	GameObject objCanvas{};                ///< キャンバスオブジェクト
+	VirtualKeyboardInputType inputType{};                 ///< 現在の入力タイプ
+	std::vector<GameObject> objCaps{};                    ///< 表示中のキーキャップオブジェクト
+	std::vector<std::vector<int32_t>> capsLinkIndices{};  ///< 各キーキャップが参照可能なオブジェクトのインデックスたち
+	float thresholdCanMoveDistance{ 100.0f };
 
 	GameObject objCursor{};  ///< キーカーソル
 };
@@ -45,10 +42,14 @@ struct VirtualKeyboardData
 /// @brief 仮想キーボードのキーキャップ
 struct VirtualKeyboard : ObjectBase<VirtualKeyboardData>
 {
+	using ObjectBase<VirtualKeyboardData>::ObjectBase;
+
 	/// @brief 開始処理
 	void Start() override;
 	/// @brief 更新処理
 	void Update() override;
+	/// @brief 描画処理
+	void Draw() override;
 
 	/// @brief キーボードを変更する
 	/// @param _type キーボードの種類

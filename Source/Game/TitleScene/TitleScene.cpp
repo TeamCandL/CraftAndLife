@@ -19,6 +19,7 @@
 #include "BackgroundDayController.h"
 #include <Base/Manager/FogManager.h>
 #include "VirtualKeyboard.h"
+#include <Game/Common/Canvas.h>
 
 #include "../PlayScene/Preloader.h"
 

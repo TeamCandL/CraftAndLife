@@ -70,7 +70,12 @@ namespace cha
 	{
 		VCU_ASSERT(
 		    !_gameObject.IsEmpty() && "ゲームオブジェクトが空っぽだよ！ .IsEmpty()で空っぽかチェックしてください。");
-		return *ManagerRegistry::Ref<SceneManager>().template FindComponent<T>(_gameObject);
+		T* pComponent = ManagerRegistry::Ref<SceneManager>().template FindComponent<T>(_gameObject);
+
+		VCU_ASSERT(
+		    pComponent &&
+		    "指定のゲームオブジェクトが指定のコンポーネントを持っていないよ！ 持っているか確証ないなら TryGet使ってね");
+		return *pComponent;
 	}
 
 	template <typename DataT>
