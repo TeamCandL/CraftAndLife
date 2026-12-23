@@ -199,16 +199,16 @@ void Enemy::InitializeAI()
 {
 	using namespace Mawn;
 	commandBundles = Mawn::CommandBundlesBuilder::Make()
-		.Add(
-			"視認距離内のプレイヤーを検知", 
-			[&](const Mawn::CallCmdAST& node,
-				Mawn::IEvaluator& evaluator,
-				const Mawn::Config& config) -> Mawn::Value
-	{
-
-	},
-	0)
-	        .Build();
+	                     .Add(
+	                         "視認距離内のプレイヤーを検知",
+	                         [&](const Mawn::CallCmdAST& node,
+	                             Mawn::IEvaluator& evaluator,
+	                             const Mawn::Config& config) -> Mawn::Value
+	                         {
+		                         return false;
+	                         },
+	                         0)
+	                     .Build();
 
 	fs::path fileName{ "Script/AI/Enemy.mon" };
 	if (!fs::is_regular_file(fileName))
