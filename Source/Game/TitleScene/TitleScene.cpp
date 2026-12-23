@@ -27,31 +27,31 @@ void TitleScene::Start()
 
 	Instantiate<GameManager>();
 
-	// タイトルBGM
-	Instantiate<TitleBGM>();
+	//// タイトルBGM
+	// Instantiate<TitleBGM>();
 
-	Instantiate<TitleNetworkController>();
-	// Instantiate<TitleLogo>();
-	// Instantiate<TitleLogoStartGuide>();
-	Instantiate<TitlePageController>();
+	// Instantiate<TitleNetworkController>();
+	//// Instantiate<TitleLogo>();
+	//// Instantiate<TitleLogoStartGuide>();
+	// Instantiate<TitlePageController>();
 
-	GameObject objWordInputPanel = Instantiate<WordInputPanel>();
-	Instantiate<WordJoinButton>(objWordInputPanel);
+	// GameObject objWordInputPanel = Instantiate<WordInputPanel>();
+	// Instantiate<WordJoinButton>(objWordInputPanel);
 
-	Instantiate<LobbyJoinErrorUI>();
+	// Instantiate<LobbyJoinErrorUI>();
 
-	Instantiate<Preloader>();
+	// Instantiate<Preloader>();
 
-	// 背景
-	GameObject objSky = Instantiate<Sky>();
+	//// 背景
+	// GameObject objSky = Instantiate<Sky>();
 
-	Instantiate<MAP>(Instantiate<HarvestableController>());
+	// Instantiate<MAP>(Instantiate<HarvestableController>());
 
-	// 背景専用の昼夜管理
-	Instantiate<BackgroundDayController>(objSky);
+	//// 背景専用の昼夜管理
+	// Instantiate<BackgroundDayController>(objSky);
 
-	// 背景カメラ
-	Instantiate<TitleCamera>();
+	//// 背景カメラ
+	// Instantiate<TitleCamera>();
 
 	// 仮想キーボード
 	Instantiate<VirtualKeyboard>();
