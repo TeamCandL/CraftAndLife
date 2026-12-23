@@ -2,10 +2,14 @@
 #include "VirtualKeyboard.h"
 #include "VirtualKeyboard/VirtualKeyboardCap.h"
 #include <gemilib/UTF8.h>
+#include "VirtualKeyboard/VirtualKeyboardCursor.h"
+#include <Game/System/AbstructInputSystem.h>
 
 void VirtualKeyboard::Start()
 {
 	ChangeKeyboard(VirtualKeyboardInputType_Qwerty);
+
+	objCursor = GetScene().Instantiate<VirtualKeyboardCursor>(objCanvas);
 }
 
 void VirtualKeyboard::Update()
@@ -14,6 +18,10 @@ void VirtualKeyboard::Update()
 	{
 		ChangeKeyboard();
 	}
+
+	auto pUIInput = Get<AbstructInputSystem>().GetUIInput();
+
+	// if (pUIInput->)
 }
 
 void VirtualKeyboard::ChangeKeyboard(

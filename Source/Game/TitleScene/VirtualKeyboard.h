@@ -22,6 +22,12 @@ enum VirtualKeyboardInputType_ : VirtualKeyboardInputType
 /// @brief 仮想キーボードのキーキャップのデータ
 struct VirtualKeyboardData
 {
+	VirtualKeyboardData(
+	    const GameObject _objCanvas) :
+	    objCanvas{ _objCanvas }
+	{
+	}
+
 	std::array<Resource<Svg>, VirtualKeyboardInputType_Max> keyboardSvgs{
 		"keyboard_qwerty.svg",         "keyboard_qwertylower.svg",    "keyboard_hiragana.svg",
 		"keyboard_hiraganadouble.svg", "keyboard_hiraganahalf.svg",   "keyboard_hiraganalower.svg",
@@ -31,6 +37,9 @@ struct VirtualKeyboardData
 
 	VirtualKeyboardInputType inputType{};  ///< 現在の入力タイプ
 	std::vector<GameObject> objCaps{};     ///< 表示中のキーキャップオブジェクト
+	GameObject objCanvas{};                ///< キャンバスオブジェクト
+
+	GameObject objCursor{};  ///< キーカーソル
 };
 
 /// @brief 仮想キーボードのキーキャップ
