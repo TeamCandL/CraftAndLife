@@ -20,7 +20,9 @@ void VirtualKeyboard::Update()
 		ChangeKeyboard();
 	}
 
-	auto pUIInput = Get<AbstructInputSystem>().GetUIInput();
+	PadInputSystem& padInput = Get<AbstructInputSystem>().GetPadInputSystem();
+
+	// padInput.GetLeftStickXY() + padInput.GetRightStickXY() + padInput.IsButtonTriggered(GameInputGamepadDPadDown)
 
 	// if (pUIInput->)
 }
