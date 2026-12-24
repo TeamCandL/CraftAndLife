@@ -8,7 +8,6 @@ enum class GetUpPhase
 	None,            ///< 演出開始前
 	UpperBodyRaise,  ///< 上半身を起こす工程
 	LookAround,      ///< 首を左右に振る工程
-	SlowLookAround,  ///< ゆっくりと首を左右に振る工程
 	StandUp,         ///< 立ち上がる工程
 	Complete         ///< 演出完了
 };
@@ -48,6 +47,10 @@ struct PlayerGetUpData
 	bool lookLeft{ false };     ///< 周囲を見回す工程で左を向くか
 	bool lookRight{ false };    ///< 周囲を見回す工程で右を向くか
 	bool reverseAnim{ false };  ///< 周囲を見回す工程で逆アニメーション中か否か
+
+	bool isStandUpAnimStarted{ false };   ///< 立ち上がる工程のアニメーションが開始されたか
+	bool isStandUpAnimFinished{ false };  ///< 立ち上がる工程のアニメーションが終了したか
+	bool isStandUpStarted{ false };       ///< 立ち上がる工程が開始されたか
 
 	GetUpPhase phase{ 0 };
 };
@@ -107,9 +110,12 @@ struct PlayerGetUp : ObjectBase<PlayerGetUpData>
 	/// @brief 周囲を見回すアニメーションの実行
 	void UpdateLookAround(PlayerData& _playerData);
 
-	/// @brief ゆっくり周囲を見渡すアニメーションの実行
-	void UpdateSlowLookAround(PlayerData& _playerData);
-
 	/// @brief 立ち上がるアニメーションの実行
 	void UpdateStandUp(PlayerData& _playerData);
+
+	/// @brief 立ち上がるアニメーションタイプの制御
+	void UpdateStandUpAnimType(PlayerData& _playerData);
+
+	/// @brief 立ち上がり時のトランスフォーム制御
+	void UpdateStandUpTransform(PlayerData& _playerData);
 };
