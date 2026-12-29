@@ -2,13 +2,20 @@
 #include <Game/Game.h>
 #include <bitset>
 #include <Game/PlayScene/ItemSystem.h>
-#include <Game/UI/ImageObject.h>
+// #include <Game/UI/ImageObject.h>
+#include <Game/UI/ImageRectClipObject.h>
 #include <Game/UI/TextObject.h>
+
+struct Rect
+{
+	Vec2 begin{};
+	Vec2 size{};
+};
 
 struct SlotItemData
 {
 	Component<UITransform> transform{};
-	Component<UIImage> image{};
+	Component<UIImageRectClip> image{};
 	GameObject objItemCount{};
 };
 
@@ -16,7 +23,7 @@ struct SlotItem : ObjectBase<SlotItemData>
 {
 	using ObjectBase<SlotItemData>::ObjectBase;
 	void Reset();
-	void CalculateUIWorld();
+	void CalculateUIWorld(const Vec3& rotate);
 };
 
 struct SlotData
@@ -28,7 +35,7 @@ struct SlotData
 	}
 
 	Component<UITransform> transform{};
-	Component<UIImage> image{};
+	Component<UIImageRectClip> image{};
 	GameObject slotItem{};
 	bool selected{ false };
 	bool unusable{ false };
@@ -37,7 +44,9 @@ struct SlotData
 struct Slot : ObjectBase<SlotData>
 {
 	using ObjectBase<SlotData>::ObjectBase;
-	void CalculateUIWorld();
+	void CalculateUIWorld(const Vec3& rotate);
+	void SetActiveObject(bool _isActive);
+	void SetOrderLayer(int _order);
 };
 struct ItemLane
 {
@@ -54,6 +63,9 @@ struct CarouselHotBarData
 {
 	CarouselHotBarData(GameObject _playerBag);
 	Resource<Texture> slotTexture{ "Image/UI/slot_empty.png" };
+	Resource<Texture> slotTexture2{ "Image/UI/slot_empty_unusable.png" };
+	Resource<Texture> slotTexture3{ "Image/UI/slot_selected.png" };
+	Resource<Texture> slotTexture4{ "Image/UI/mini_map.png" };
 	// ホットスロット移動音
 	Resource<Audio> moveHotbarSlotSE{ "BGM_SE/Move Hotbar Slot.mp3" };
 	std::function<void()> onChangeSelectedItem{ nullptr };
@@ -78,6 +90,28 @@ struct CarouselHotBarData
 	ItemLane usableLane;
 	ItemLane materialLane;
 	LaneType currentLane{ USABLE };
+
+	Vec2 rectClipBegin{};
+	Vec2 rectClipEnd{};
+
+	/// @brief アニメーションに使うスロット
+	GameObject tmp4thSlot{};
+
+	struct SlotLayout
+	{
+		Rect slot{};
+		Rect item{};
+		Rect stackCount{};
+		int stackCountFontSize{};
+	};
+
+	SlotLayout leftSlotLayout{};
+	SlotLayout rightSlotLayout{};
+	SlotLayout centerSlotLayout{};
+	SlotLayout hiddenLeftSlotLayout{};
+	SlotLayout hiddenRightSlotLayout{};
+
+	bool isResetAnimation{ false };
 };
 struct CarouselHotBar : ObjectBase<CarouselHotBarData>
 {
@@ -116,6 +150,13 @@ struct CarouselHotBar : ObjectBase<CarouselHotBarData>
 
 	void UpdateLaneFromPlayerBag();
 
+	void SetSlotLayout(const nlohmann::json& _json, SlotData& _slotData, SlotLayout& _slotLayout);
+	void AnimationSlot(SlotData& _slotData, SlotLayout& _fromSlotLayout, SlotLayout& _toSlotLayout, float _progress);
+
+	void AnimationMoreThan4(float _progress);
+	void AnimationOn3(float _progress);
+	void AnimationOn2(float _progress);
+
 	bool isAnimation{ false };
 	void Animation();
 	void ResetAnimation();
@@ -124,7 +165,7 @@ struct CarouselHotBar : ObjectBase<CarouselHotBarData>
 
 	// アニメーション用
 	int dir{ 0 };
-
+	int baseLayerOrder{ 5 };
 	// スロットの座標、サイズ
 	Vec2 leftSlotBegin{};
 	Vec2 rightSlotBegin{};

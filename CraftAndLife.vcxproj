@@ -776,6 +776,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\Common\Sky\SkyMaterial.h" />
     <ClInclude Include="Source\Game\Common\Stage\BlockType.h" />
     <ClInclude Include="Source\Game\Common\Stage\StageLoader.h" />
+    <ClInclude Include="Source\Game\Common\UIImageRectClipMaterial.h" />
     <ClInclude Include="Source\Game\Component\Tag.h">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
@@ -785,6 +786,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\Component\EffectPlayer\EffectPlayer.h" />
     <ClInclude Include="Source\Game\Component\TransformAnimator.h" />
     <ClInclude Include="Source\Game\Component\UI\UIImageCircle.h" />
+    <ClInclude Include="Source\Game\Component\UI\UIImageRectClip.h" />
     <ClInclude Include="Source\Game\Component\UI\UIWorldBinder.h" />
     <ClInclude Include="Source\Game\LobbyScene\LobbyPlayerRoleSelectButton.h" />
     <ClInclude Include="Source\Game\LobbyScene\LobbyUI.h" />
@@ -1064,6 +1066,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\TitleScene\WordJoinButton.h" />
     <ClInclude Include="Source\Game\Tool\DebugCamera.h" />
     <ClInclude Include="Source\Game\UI\ImageObject.h" />
+    <ClInclude Include="Source\Game\UI\ImageRectClipObject.h" />
     <ClInclude Include="Source\Game\UI\TextObject.h" />
     <ClInclude Include="Source\Game\Utility\Algorithm\TopologicalSort.h" />
     <ClInclude Include="Source\Game\Utility\File\JsonLoader.h" />
@@ -1135,6 +1138,7 @@ pre-commit install</Command>
     <FxCompile Include="Resource\Shader\UI.hlsl" />
     <FxCompile Include="Resource\Shader\UICircleImage.hlsl" />
     <FxCompile Include="Resource\Shader\UIImageCircle.hlsl" />
+    <FxCompile Include="Resource\Shader\UIImageRectClip.hlsl" />
     <FxCompile Include="Resource\Shader\Unlit.hlsl" />
     <FxCompile Include="Resource\Shader\UnlitFbx.hlsl" />
   </ItemGroup>

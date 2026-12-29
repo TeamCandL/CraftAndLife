@@ -243,11 +243,14 @@ void Player::Update()
 			if (hotbar.CanRemoveSelectedItem())
 			{
 				ItemId selectedItemId = hotbar.GetSelectedItemId();
-				hotbar.RemoveSelectedItem();
-				SpawnItem(selectedItemId);
+				if (selectedItemId != EMPTY_ITEM_ID)
+				{
+					hotbar.RemoveSelectedItem();
+					SpawnItem(selectedItemId);
 
-				// アイテムを捨てたときのSE
-				Get<AudioManager>().Play(lostWeaponSE);
+					// アイテムを捨てたときのSE
+					Get<AudioManager>().Play(lostWeaponSE);
+				}
 			}
 		}
 

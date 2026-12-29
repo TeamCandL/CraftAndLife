@@ -55,8 +55,8 @@ namespace
 	}
 	void LerpFontSize(
 	    TextObject& _textObj,
-	    const float _a,
-	    const float _b,
+	    const int _a,
+	    const int _b,
 	    const float _t)
 	{
 		DWRITE_TEXT_ALIGNMENT alignment = _textObj.Data().text.font.Get().pTextFormat->GetTextAlignment();
@@ -68,12 +68,36 @@ namespace
 		Resource<Font> resFont{ config };
 		_textObj.Data().text.font = resFont;
 	}
-	Quaternion quat{};
-	DirectX::XMMATRIX rotMat{};
+	void LerpTransform(
+	    UITransform& _transform,
+	    const Vec2& _beginPos,
+	    const Vec2& _endPos,
+	    const Vec2& _beginSize,
+	    const Vec2& _endSize,
+	    float _t)
+	{
+		Vec2 point          = Lerp(_beginPos, _endPos, _t);
+		Vec2 size           = Lerp(_beginSize, _endSize, _t);
+		_transform.position = point;
+		_transform.scale    = size;
+	};
+	void LerpTransform(
+	    UITransform& _transform,
+	    const Rect& _from,
+	    const Rect& _to,
+	    float _t)
+	{
+		Vec2 point          = Lerp(_from.begin, _to.begin, _t);
+		Vec2 size           = Lerp(_from.size, _to.size, _t);
+		_transform.position = point;
+		_transform.scale    = size;
+	};
 }  // namespace
 
 void CarouselHotBar::Start()
 {
+	rectClipBegin = { 1503.0f, 804.0f };
+	rectClipEnd   = rectClipBegin + Vec2{ 347.0f, 181.0f };
 	std::ifstream i("UI/Carousel.json");
 	nlohmann::json j;
 	i >> j;
@@ -84,26 +108,7 @@ void CarouselHotBar::Start()
 		nlohmann::json center = j["center"]["children"];
 		centerSlot            = GetScene().Instantiate<Slot>(slotTexture);
 		SlotData& slotData    = Get<Slot>(centerSlot).Data();
-		from_json_UITransform(center["slot"], slotData.transform);
-		// 座標とサイズ
-		centerSlotBegin = slotData.transform.position;
-		centerSlotSize  = slotData.transform.scale;
-
-		slotData.slotItem      = GetScene().Instantiate<SlotItem>();
-		SlotItemData& itemData = Get<SlotItem>(slotData.slotItem).Data();
-		from_json_UITransform(center["icon"], itemData.transform);
-		itemData.transform.layerOrder = 5;
-		centerItemBegin               = itemData.transform.position;
-		centerItemSize                = itemData.transform.scale;
-
-		// スタック数
-		itemData.objItemCount                  = GetScene().Instantiate<TextObject>();
-		TextObjectData& itemCountTextData      = Get<TextObject>(itemData.objItemCount).Data();
-		itemCountTextData.transform.layerOrder = 6;
-		from_json(center["stack_count"], itemCountTextData);
-		centerStackCountBegin    = itemCountTextData.transform.position;
-		centerStackCountSize     = itemCountTextData.transform.scale;
-		centerStackCountFontSize = itemCountTextData.text.font.Get().pTextFormat->GetFontSize();
+		SetSlotLayout(center, slotData, centerSlotLayout);
 
 		// ボタン
 		centerSlotButton         = GetScene().Instantiate<ImageObject>("Image/UI/button_rt.png");
@@ -113,28 +118,10 @@ void CarouselHotBar::Start()
 	// 左のスロット
 	{
 		nlohmann::json left = j["left"]["children"];
-		leftSlot            = GetScene().Instantiate<Slot>(slotTexture);
-		SlotData& slotData  = Get<Slot>(leftSlot).Data();
-		from_json_UITransform(left["slot"], slotData.transform);
-		// 座標とサイズ
-		leftSlotBegin = slotData.transform.position;
-		leftSlotSize  = slotData.transform.scale;
-
-		slotData.slotItem      = GetScene().Instantiate<SlotItem>();
-		SlotItemData& itemData = Get<SlotItem>(slotData.slotItem).Data();
-		from_json_UITransform(left["icon"], itemData.transform);
-		itemData.transform.layerOrder = 5;
-		leftItemBegin                 = itemData.transform.position;
-		leftItemSize                  = itemData.transform.scale;
-
-		// スタック数
-		itemData.objItemCount                  = GetScene().Instantiate<TextObject>();
-		TextObjectData& itemCountTextData      = Get<TextObject>(itemData.objItemCount).Data();
-		itemCountTextData.transform.layerOrder = 6;
-		from_json(left["stack_count"], itemCountTextData);
-		leftStackCountBegin            = itemCountTextData.transform.position;
-		leftStackCountSize             = itemCountTextData.transform.scale;
-		leftAndRightStackCountFontSize = itemCountTextData.text.font.Get().pTextFormat->GetFontSize();
+		leftSlot            = GetScene().Instantiate<Slot>(slotTexture2);
+		// leftSlot           = GetScene().Instantiate<Slot>(slotTexture);
+		SlotData& slotData = Get<Slot>(leftSlot).Data();
+		SetSlotLayout(left, slotData, leftSlotLayout);
 
 		// ボタン
 		leftSlotButton           = GetScene().Instantiate<ImageObject>("Image/UI/button_lb.png");
@@ -148,27 +135,10 @@ void CarouselHotBar::Start()
 	// 右のスロット
 	{
 		nlohmann::json right = j["right"]["children"];
-		rightSlot            = GetScene().Instantiate<Slot>(slotTexture);
-		SlotData& slotData   = Get<Slot>(rightSlot).Data();
-		from_json_UITransform(right["slot"], slotData.transform);
-		// 座標とサイズ
-		rightSlotBegin = slotData.transform.position;
-		rightSlotSize  = slotData.transform.scale;
-
-		slotData.slotItem      = GetScene().Instantiate<SlotItem>();
-		SlotItemData& itemData = Get<SlotItem>(slotData.slotItem).Data();
-		from_json_UITransform(right["icon"], itemData.transform);
-		itemData.transform.layerOrder = 5;
-		rightItemBegin                = itemData.transform.position;
-		rightItemSize                 = itemData.transform.scale;
-
-		// スタック数
-		itemData.objItemCount                  = GetScene().Instantiate<TextObject>();
-		TextObjectData& itemCountTextData      = Get<TextObject>(itemData.objItemCount).Data();
-		itemCountTextData.transform.layerOrder = 6;
-		from_json(right["stack_count"], itemCountTextData);
-		rightStackCountBegin = itemCountTextData.transform.position;
-		rightStackCountSize  = itemCountTextData.transform.scale;
+		// rightSlot            = GetScene().Instantiate<Slot>(slotTexture);
+		rightSlot          = GetScene().Instantiate<Slot>(slotTexture3);
+		SlotData& slotData = Get<Slot>(rightSlot).Data();
+		SetSlotLayout(right, slotData, rightSlotLayout);
 
 		// ボタン
 		rightSlotButton          = GetScene().Instantiate<ImageObject>("Image/UI/button_rb.png");
@@ -207,6 +177,53 @@ void CarouselHotBar::Start()
 		ImageObjectData& iconData = Get<ImageObject>(itemThrowIcon).Data();
 		from_json_UITransform(itemThrow["icon"], iconData.transform);
 	}
+
+	{
+		tmp4thSlot         = GetScene().Instantiate<Slot>(slotTexture);
+		SlotData& slotData = Get<Slot>(tmp4thSlot).Data();
+		slotData.slotItem  = GetScene().Instantiate<SlotItem>();
+		// クリップ領域
+		slotData.image.left    = rectClipBegin.x;
+		slotData.image.top     = rectClipBegin.y;
+		slotData.image.right   = rectClipEnd.x;
+		slotData.image.bottom  = rectClipEnd.y;
+		SlotItemData& itemData = Get<SlotItem>(slotData.slotItem).Data();
+		itemData.image.left    = rectClipBegin.x;
+		itemData.image.top     = rectClipBegin.y;
+		itemData.image.right   = rectClipEnd.x;
+		itemData.image.bottom  = rectClipEnd.y;
+		itemData.objItemCount  = GetScene().Instantiate<TextObject>();
+		FontLoadConfig config;
+		config.textAlignment = DWRITE_TEXT_ALIGNMENT_CENTER;
+		config.fontSize      = 24.0f;
+		Resource<ResourceType::Font> font{ config };
+		auto align                                          = font.Get().pTextFormat->GetTextAlignment();
+		Get<TextObject>(slotData.slotItem).Data().text.font = font;
+	}
+	{
+		// アニメーション用のスロット(左)
+		hiddenLeftSlotLayout.stackCount.begin   = { 1457, 933 };
+		hiddenLeftSlotLayout.stackCount.size    = { 33, 33 };
+		hiddenLeftSlotLayout.item.begin         = { 1424, 901 };
+		hiddenLeftSlotLayout.item.size          = { 64, 64 };
+		hiddenLeftSlotLayout.slot.begin         = { 1411, 888 };
+		hiddenLeftSlotLayout.slot.size          = { 90, 90 };
+		hiddenLeftSlotLayout.stackCountFontSize = 24;
+	}
+	{
+		// アニメーション用のスロット(左)
+		hiddenRightSlotLayout.stackCount.begin   = { 1898, 933 };
+		hiddenRightSlotLayout.stackCount.size    = { 33, 33 };
+		hiddenRightSlotLayout.item.begin         = { 1867, 901 };
+		hiddenRightSlotLayout.item.size          = { 64, 64 };
+		hiddenRightSlotLayout.slot.begin         = { 1852, 888 };
+		hiddenRightSlotLayout.slot.size          = { 90, 90 };
+		hiddenRightSlotLayout.stackCountFontSize = 24;
+	}
+	FontLoadConfig config;
+	config.textAlignment = DWRITE_TEXT_ALIGNMENT_CENTER;
+	Resource<ResourceType::Font> font{ config };
+	Get<TextObject>(Get<SlotItem>(Get<Slot>(tmp4thSlot).Data().slotItem).Data().objItemCount).Data().text.font = font;
 }
 
 void CarouselHotBar::Update()
@@ -214,9 +231,8 @@ void CarouselHotBar::Update()
 	UpdateLaneFromPlayerBag();
 	if ((elapsed / duration) >= 1.0f)
 	{
+		isAnimation = false;
 		ResetAnimation();
-		MoveFocusImpl(dir);
-		OnChangedSelectedItem();
 	}
 	UpdateUI();
 
@@ -228,25 +244,25 @@ void CarouselHotBar::Update()
 
 	// スロットの回転
 	Slot& lSlot = Get<Slot>(leftSlot);
-	Get<SlotItem>(lSlot.Data().slotItem).CalculateUIWorld();
-	lSlot.CalculateUIWorld();
+	Get<SlotItem>(lSlot.Data().slotItem).CalculateUIWorld(rotate);
+	lSlot.CalculateUIWorld(rotate);
 
 	Slot& rSlot = Get<Slot>(rightSlot);
-	Get<SlotItem>(rSlot.Data().slotItem).CalculateUIWorld();
-	rSlot.CalculateUIWorld();
+	Get<SlotItem>(rSlot.Data().slotItem).CalculateUIWorld(rotate);
+	rSlot.CalculateUIWorld(rotate);
 
 	Slot& cSlot = Get<Slot>(centerSlot);
-	Get<SlotItem>(cSlot.Data().slotItem).CalculateUIWorld();
-	cSlot.CalculateUIWorld();
+	Get<SlotItem>(cSlot.Data().slotItem).CalculateUIWorld(rotate);
+	cSlot.CalculateUIWorld(rotate);
 
-	static DirectX::XMVECTOR euler{ 0.0f, 0.0f, 0.0f, 0.0f };
+	Slot& tmpSlot = Get<Slot>(tmp4thSlot);
+	Get<SlotItem>(tmpSlot.Data().slotItem).CalculateUIWorld(rotate);
+	tmpSlot.CalculateUIWorld(rotate);
+
 	if (Get<InputSystem>().GetKey(KeyCode::M))
 	{
-		float x = DirectX::XMVectorGetX(euler);
-		x += 0.1f;
-		euler = DirectX::XMVectorSetX(euler, x);
+		rotate.x -= 0.1f;
 	}
-	quat = Quaternion::FromEuler(euler);
 }
 
 void CarouselHotBar::UpdateSlot()
@@ -258,8 +274,7 @@ void CarouselHotBar::UpdateSlot()
 		if (Get<InputSystem>().GetKeyDown(KeyCode::I) || uiInput->IsMovedLeftTab())
 		{
 			isAnimation = true;
-			ResetAnimation();
-			dir = -1;
+			dir         = 1;
 			//  SEを再生
 			Get<AudioManager>().Play(moveHotbarSlotSE);
 
@@ -268,8 +283,7 @@ void CarouselHotBar::UpdateSlot()
 		if (Get<InputSystem>().GetKeyDown(KeyCode::O) || uiInput->IsMovedRightTab())
 		{
 			isAnimation = true;
-			ResetAnimation();
-			dir = 1;
+			dir         = -1;
 			//  SEを再生
 			Get<AudioManager>().Play(moveHotbarSlotSE);
 			OnChangedSelectedItem();
@@ -315,12 +329,11 @@ void CarouselHotBar::UpdateUI()
 		Get<SlotItem>(Get<Slot>(centerSlot).Data().slotItem).Reset();
 
 		// 左のスロット 非表示
-		Get<Slot>(leftSlot).SetActive(false);
-		Get<SlotItem>(Get<Slot>(leftSlot).Data().slotItem).Reset();
+		Get<Slot>(leftSlot).SetActiveObject(false);
 
 		// 右のスロット 非表示
-		Get<Slot>(rightSlot).SetActive(false);
-		Get<SlotItem>(Get<Slot>(rightSlot).Data().slotItem).Reset();
+		Get<Slot>(rightSlot).SetActiveObject(false);
+
 		return;
 	}
 	// アイテム数が1
@@ -330,12 +343,10 @@ void CarouselHotBar::UpdateUI()
 		ActiveSlot(lane, centerSlot, 0);
 
 		// 左のスロット 非表示
-		Get<Slot>(leftSlot).SetActive(false);
-		Get<SlotItem>(Get<Slot>(leftSlot).Data().slotItem).Reset();
+		Get<Slot>(leftSlot).SetActiveObject(false);
 
 		// 右のスロット 非表示
-		Get<Slot>(rightSlot).SetActive(false);
-		Get<SlotItem>(Get<Slot>(rightSlot).Data().slotItem).Reset();
+		Get<Slot>(rightSlot).SetActiveObject(false);
 	}
 	// アイテム数が2
 	else if (lane.lane.size() == 2)
@@ -346,20 +357,18 @@ void CarouselHotBar::UpdateUI()
 		if (idx == 0)
 		{
 			// 左のスロット 非表示
-			Get<Slot>(leftSlot).SetActive(false);
-			Get<SlotItem>(Get<Slot>(leftSlot).Data().slotItem).Reset();
+			Get<Slot>(leftSlot).SetActiveObject(false);
 
 			// 右のスロット 表示
 			ActiveSlot(lane, rightSlot, 1);
 		}
 		if (idx == 1)
 		{
-			// 左のスロット 非表示
+			// 左のスロット 表示
 			ActiveSlot(lane, leftSlot, -1);
 
-			// 右のスロット 表示
-			Get<Slot>(rightSlot).SetActive(false);
-			Get<SlotItem>(Get<Slot>(rightSlot).Data().slotItem).Reset();
+			// 右のスロット 非表示
+			Get<Slot>(rightSlot).SetActiveObject(false);
 		}
 	}
 	// アイテム数が3以上
@@ -369,6 +378,21 @@ void CarouselHotBar::UpdateUI()
 		ActiveSlot(lane, centerSlot, 0);
 		ActiveSlot(lane, leftSlot, -1);
 		ActiveSlot(lane, rightSlot, 1);
+		if (lane.lane.size() >= 4)
+		{
+			if (dir == 1)
+			{
+				ActiveSlot(lane, tmp4thSlot, -2);
+			}
+			else if (dir == -1)
+			{
+				ActiveSlot(lane, tmp4thSlot, 2);
+			}
+			// Get<TextObject>(Get<SlotItem>(Get<Slot>(tmp4thSlot).Data().slotItem).Data().objItemCount).SetActive(false);
+			Get<TextObject>(Get<SlotItem>(Get<Slot>(tmp4thSlot).Data().slotItem).Data().objItemCount)
+			    .Data()
+			    .text.content = "";
+		}
 	}
 }
 
@@ -503,7 +527,7 @@ void CarouselHotBar::ActiveSlot(
     GameObject _slot,
     int _dir)
 {
-	Get<Slot>(_slot).SetActive(true);
+	Get<Slot>(_slot).SetActiveObject(true);
 	size_t laneIdx     = GetSlotIndex(_lane, _dir);
 	ItemStack stack    = _lane.lane[laneIdx];
 	SlotData& slotData = Get<Slot>(_slot).Data();
@@ -516,13 +540,7 @@ void CarouselHotBar::ActiveSlot(
 	// スロットのアイテム数のテキスト
 	std::string itemCountStr = "";
 	ItemType type            = Get<ItemSystem>().GetInfo(stack.id)._type;
-	if (Get<InputSystem>().GetKeyDown(KeyCode::P))
-	{
-		FontLoadConfig config;
-		config.fontSize = 72;
-		Resource<Font> resf{ config };
-		itemCountData.text.font = resf;
-	}
+
 	if (CannotStack(type) == false && stack.id != EMPTY_ITEM_ID)
 	{
 		itemCountStr = std::to_string(stack.count);
@@ -568,27 +586,92 @@ void CarouselHotBar::UpdateLaneFromPlayerBag()
 	}
 }
 
-void CarouselHotBar::Animation()
+void CarouselHotBar::SetSlotLayout(
+    const nlohmann::json& _json,
+    SlotData& _slotData,
+    SlotLayout& _slotLayout)
 {
-	const float PROGRESS = elapsed / duration;
-	auto& collection     = GetScene().RefGameObjectCollection();
-	if (PROGRESS >= 1.0f)
+	from_json_UITransform(_json["slot"], _slotData.transform);
+	// 座標とサイズ
+	_slotLayout.slot.begin = _slotData.transform.position;
+	_slotLayout.slot.size  = _slotData.transform.scale;
+	// クリップ領域
+	_slotData.image.left   = rectClipBegin.x;
+	_slotData.image.top    = rectClipBegin.y;
+	_slotData.image.right  = rectClipEnd.x;
+	_slotData.image.bottom = rectClipEnd.y;
+
+	_slotData.slotItem     = GetScene().Instantiate<SlotItem>();
+	SlotItemData& itemData = Get<SlotItem>(_slotData.slotItem).Data();
+	from_json_UITransform(_json["icon"], itemData.transform);
+	itemData.transform.layerOrder = 5;
+	_slotLayout.item.begin        = itemData.transform.position;
+	_slotLayout.item.size         = itemData.transform.scale;
+	// クリップ領域
+	itemData.image.left   = rectClipBegin.x;
+	itemData.image.top    = rectClipBegin.y;
+	itemData.image.right  = rectClipEnd.x;
+	itemData.image.bottom = rectClipEnd.y;
+
+	// スタック数
+	itemData.objItemCount                  = GetScene().Instantiate<TextObject>();
+	TextObjectData& itemCountTextData      = Get<TextObject>(itemData.objItemCount).Data();
+	itemCountTextData.transform.layerOrder = 6;
+	from_json(_json["stack_count"], itemCountTextData);
+	_slotLayout.stackCount.begin   = itemCountTextData.transform.position;
+	_slotLayout.stackCount.size    = itemCountTextData.transform.scale;
+	_slotLayout.stackCountFontSize = static_cast<int>(itemCountTextData.text.font.Get().pTextFormat->GetFontSize());
+}
+
+void CarouselHotBar::AnimationSlot(
+    SlotData& _slotData,
+    SlotLayout& _fromSlotLayout,
+    SlotLayout& _toSlotLayout,
+    float _progress)
+{
+	// スロット
+	SlotLayout& a = _fromSlotLayout;
+	SlotLayout& b = _toSlotLayout;
+	LerpTransform(_slotData.transform, a.slot, b.slot, _progress);
+
+	SlotItemData& itemData = Get<SlotItem>(_slotData.slotItem).Data();
+	// アイテム画像
+	LerpTransform(itemData.transform, a.item, b.item, _progress);
+
+	TextObject& txtObj = Get<TextObject>(itemData.objItemCount);
+	// スタック数
+	LerpTransform(txtObj.Data().transform, a.stackCount, b.stackCount, _progress);
+
+	// スタック数のフォントサイズ
+	LerpFontSize(txtObj, a.stackCountFontSize, b.stackCountFontSize, _progress);
+}
+
+void CarouselHotBar::AnimationMoreThan4(
+    float _progress)
+{
+	auto& lane = GetLane();
+	if (_progress >= 1.0f)
 	{
+		// ResetAnimation();
 		isAnimation = false;
+		if (lane.lane.size() > 3)
+		{
+			if (dir == 1)
+			{
+				GameObject tmp = rightSlot;
+				rightSlot      = tmp4thSlot;
+				tmp4thSlot     = tmp;
+			}
+			else if (dir == -1)
+			{
+				GameObject tmp = leftSlot;
+				leftSlot       = tmp4thSlot;
+				tmp4thSlot     = tmp;
+			}
+		}
 		return;
 	}
-	auto lerpTransform = [](UITransform& _transform,
-	                        const Vec2& _beginPos,
-	                        const Vec2& _endPos,
-	                        const Vec2& _beginSize,
-	                        const Vec2& _endSize,
-	                        float _t)
-	{
-		Vec2 point          = Lerp(_beginPos, _endPos, _t);
-		Vec2 size           = Lerp(_beginSize, _endSize, _t);
-		_transform.position = point;
-		_transform.scale    = size;
-	};
+
 	// 右方向
 	// ・左スロット:   左→まんなか　
 	// ・真ん中スロット まんなか→右
@@ -598,93 +681,26 @@ void CarouselHotBar::Animation()
 		{
 			// 左スロット
 			SlotData& leftSlotData = Get<Slot>(leftSlot).Data();
-			lerpTransform(
-			    leftSlotData.transform,
-			    leftSlotBegin,
-			    centerSlotBegin,
-			    leftSlotSize,
-			    centerSlotSize,
-			    PROGRESS);
-
-			// アイテム画像
-			SlotItemData& itemData = Get<SlotItem>(leftSlotData.slotItem).Data();
-			lerpTransform(itemData.transform, leftItemBegin, centerItemBegin, leftItemSize, centerItemSize, PROGRESS);
-
-			// スタック数
-			UITransform& itemCountTransform = Get<TextObject>(itemData.objItemCount).Data().transform;
-			lerpTransform(
-			    itemCountTransform,
-			    leftStackCountBegin,
-			    centerStackCountBegin,
-			    leftStackCountSize,
-			    centerStackCountSize,
-			    PROGRESS);
-
-			// スタック数のフォントサイズ
-			LerpFontSize(
-			    Get<TextObject>(itemData.objItemCount),
-			    leftAndRightStackCountFontSize,
-			    centerStackCountFontSize,
-			    PROGRESS);
+			AnimationSlot(leftSlotData, leftSlotLayout, centerSlotLayout, _progress);
+			Get<TextObject>(Get<SlotItem>(leftSlotData.slotItem).Data().objItemCount).SetActive(false);
 		}
 		{
 			// 真ん中スロット
 			SlotData& centerSlotData = Get<Slot>(centerSlot).Data();
-			lerpTransform(
-			    centerSlotData.transform,
-			    centerSlotBegin,
-			    rightSlotBegin,
-			    centerSlotSize,
-			    rightSlotSize,
-			    PROGRESS);
-			// 座標
-
-			// アイテム画像
-			SlotItemData& itemData = Get<SlotItem>(centerSlotData.slotItem).Data();
-			lerpTransform(itemData.transform, centerItemBegin, rightItemBegin, centerItemSize, rightItemSize, PROGRESS);
-
-			// スタック数
-			UITransform& itemCountTransform = Get<TextObject>(itemData.objItemCount).Data().transform;
-			lerpTransform(
-			    itemCountTransform,
-			    centerStackCountBegin,
-			    rightStackCountBegin,
-			    centerStackCountSize,
-			    rightStackCountSize,
-			    PROGRESS);
-
-			// スタック数のフォントサイズ
-			LerpFontSize(
-			    Get<TextObject>(itemData.objItemCount),
-			    centerStackCountFontSize,
-			    leftAndRightStackCountFontSize,
-			    PROGRESS);
+			AnimationSlot(centerSlotData, centerSlotLayout, rightSlotLayout, _progress);
+			Get<TextObject>(Get<SlotItem>(centerSlotData.slotItem).Data().objItemCount).SetActive(false);
 		}
 		{
 			// 右スロット
 			SlotData& rightSlotData = Get<Slot>(rightSlot).Data();
-			lerpTransform(
-			    rightSlotData.transform,
-			    rightSlotBegin,
-			    leftSlotBegin,
-			    rightSlotSize,
-			    leftSlotSize,
-			    PROGRESS);
-			// アイテム画像
-			SlotItemData& itemData = Get<SlotItem>(rightSlotData.slotItem).Data();
-			lerpTransform(itemData.transform, rightItemBegin, leftItemBegin, rightItemSize, leftItemSize, PROGRESS);
-
-			// スタック数
-			UITransform& itemCountTransform = Get<TextObject>(itemData.objItemCount).Data().transform;
-			lerpTransform(
-			    itemCountTransform,
-			    rightStackCountBegin,
-			    leftStackCountBegin,
-			    rightStackCountSize,
-			    leftStackCountSize,
-			    PROGRESS);
-
-			// 左右スロットの移動なので、フォントサイズの変化は無し
+			AnimationSlot(rightSlotData, rightSlotLayout, hiddenRightSlotLayout, _progress);
+			Get<TextObject>(Get<SlotItem>(rightSlotData.slotItem).Data().objItemCount).SetActive(false);
+		}
+		{
+			// 矩形外から出てくるスロット
+			SlotData& hiddenLeftSlotData = Get<Slot>(tmp4thSlot).Data();
+			AnimationSlot(hiddenLeftSlotData, hiddenLeftSlotLayout, leftSlotLayout, _progress);
+			Get<TextObject>(Get<SlotItem>(hiddenLeftSlotData.slotItem).Data().objItemCount).SetActive(false);
 		}
 	}
 
@@ -697,87 +713,181 @@ void CarouselHotBar::Animation()
 		{
 			// 真ん中スロット
 			SlotData& centerSlotData = Get<Slot>(centerSlot).Data();
-			lerpTransform(
-			    centerSlotData.transform,
-			    centerSlotBegin,
-			    leftSlotBegin,
-			    centerSlotSize,
-			    leftSlotSize,
-			    PROGRESS);
-
-			// アイテム画像
-			SlotItemData& itemData = Get<SlotItem>(centerSlotData.slotItem).Data();
-			lerpTransform(itemData.transform, centerItemBegin, leftItemBegin, centerItemSize, leftItemSize, PROGRESS);
-
-			// スタック数
-			UITransform& itemCountTransform = Get<TextObject>(itemData.objItemCount).Data().transform;
-			lerpTransform(
-			    itemCountTransform,
-			    centerStackCountBegin,
-			    leftStackCountBegin,
-			    centerStackCountSize,
-			    leftStackCountSize,
-			    PROGRESS);
-
-			// スタック数のフォントサイズ
-			LerpFontSize(
-			    Get<TextObject>(itemData.objItemCount),
-			    centerStackCountFontSize,
-			    leftAndRightStackCountFontSize,
-			    PROGRESS);
+			AnimationSlot(centerSlotData, centerSlotLayout, leftSlotLayout, _progress);
+			Get<TextObject>(Get<SlotItem>(centerSlotData.slotItem).Data().objItemCount).SetActive(false);
 		}
 		{
 			// 右スロット
 			SlotData& rightSlotData = Get<Slot>(rightSlot).Data();
-
-			lerpTransform(
-			    rightSlotData.transform,
-			    rightSlotBegin,
-			    centerSlotBegin,
-			    rightSlotSize,
-			    centerSlotSize,
-			    PROGRESS);
-			// アイテム画像
-			SlotItemData& itemData = Get<SlotItem>(rightSlotData.slotItem).Data();
-			lerpTransform(itemData.transform, rightItemBegin, centerItemBegin, rightItemSize, centerItemSize, PROGRESS);
-
-			// スタック数
-			UITransform& itemCountTransform = Get<TextObject>(itemData.objItemCount).Data().transform;
-			lerpTransform(
-			    itemCountTransform,
-			    rightStackCountBegin,
-			    centerStackCountBegin,
-			    rightStackCountSize,
-			    centerStackCountSize,
-			    PROGRESS);
-
-			// スタック数のフォントサイズ
-			LerpFontSize(
-			    Get<TextObject>(itemData.objItemCount),
-			    leftAndRightStackCountFontSize,
-			    centerStackCountFontSize,
-			    PROGRESS);
+			AnimationSlot(rightSlotData, rightSlotLayout, centerSlotLayout, _progress);
+			Get<TextObject>(Get<SlotItem>(rightSlotData.slotItem).Data().objItemCount).SetActive(false);
 		}
 		{
 			// 左スロット
 			SlotData& leftSlotData = Get<Slot>(leftSlot).Data();
-			lerpTransform(leftSlotData.transform, leftSlotBegin, rightSlotBegin, leftSlotSize, rightSlotSize, PROGRESS);
-			// アイテム画像
-			SlotItemData& itemData = Get<SlotItem>(leftSlotData.slotItem).Data();
-			lerpTransform(itemData.transform, leftItemBegin, rightItemBegin, leftItemSize, rightItemSize, PROGRESS);
-
-			// スタック数
-			UITransform& itemCountTransform = Get<TextObject>(itemData.objItemCount).Data().transform;
-			lerpTransform(
-			    itemCountTransform,
-			    leftStackCountBegin,
-			    rightStackCountBegin,
-			    leftStackCountSize,
-			    rightStackCountSize,
-			    PROGRESS);
-
-			// 左右スロットの移動なので、フォントサイズの変化は無し
+			AnimationSlot(leftSlotData, leftSlotLayout, hiddenLeftSlotLayout, _progress);
+			Get<TextObject>(Get<SlotItem>(leftSlotData.slotItem).Data().objItemCount).SetActive(false);
 		}
+		{
+			// 矩形外から出てくるスロット
+			SlotData& hiddenRightSlotData = Get<Slot>(tmp4thSlot).Data();
+			AnimationSlot(hiddenRightSlotData, hiddenRightSlotLayout, rightSlotLayout, _progress);
+			Get<TextObject>(Get<SlotItem>(hiddenRightSlotData.slotItem).Data().objItemCount).SetActive(false);
+		}
+	}
+}
+
+void CarouselHotBar::AnimationOn3(
+    float _progress)
+{
+	if (_progress >= 1.0f)
+	{
+		isAnimation = false;
+		Get<Slot>(leftSlot).SetOrderLayer(baseLayerOrder);
+		Get<Slot>(rightSlot).SetOrderLayer(baseLayerOrder);
+		Get<Slot>(centerSlot).SetOrderLayer(baseLayerOrder);
+
+		return;
+	}
+	// 右方向
+	// ・左スロット:   左→真ん中
+	// ・真ん中スロット 真ん中→右
+	// ・右スロット :   右→左
+	if (dir == 1)
+	{
+		{
+			// 左スロット
+			SlotData& leftSlotData = Get<Slot>(leftSlot).Data();
+			AnimationSlot(leftSlotData, leftSlotLayout, centerSlotLayout, _progress);
+			Get<Slot>(leftSlot).SetOrderLayer(baseLayerOrder + 1);
+		}
+		{
+			// 真ん中スロット
+			SlotData& centerSlotData = Get<Slot>(centerSlot).Data();
+			AnimationSlot(centerSlotData, centerSlotLayout, rightSlotLayout, _progress);
+			Get<Slot>(centerSlot).SetOrderLayer(baseLayerOrder + 1);
+		}
+		{
+			// 右スロット
+			SlotData& rightSlotData = Get<Slot>(rightSlot).Data();
+			AnimationSlot(rightSlotData, rightSlotLayout, leftSlotLayout, _progress);
+			Get<Slot>(rightSlot).SetOrderLayer(baseLayerOrder);
+		}
+	}
+
+	// 左方向
+	// ・左スロット : 左→？
+	// ・真ん中スロット : まんなか→左
+	// ・右スロット : 右→まんなか
+	if (dir == -1)
+	{
+		{
+			// 真ん中スロット
+			SlotData& centerSlotData = Get<Slot>(centerSlot).Data();
+			AnimationSlot(centerSlotData, centerSlotLayout, leftSlotLayout, _progress);
+			Get<Slot>(centerSlot).SetOrderLayer(baseLayerOrder + 1);
+		}
+		{
+			// 右スロット
+			SlotData& rightSlotData = Get<Slot>(rightSlot).Data();
+			AnimationSlot(rightSlotData, rightSlotLayout, centerSlotLayout, _progress);
+			Get<Slot>(rightSlot).SetOrderLayer(baseLayerOrder + 1);
+		}
+		{
+			// 左スロット
+			SlotData& leftSlotData = Get<Slot>(leftSlot).Data();
+			AnimationSlot(leftSlotData, leftSlotLayout, rightSlotLayout, _progress);
+			Get<Slot>(leftSlot).SetOrderLayer(baseLayerOrder);
+		}
+	}
+}
+
+void CarouselHotBar::AnimationOn2(
+    float _progress)
+{
+	auto& lane = GetLane();
+	int idx    = lane.idx;
+	if (_progress >= 1.0f)
+	{
+		isAnimation = false;
+		if (idx == 0)
+		{
+			GameObject tmp = leftSlot;
+			leftSlot       = centerSlot;
+			centerSlot     = tmp;
+
+			tmp        = rightSlot;
+			rightSlot  = centerSlot;
+			centerSlot = tmp;
+		}
+		else if (idx == 1)
+		{
+			GameObject tmp = rightSlot;
+			rightSlot      = centerSlot;
+			centerSlot     = tmp;
+
+			tmp        = leftSlot;
+			leftSlot   = centerSlot;
+			centerSlot = tmp;
+		}
+		return;
+	}
+
+	// 真ん中、右のスロットの場合
+	if (idx == 0)
+	{
+		// 位置を左にずらす
+		{
+			// 真ん中→左スロット
+			SlotData& centerSlotData = Get<Slot>(centerSlot).Data();
+			AnimationSlot(centerSlotData, centerSlotLayout, leftSlotLayout, _progress);
+		}
+		{
+			// 右→真ん中スロット
+			SlotData& rightSlotData = Get<Slot>(rightSlot).Data();
+			AnimationSlot(rightSlotData, rightSlotLayout, centerSlotLayout, _progress);
+		}
+	}
+	// 真ん中、左のスロットの場合
+	else if (idx == 1)
+	{
+		// 位置を右にずらす
+		{
+			// 真ん中→右スロット
+			SlotData& centerSlotData = Get<Slot>(centerSlot).Data();
+			AnimationSlot(centerSlotData, centerSlotLayout, rightSlotLayout, _progress);
+		}
+		{
+			// 左→真ん中スロット
+			SlotData& leftSlotData = Get<Slot>(leftSlot).Data();
+			AnimationSlot(leftSlotData, leftSlotLayout, centerSlotLayout, _progress);
+		}
+	}
+}
+void CarouselHotBar::Animation()
+{
+	const float PROGRESS = elapsed / duration;
+	auto& collection     = GetScene().RefGameObjectCollection();
+	auto& lane           = GetLane();
+
+	// 4つ以上
+	if (lane.lane.size() >= 4)
+	{
+		AnimationMoreThan4(PROGRESS);
+	}
+	// 3つ
+	else if (lane.lane.size() == 3)
+	{
+		AnimationOn3(PROGRESS);
+	}
+	// 2つ
+	else if (lane.lane.size() == 2)
+	{
+		AnimationOn2(PROGRESS);
+	}
+	else
+	{
+		elapsed = duration;
 	}
 }
 
@@ -785,6 +895,8 @@ void CarouselHotBar::ResetAnimation()
 {
 	elapsed = 0.0f;
 	Animation();
+	MoveFocusImpl(dir);
+	OnChangedSelectedItem();
 }
 
 void SlotItem::Reset()
@@ -809,19 +921,44 @@ ItemId ItemLane::GetSelectedItemId()
 	return selectedId;
 }
 
-void SlotItem::CalculateUIWorld()
+void SlotItem::CalculateUIWorld(
+    const Vec3& rotate)
 {
 	using namespace DirectX;
-	XMMatrixRotationRollPitchYaw(rotate.x, rotate.y, rotate.z);
-	auto mat          = DirectX::XMMatrixRotationQuaternion(quat);
+	auto rotMat       = XMMatrixRotationRollPitchYaw(rotate.x, rotate.y, rotate.z);
 	transform.uiWorld = transform.uiLocal =
-	    XMMatrixIdentity() * DirectX::XMMatrixScaling(transform.scale.x, transform.scale.y, 1.0f) * mat *
+	    XMMatrixIdentity() * DirectX::XMMatrixScaling(transform.scale.x, transform.scale.y, 1.0f) * rotMat *
 	    DirectX::XMMatrixTranslation(transform.position.x, transform.position.y, 0.0f);
 }
-void Slot::CalculateUIWorld()
+void Slot::CalculateUIWorld(
+    const Vec3& rotate)
 {
 	using namespace DirectX;
+	auto rotMat = XMMatrixRotationRollPitchYaw(rotate.x, rotate.y, rotate.z);
+
 	transform.uiWorld = transform.uiLocal =
-	    XMMatrixIdentity() * DirectX::XMMatrixScaling(transform.scale.x, transform.scale.y, 1.0f) *
+	    XMMatrixIdentity() * DirectX::XMMatrixScaling(transform.scale.x, transform.scale.y, 1.0f) * rotMat *
 	    DirectX::XMMatrixTranslation(transform.position.x, transform.position.y, 0.0f);
+}
+
+void Slot::SetActiveObject(
+    bool _isActive)
+{
+	SetActive(_isActive);
+	if (_isActive == false)
+	{
+		Get<SlotItem>(slotItem).Reset();
+	}
+	SlotItemData& itemData = Get<SlotItem>(slotItem).Data();
+	Get<SlotItem>(slotItem).SetActive(_isActive);
+	Get<TextObject>(itemData.objItemCount).SetActive(_isActive);
+}
+
+void Slot::SetOrderLayer(
+    int _order)
+{
+	transform.layerOrder                                               = _order;
+	SlotItemData& itemData                                             = Get<SlotItem>(slotItem).Data();
+	itemData.transform.layerOrder                                      = _order;
+	Get<TextObject>(itemData.objItemCount).Data().transform.layerOrder = _order;
 }
