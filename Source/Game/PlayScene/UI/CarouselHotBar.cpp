@@ -263,6 +263,20 @@ void CarouselHotBar::Update()
 	{
 		rotate.x -= 0.1f;
 	}
+	ImGui::Begin("slot");
+	ImGui::Text(
+	    "left x:%f,y:%f",
+	    Get<Slot>(leftSlot).Data().transform.position.x,
+	    Get<Slot>(leftSlot).Data().transform.position.y);
+	ImGui::Text(
+	    "center x:%f,y:%f",
+	    Get<Slot>(centerSlot).Data().transform.position.x,
+	    Get<Slot>(centerSlot).Data().transform.position.y);
+	ImGui::Text(
+	    "right x:%f,y:%f",
+	    Get<Slot>(rightSlot).Data().transform.position.x,
+	    Get<Slot>(rightSlot).Data().transform.position.y);
+	ImGui::End();
 }
 
 void CarouselHotBar::UpdateSlot()
@@ -289,7 +303,7 @@ void CarouselHotBar::UpdateSlot()
 			OnChangedSelectedItem();
 		}
 		// レーン切り替え
-		if (Get<InputSystem>().GetKeyDown(KeyCode::L))
+		if (Get<InputSystem>().GetKeyDown(KeyCode::L) || Get<AbstructInputSystem>().GetPlayerInput()->IsMessageBegin())
 		{
 			isAnimation             = true;
 			isChangeLane            = true;
@@ -818,31 +832,17 @@ void CarouselHotBar::AnimationOn2(
 	if (idx == 0)
 	{
 		// 位置を左にずらす
-		{
-			// 真ん中→左スロット
-			SlotData& centerSlotData = Get<Slot>(centerSlot).Data();
-			AnimationSlot(centerSlotData, centerSlotLayout, leftSlotLayout, _progress);
-		}
-		{
-			// 右→真ん中スロット
-			SlotData& rightSlotData = Get<Slot>(rightSlot).Data();
-			AnimationSlot(rightSlotData, rightSlotLayout, centerSlotLayout, _progress);
-		}
+		dir = -1;
+		// 動きは三つの時と一緒
+		AnimationOn3(_progress);
 	}
 	// 真ん中、左のスロットの場合
 	else if (idx == 1)
 	{
 		// 位置を右にずらす
-		{
-			// 真ん中→右スロット
-			SlotData& centerSlotData = Get<Slot>(centerSlot).Data();
-			AnimationSlot(centerSlotData, centerSlotLayout, rightSlotLayout, _progress);
-		}
-		{
-			// 左→真ん中スロット
-			SlotData& leftSlotData = Get<Slot>(leftSlot).Data();
-			AnimationSlot(leftSlotData, leftSlotLayout, centerSlotLayout, _progress);
-		}
+		dir = 1;
+		// 動きは三つの時と一緒
+		AnimationOn3(_progress);
 	}
 }
 void CarouselHotBar::AnimationLane(

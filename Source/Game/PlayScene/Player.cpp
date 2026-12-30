@@ -281,7 +281,7 @@ void Player::Update()
 		Respawn(maxHP);
 	}
 
-	UpdateGiftRequestSelector();
+	// UpdateGiftRequestSelector();
 
 	if (!objJobController.IsEmpty())
 	{
@@ -846,10 +846,10 @@ void Player::UpdatePickNearestItem()
 	}
 	GameObject objPick = Get<EntitySystem>().PickNearest(transform.position, entityPickupRadius);
 
-	if (!objPick.IsEmpty() && IsShownGiftRequestSelector())
-	{
-		ShowGiftRequestSelector();
-	}
+	// if (!objPick.IsEmpty() && IsShownGiftRequestSelector())
+	//{
+	//	ShowGiftRequestSelector();
+	// }
 }
 
 void Player::TryAddItem(

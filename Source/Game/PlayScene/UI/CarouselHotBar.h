@@ -178,7 +178,7 @@ struct CarouselHotBar : ObjectBase<CarouselHotBarData>
 	void Animation();
 	void ResetAnimation();
 	float elapsed{ 0.0f };
-	float duration{ 0.5f };
+	float duration{ 0.2f };
 
 	// アニメーション用
 	int dir{ 0 };
