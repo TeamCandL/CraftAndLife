@@ -118,8 +118,8 @@ void CarouselHotBar::Start()
 	// 左のスロット
 	{
 		nlohmann::json left = j["left"]["children"];
-		leftSlot            = GetScene().Instantiate<Slot>(slotTexture2);
-		// leftSlot           = GetScene().Instantiate<Slot>(slotTexture);
+		// leftSlot            = GetScene().Instantiate<Slot>(slotTexture2);
+		leftSlot           = GetScene().Instantiate<Slot>(slotTexture);
 		SlotData& slotData = Get<Slot>(leftSlot).Data();
 		SetSlotLayout(left, slotData, leftSlotLayout);
 
@@ -135,8 +135,8 @@ void CarouselHotBar::Start()
 	// 右のスロット
 	{
 		nlohmann::json right = j["right"]["children"];
-		// rightSlot            = GetScene().Instantiate<Slot>(slotTexture);
-		rightSlot          = GetScene().Instantiate<Slot>(slotTexture3);
+		rightSlot            = GetScene().Instantiate<Slot>(slotTexture);
+		// rightSlot          = GetScene().Instantiate<Slot>(slotTexture3);
 		SlotData& slotData = Get<Slot>(rightSlot).Data();
 		SetSlotLayout(right, slotData, rightSlotLayout);
 
@@ -291,29 +291,10 @@ void CarouselHotBar::UpdateSlot()
 		// レーン切り替え
 		if (Get<InputSystem>().GetKeyDown(KeyCode::L))
 		{
-			auto& prevLane = GetLane();
-
-			ItemId prevId = prevLane.GetSelectedItemId();
-			if (currentLane == USABLE)
-			{
-				currentLane       = MATERIAL;
-				materialLane.lane = Get<PlayerBag>(playerBag).GetMaterialItemStacks();
-			}
-			else
-			{
-				currentLane     = USABLE;
-				usableLane.lane = Get<PlayerBag>(playerBag).GetUsableItemStacks();
-			}
-
-			auto& currLane = GetLane();
-			ItemId currId  = currLane.GetSelectedItemId();
-
-			if (prevId != currId)
-			{
-				OnChangedSelectedItem();
-			}
-
-			Get<AudioManager>().Play(moveHotbarSlotSE);
+			isAnimation             = true;
+			isChangeLane            = true;
+			isAnimatingIncomingLane = false;
+			OnChangedSelectedItem();
 		}
 	}
 }
@@ -864,14 +845,89 @@ void CarouselHotBar::AnimationOn2(
 		}
 	}
 }
+void CarouselHotBar::AnimationLane(
+    float _progress)
+{
+	// レーン切り替え中はテキスト非表示
+	Get<Slot>(leftSlot).GetTextObject().SetActive(false);
+	Get<Slot>(centerSlot).GetTextObject().SetActive(false);
+	Get<Slot>(rightSlot).GetTextObject().SetActive(false);
+	// 新たなスロットに切り替え中
+	if (isAnimatingIncomingLane)
+	{
+		// 切り替え完了
+		if (_progress >= 1.0f)
+		{
+			// アニメーション終了
+			isChangeLane            = false;
+			isAnimation             = false;
+			isAnimatingIncomingLane = false;
+			elapsed                 = 0.0f;
+			// テキストを表示
+			Get<Slot>(leftSlot).GetTextObject().SetActive(true);
+			Get<Slot>(centerSlot).GetTextObject().SetActive(true);
+			Get<Slot>(rightSlot).GetTextObject().SetActive(true);
+			OnChangedSelectedItem();
+			return;
+		}
+		// 回転を更新
+		float rotateDeg = Mathf::Lerp(incomingLaneStartAngleDeg, frontFacingAngleDeg, _progress);
+		rotate.x        = DirectX::XMConvertToRadians(rotateDeg);
+	}
+	// 切り替え前のスロット回転
+	else
+	{
+		// 切り替え完了
+		if (_progress >= 1.0f)
+		{
+			isAnimatingIncomingLane = true;
+			elapsed                 = 0.0f;
+			ChangeLane();
+			return;
+		}
+		float rotateDeg = Mathf::Lerp(frontFacingAngleDeg, outgoingLaneEndAngleDeg, _progress);
+		rotate.x        = DirectX::XMConvertToRadians(rotateDeg);
+	}
+}
+void CarouselHotBar::ChangeLane()
+{
+	auto& prevLane = GetLane();
+
+	ItemId prevId = prevLane.GetSelectedItemId();
+	if (currentLane == USABLE)
+	{
+		currentLane       = MATERIAL;
+		materialLane.lane = Get<PlayerBag>(playerBag).GetMaterialItemStacks();
+	}
+	else
+	{
+		currentLane     = USABLE;
+		usableLane.lane = Get<PlayerBag>(playerBag).GetUsableItemStacks();
+	}
+
+	auto& currLane = GetLane();
+	ItemId currId  = currLane.GetSelectedItemId();
+
+	if (prevId != currId)
+	{
+		OnChangedSelectedItem();
+	}
+
+	Get<AudioManager>().Play(moveHotbarSlotSE);
+}
 void CarouselHotBar::Animation()
 {
 	const float PROGRESS = elapsed / duration;
 	auto& collection     = GetScene().RefGameObjectCollection();
 	auto& lane           = GetLane();
 
+	// レーン切り替え中
+	if (isChangeLane)
+	{
+		AnimationLane(PROGRESS);
+	}
 	// 4つ以上
-	if (lane.lane.size() >= 4)
+	else if (lane.lane.size() >= 4)
 	{
 		AnimationMoreThan4(PROGRESS);
 	}
@@ -885,8 +941,10 @@ void CarouselHotBar::Animation()
 	{
 		AnimationOn2(PROGRESS);
 	}
+	// レーン一つ
 	else
 	{
+		// アニメーション終了させる
 		elapsed = duration;
 	}
 }
@@ -925,19 +983,22 @@ void SlotItem::CalculateUIWorld(
     const Vec3& rotate)
 {
 	using namespace DirectX;
-	auto rotMat       = XMMatrixRotationRollPitchYaw(rotate.x, rotate.y, rotate.z);
+	image.rotateRad.x = rotate.x;
+	image.rotateRad.y = rotate.y;
+	image.rotateRad.z = rotate.z;
 	transform.uiWorld = transform.uiLocal =
-	    XMMatrixIdentity() * DirectX::XMMatrixScaling(transform.scale.x, transform.scale.y, 1.0f) * rotMat *
+	    XMMatrixIdentity() * DirectX::XMMatrixScaling(transform.scale.x, transform.scale.y, 1.0f) *
 	    DirectX::XMMatrixTranslation(transform.position.x, transform.position.y, 0.0f);
 }
 void Slot::CalculateUIWorld(
     const Vec3& rotate)
 {
 	using namespace DirectX;
-	auto rotMat = XMMatrixRotationRollPitchYaw(rotate.x, rotate.y, rotate.z);
-
+	image.rotateRad.x = rotate.x;
+	image.rotateRad.y = rotate.y;
+	image.rotateRad.z = rotate.z;
 	transform.uiWorld = transform.uiLocal =
-	    XMMatrixIdentity() * DirectX::XMMatrixScaling(transform.scale.x, transform.scale.y, 1.0f) * rotMat *
+	    XMMatrixIdentity() * DirectX::XMMatrixScaling(transform.scale.x, transform.scale.y, 1.0f) *
 	    DirectX::XMMatrixTranslation(transform.position.x, transform.position.y, 0.0f);
 }
 
@@ -961,4 +1022,9 @@ void Slot::SetOrderLayer(
 	SlotItemData& itemData                                             = Get<SlotItem>(slotItem).Data();
 	itemData.transform.layerOrder                                      = _order;
 	Get<TextObject>(itemData.objItemCount).Data().transform.layerOrder = _order;
+}
+
+TextObject& Slot::GetTextObject()
+{
+	return Get<TextObject>(Get<SlotItem>(slotItem).Data().objItemCount);
 }

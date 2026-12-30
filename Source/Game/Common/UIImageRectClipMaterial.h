@@ -4,6 +4,7 @@
 struct UIImageRectClipMaterialProperty_
 {
 	Float4 RenderableRect{};
+	Float4 Rotation{};
 };
 
 using UIImageRectClipMaterialProperty = MaterialProperty<UIImageRectClipMaterialProperty_>;

@@ -47,6 +47,7 @@ struct Slot : ObjectBase<SlotData>
 	void CalculateUIWorld(const Vec3& rotate);
 	void SetActiveObject(bool _isActive);
 	void SetOrderLayer(int _order);
+	TextObject& GetTextObject();
 };
 struct ItemLane
 {
@@ -63,9 +64,13 @@ struct CarouselHotBarData
 {
 	CarouselHotBarData(GameObject _playerBag);
 	Resource<Texture> slotTexture{ "Image/UI/slot_empty.png" };
+	///< デバッグ用: スロットの判別用。普段はどのスロットも同じ画像なので判別付かないが、別の画像にすれば判別可能
+	/// ------------------------------------
 	Resource<Texture> slotTexture2{ "Image/UI/slot_empty_unusable.png" };
 	Resource<Texture> slotTexture3{ "Image/UI/slot_selected.png" };
 	Resource<Texture> slotTexture4{ "Image/UI/mini_map.png" };
+	/// -----------------------------------
+
 	// ホットスロット移動音
 	Resource<Audio> moveHotbarSlotSE{ "BGM_SE/Move Hotbar Slot.mp3" };
 	std::function<void()> onChangeSelectedItem{ nullptr };
@@ -104,6 +109,7 @@ struct CarouselHotBarData
 		Rect stackCount{};
 		int stackCountFontSize{};
 	};
+	float rotateSpeedDeg{ 0.1f };
 
 	SlotLayout leftSlotLayout{};
 	SlotLayout rightSlotLayout{};
@@ -111,7 +117,17 @@ struct CarouselHotBarData
 	SlotLayout hiddenLeftSlotLayout{};
 	SlotLayout hiddenRightSlotLayout{};
 
-	bool isResetAnimation{ false };
+	bool isChangeLane{ false };
+	bool isAnimatingIncomingLane{ false };
+
+	// front→out
+	// incoming→front
+	// の順で回転する
+
+	// レーンの通常表示角度
+	float frontFacingAngleDeg{ 0.0f };
+	float outgoingLaneEndAngleDeg{ 90.0f };     ///< 画面から消えてくレーンの回転角度
+	float incomingLaneStartAngleDeg{ -90.0f };  ///< 画面に入ってくるレーンの角度
 };
 struct CarouselHotBar : ObjectBase<CarouselHotBarData>
 {
@@ -156,7 +172,8 @@ struct CarouselHotBar : ObjectBase<CarouselHotBarData>
 	void AnimationMoreThan4(float _progress);
 	void AnimationOn3(float _progress);
 	void AnimationOn2(float _progress);
-
+	void AnimationLane(float _progress);
+	void ChangeLane();
 	bool isAnimation{ false };
 	void Animation();
 	void ResetAnimation();

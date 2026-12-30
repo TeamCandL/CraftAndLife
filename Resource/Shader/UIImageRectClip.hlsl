@@ -11,6 +11,7 @@ cbuffer UIImageCircleMaterial : register(b1)
 	// z: 矩形の右端
 	// w: 矩形の下端
 	float4 RenderableRect;
+	float4 Rotation;
 }
 
 struct VSInput
@@ -28,7 +29,19 @@ struct VSOutput
 VSOutput VS(VSInput input)
 {
 	VSOutput output;
-	float4 pos = float4(input.pos.xyz, 1.0f);
+	float3 localPos = input.pos.xyz;
+	float pivotY = 0.5f;
+	localPos.y -= pivotY;
+
+	float s, c;
+	sincos(Rotation.x, s, c);
+	float y = localPos.y * c - localPos.z * s;
+	float z = localPos.y * s + localPos.z * c;
+	localPos.y = y;
+	localPos.z = z;
+	localPos.y += pivotY;
+	
+	float4 pos = float4(localPos, 1.0f);
 
 	pos = mul(pos, UITransform_NDC);
 	

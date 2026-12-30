@@ -298,13 +298,14 @@ void UISystem::UpdateRenderer()
 			        UIImageRectClipMaterialProperty* pUICircleImageMaterialProperty =
 			            static_cast<UIImageRectClipMaterialProperty*>(materialImageRectClip.Get().pProperty.get());
 
+			        // コンスタントバッファのパラメーターセット
 			        (*pUICircleImageMaterialProperty)->RenderableRect = Float4{
 				        pImageRectClip->left,
 				        pImageRectClip->top,
 				        pImageRectClip->right,
 				        pImageRectClip->bottom,
 			        };
-
+			        (*pUICircleImageMaterialProperty)->Rotation = pImageRectClip->rotateRad;
 			        dx11.SetMaterial(materialImageRectClip);
 
 			        SpriteRendererMaterialProperty* pSpriteRendererMaterialProperty =
