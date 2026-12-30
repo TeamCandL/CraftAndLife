@@ -825,6 +825,9 @@
     <ClCompile Include="Source\Game\Common\SurfacePlane.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\PlayScene\UI\CarouselHotBar.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Base\Core\ComponentPool\ComponentPool.h">
@@ -2288,6 +2291,18 @@
     <ClInclude Include="Source\Game\Common\SurfacePlane.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\PlayScene\UI\CarouselHotBar.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Component\UI\UIImageRectClip.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Common\UIImageRectClipMaterial.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\UI\ImageRectClipObject.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="Source\Base\Core\ComponentPool\ComponentPools.inl">
@@ -2389,6 +2404,7 @@
     <FxCompile Include="Resource\Shader\EntityEdge.hlsl" />
     <FxCompile Include="Resource\Shader\UnlitFbx.hlsl" />
     <FxCompile Include="Resource\Shader\UIImageCircle.hlsl" />
+    <FxCompile Include="Resource\Shader\UIImageRectClip.hlsl" />
     <FxCompile Include="Resource\Shader\Sea.hlsl" />
     <FxCompile Include="Resource\Shader\SeaCamera.hlsl" />
     <FxCompile Include="Resource\Shader\SeaCopy.hlsl" />

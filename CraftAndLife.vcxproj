@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -557,6 +557,7 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\PlayScene\UI\BossHp.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\BossInfo.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\BossName.cpp" />
+    <ClCompile Include="Source\Game\PlayScene\UI\CarouselHotBar.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\ChatTextLog.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\DeathUI.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\CraftUI.cpp" />
@@ -821,6 +822,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\Common\Sky\SkyMaterial.h" />
     <ClInclude Include="Source\Game\Common\Stage\BlockType.h" />
     <ClInclude Include="Source\Game\Common\Stage\StageLoader.h" />
+    <ClInclude Include="Source\Game\Common\UIImageRectClipMaterial.h" />
     <ClInclude Include="Source\Game\Common\SurfacePlane.h" />
     <ClInclude Include="Source\Game\Component\Character.h" />
     <ClInclude Include="Source\Game\Component\Tag.h">
@@ -832,6 +834,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\Component\EffectPlayer\EffectPlayer.h" />
     <ClInclude Include="Source\Game\Component\TransformAnimator.h" />
     <ClInclude Include="Source\Game\Component\UI\UIImageCircle.h" />
+    <ClInclude Include="Source\Game\Component\UI\UIImageRectClip.h" />
     <ClInclude Include="Source\Game\Component\UI\UIWorldBinder.h" />
     <ClInclude Include="Source\Game\Interface\ITerrain.h" />
     <ClInclude Include="Source\Game\LobbyScene\LobbyPlayerRoleSelectButton.h" />
@@ -949,6 +952,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\PlayScene\UI\BossHp.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\BossInfo.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\BossName.h" />
+    <ClInclude Include="Source\Game\PlayScene\UI\CarouselHotBar.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\ChatTextLog.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\ChatTextLogBack.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\DeathUI.h" />
@@ -1126,6 +1130,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\TitleScene\WordJoinButton.h" />
     <ClInclude Include="Source\Game\Tool\DebugCamera.h" />
     <ClInclude Include="Source\Game\UI\ImageObject.h" />
+    <ClInclude Include="Source\Game\UI\ImageRectClipObject.h" />
     <ClInclude Include="Source\Game\UI\TextObject.h" />
     <ClInclude Include="Source\Game\Utility\Algorithm\TopologicalSort.h" />
     <ClInclude Include="Source\Game\Utility\File\JsonLoader.h" />
@@ -1217,6 +1222,7 @@ pre-commit install</Command>
     <FxCompile Include="Resource\Shader\UI.hlsl" />
     <FxCompile Include="Resource\Shader\UICircleImage.hlsl" />
     <FxCompile Include="Resource\Shader\UIImageCircle.hlsl" />
+    <FxCompile Include="Resource\Shader\UIImageRectClip.hlsl" />
     <FxCompile Include="Resource\Shader\Unlit.hlsl" />
     <FxCompile Include="Resource\Shader\UnlitFbx.hlsl" />
   </ItemGroup>

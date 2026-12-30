@@ -1,6 +1,7 @@
 #pragma once
 #include <Game/Game.h>
 #include <Game/Common/UICircleImageMaterial.h>
+#include <Game/Common/UIImageRectClipMaterial.h>
 
 /// @brief UIのシステムのデータ
 struct UISystemData
@@ -15,12 +16,19 @@ struct UISystemData
 		RasterizerConfig{ .cullMode = D3D11_CULL_NONE, .fillMode = D3D11_FILL_SOLID, .frontCounterClockwise = false }
 	};  // UI円画像用のシェーダ
 
+	Resource<ResourceType::Shader> uiImageRectClipShader{
+		"Shader/UIImageRectClip.hlsl",
+		RasterizerConfig{ .cullMode = D3D11_CULL_NONE, .fillMode = D3D11_FILL_SOLID, .frontCounterClockwise = false }
+	};  // 矩形にクリップされたUI用のシェーダ
+
 	Resource<ResourceType::Surface> surfaceQuad{};  // 四角の面
 	Resource<ResourceType::Material> material{ MaterialResource::InstanceEmpty<UITransformMaterialProperty>() };
 	Resource<ResourceType::Material> materialImageCircle{
 		MaterialResource::InstanceEmpty<UICircleImageMaterialProperty>()
 	};
-
+	Resource<ResourceType::Material> materialImageRectClip{
+		MaterialResource::InstanceEmpty<UIImageRectClipMaterialProperty>()
+	};
 	bool isWantCaptureMouse{ false };  // マウス操作をUIが奪ったか
 	bool isHideHUD{ false };           ///< HUD非表示か true / false
 };

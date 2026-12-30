@@ -12,8 +12,8 @@
 
 void UISystem::Start()
 {
-	materialImageCircle.Get().slot = 6;
-
+	materialImageCircle.Get().slot   = 6;
+	materialImageRectClip.Get().slot = 1;
 	Get<Dx11Manager>().Ref(
 	    [this](const ComPtr<ID3D11Device>& _pDevice)
 	    {
@@ -268,6 +268,60 @@ void UISystem::UpdateRenderer()
 			        {
 				        (*pSpriteRendererMaterialProperty)->imageSize = pSpriteRenderer->texture.Get().imageSize;
 				        dx11.SetTexture(pSpriteRenderer->texture);  // テクスチャがあるなら送信する
+			        }
+			        dx11.SetMaterial(material);
+			        dx11.SetSurface(surfaceQuad);
+			        dx11.Draw();
+			        dx11.ChangeDepthState(DepthStateType_Standard);
+			        dx11.SetBlendState(BlendStateType_None);
+		        },
+		        pTransform->layerOrder.WithUIType(UILayerOrder::UIType_Figure));
+	    });
+
+	auto viewImageRectClip = GetView<UITransform, UIImageRectClip>();
+	viewImageRectClip.ForEachWithIndex(
+	    [this](const size_t _index, IObject& _object, UITransform& _transform, UIImageRectClip& _imageRectClip)
+	    {
+		    // NOTE: ラムダ式のキャプチャの関係上ここにポインターを持つ
+		    auto* pTransform       = &_transform;
+		    auto* pImageRectClip   = &_imageRectClip;
+		    const Vec2 SCREEN_SIZE = Get<ScreenSize>();
+
+		    Get<UIManager>().AddRenderer(
+		        [this, pTransform, pImageRectClip, SCREEN_SIZE]
+		        {
+			        // UI用にマテリアル送信
+			        Dx11Manager& dx11 = Get<Dx11Manager>();
+			        dx11.ChangeDepthState(DepthStateType_None);
+			        dx11.SetBlendState(BlendStateType_Alpha);  // 透過描画もする
+
+			        dx11.SetShader(uiImageRectClipShader);        // UI描画用シェーダをセット
+			        dx11.SetMaterial(pTransform->GetMaterial());  // UITransformのマテリアルをセット
+
+			        UIImageRectClipMaterialProperty* pUICircleImageMaterialProperty =
+			            static_cast<UIImageRectClipMaterialProperty*>(materialImageRectClip.Get().pProperty.get());
+
+			        // コンスタントバッファのパラメーターセット
+			        (*pUICircleImageMaterialProperty)->RenderableRect = Float4{
+				        pImageRectClip->left,
+				        pImageRectClip->top,
+				        pImageRectClip->right,
+				        pImageRectClip->bottom,
+			        };
+			        (*pUICircleImageMaterialProperty)->Rotation = pImageRectClip->rotateRad;
+			        dx11.SetMaterial(materialImageRectClip);
+
+			        SpriteRendererMaterialProperty* pSpriteRendererMaterialProperty =
+			            static_cast<SpriteRendererMaterialProperty*>(material.Get().pProperty.get());
+
+			        (*pSpriteRendererMaterialProperty)->hasTexture = { pImageRectClip->texture, FALSE, FALSE, FALSE };
+			        (*pSpriteRendererMaterialProperty)->baseColor  = pImageRectClip->baseColor;
+			        (*pSpriteRendererMaterialProperty)->addColor   = pImageRectClip->addColor;
+
+			        if (!pImageRectClip->texture.IsNull())
+			        {
+				        (*pSpriteRendererMaterialProperty)->imageSize = pImageRectClip->texture.Get().imageSize;
+				        dx11.SetTexture(pImageRectClip->texture);  // テクスチャがあるなら送信する
 			        }
 			        dx11.SetMaterial(material);
 			        dx11.SetSurface(surfaceQuad);

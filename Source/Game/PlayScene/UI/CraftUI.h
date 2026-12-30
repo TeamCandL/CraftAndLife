@@ -11,35 +11,24 @@
 
 struct PlayerBag;
 
-inline void from_json_UITransform(
-    const nlohmann::json& _j,
-    UITransform& _transform)
-{
-	_j.at("x").get_to(_transform.position.x);
-	_j.at("y").get_to(_transform.position.y);
-	_j.at("width").get_to(_transform.scale.x);
-	_j.at("height").get_to(_transform.scale.y);
-}
-
-/// @brief ã‚¯ãƒ©ãƒ•ãƒˆã«å¿…è¦ãªç´ æã®UIã‚’ã¾ã¨ã‚ãŸæ§‹é€ ä½“
 struct RecipeMaterial
 {
-	GameObject objRecipeMaterialElementImage{};  ///< ç”»åƒ
-	GameObject objRecipeMaterialElementText{};   ///< åå‰
-	GameObject objRecipeHeldElement{};           ///< æ‰€æŒæ•°
-	GameObject objRecipeRequiredElement{};       ///< å¿…è¦æ•°
-	GameObject objRecipeSlashElement{};          ///< ã‚¹ãƒ©ãƒƒã‚·ãƒ¥
-	ItemId craftItemId{ EMPTY_ITEM_ID };         ///< ã‚¯ãƒ©ãƒ•ãƒˆã•ã‚Œã‚‹ã‚¢ã‚¤ãƒ†ãƒ ã®Id
+	GameObject objRecipeMaterialElementImage{};  ///< ‰æ‘œ
+	GameObject objRecipeMaterialElementText{};   ///< –¼‘O
+	GameObject objRecipeHeldElement{};           ///< Š”
+	GameObject objRecipeRequiredElement{};       ///< •K—v”
+	GameObject objRecipeSlashElement{};          ///< ƒXƒ‰ƒbƒVƒ…
+	ItemId craftItemId{ EMPTY_ITEM_ID };         ///< ƒNƒ‰ƒtƒg‚³‚ê‚éƒAƒCƒeƒ€‚ÌId
 };
 
-/// @brief ã‚¯ãƒ©ãƒ•ãƒˆã®UIã‚’è¡¨ç¤ºã™ã‚‹ã‚¯ãƒ©ã‚¹ã®ãƒ‡ãƒ¼ã‚¿
+/// @brief ƒNƒ‰ƒtƒg‚ÌUI‚ğ•\¦‚·‚éƒNƒ‰ƒX‚Ìƒf[ƒ^
 struct CraftUIData
 {
 	CraftUIData(GameObject _objPlayer, const GameObject _objTextChated);
 
   protected:
-	ItemId selectedItemId{ EMPTY_ITEM_ID };  ///< é¸æŠä¸­ã®ã‚¢ã‚¤ãƒ†ãƒ ã®Id
-	GameObject objListBox{};                 ///< ã‚¯ãƒ©ãƒ•ãƒˆã™ã‚‹ã‚¢ã‚¤ãƒ†ãƒ ã‚’é¸ã¶ç”¨ã®ãƒªã‚¹ãƒˆãƒœãƒƒã‚¯ã‚¹
+	ItemId selectedItemId{ EMPTY_ITEM_ID };  ///< ‘I‘ğ’†‚ÌƒAƒCƒeƒ€‚ÌId
+	GameObject objListBox{};                 ///< ƒNƒ‰ƒtƒg‚·‚éƒAƒCƒeƒ€‚ğ‘I‚Ô—p‚ÌƒŠƒXƒgƒ{ƒbƒNƒX
 	Resource<Font> font{ FontLoadConfig{}
 		                     .WithFile("Font/Stick/Stick-Regular.ttf")
 		                     .WithFamilyName(L"Stick")
@@ -49,68 +38,68 @@ struct CraftUIData
 	Resource<ResourceType::Texture> backgroundTexture{ "Image/UI/craft_ui_background.png" };
 	Resource<ResourceType::Texture> craftPreviewbackgroundTexture{ "Image/UI/craft_preview.png" };
 
-	GameObject objCraftBackgroundImage{};  ///< ã‚¯ãƒ©ãƒ•ãƒˆç”»é¢ã®èƒŒæ™¯
+	GameObject objCraftBackgroundImage{};  ///< ƒNƒ‰ƒtƒg‰æ–Ê‚Ì”wŒi
 
-	GameObject objSelectedItemImage{};       ///< é¸æŠä¸­ã®ã‚¢ã‚¤ãƒ†ãƒ ã®ç”»åƒ
-	GameObject objSelectedItemText{};        ///< é¸æŠä¸­ã®ã‚¢ã‚¤ãƒ†ãƒ ã®åå‰
-	GameObject objSelectedItemBackground{};  ///< é¸æŠä¸­ã®ã‚¢ã‚¤ãƒ†ãƒ ã®èƒŒæ™¯ã«è¡¨ç¤ºã•ã‚Œã‚‹ç”»åƒ
+	GameObject objSelectedItemImage{};       ///< ‘I‘ğ’†‚ÌƒAƒCƒeƒ€‚Ì‰æ‘œ
+	GameObject objSelectedItemText{};        ///< ‘I‘ğ’†‚ÌƒAƒCƒeƒ€‚Ì–¼‘O
+	GameObject objSelectedItemBackground{};  ///< ‘I‘ğ’†‚ÌƒAƒCƒeƒ€‚Ì”wŒi‚É•\¦‚³‚ê‚é‰æ‘œ
 
-	GameObject objSelectedItemOnlyJobLabel{};  ///< é¸æŠä¸­ã®ã‚¢ã‚¤ãƒ†ãƒ ã¯ãã®ã‚¸ãƒ§ãƒ–å°‚ç”¨!ã£ã¦è¡¨ç¤ºã™ã‚‹ç”¨ã®ãƒ†ã‚­ã‚¹ãƒˆ
+	GameObject objSelectedItemOnlyJobLabel{};  ///< ‘I‘ğ’†‚ÌƒAƒCƒeƒ€‚Í‚»‚ÌƒWƒ‡ƒuê—p!‚Á‚Ä•\¦‚·‚é—p‚ÌƒeƒLƒXƒg
 
-	// ãƒ¬ã‚·ãƒ”ç”»é¢
-	GameObject objRecipeMaterialLabel{};  ///< ã€Œç´ æã€
-	GameObject objRecipeHeldLabel{};      ///< ã€Œæ‰€æŒæ•°ã€
-	GameObject objRecipeRequiredLabel{};  ///< ã€Œå¿…è¦æ•°ã€
-	GameObject objRecipeSlashLabel{};     ///< ã€Œ/ã€
+	// ƒŒƒVƒs‰æ–Ê
+	GameObject objRecipeMaterialLabel{};  ///< u‘fŞv
+	GameObject objRecipeHeldLabel{};      ///< uŠ”v
+	GameObject objRecipeRequiredLabel{};  ///< u•K—v”v
+	GameObject objRecipeSlashLabel{};     ///< u/v
 
-	Vec2 materialElementImageBegin{};  ///< è¦ç´ ã®ç”»åƒã®æç”»é–‹å§‹ä½ç½®
+	Vec2 materialElementImageBegin{};  ///< —v‘f‚Ì‰æ‘œ‚Ì•`‰æŠJnˆÊ’u
 
-	Vec2 materialElementImageSize{};  ///< è¦ç´ ã®ç”»åƒã®ã‚µã‚¤ã‚º
+	Vec2 materialElementImageSize{};  ///< —v‘f‚Ì‰æ‘œ‚ÌƒTƒCƒY
 
-	Vec2 materialElementNameBegin{};  ///< è¦ç´ ã®åå‰ã®æç”»é–‹å§‹ä½ç½®
+	Vec2 materialElementNameBegin{};  ///< —v‘f‚Ì–¼‘O‚Ì•`‰æŠJnˆÊ’u
 
-	Vec2 materialElementHeldBegin{};  ///< è¦ç´ ã®æ‰€æŒæ•°ãƒ†ã‚­ã‚¹ãƒˆã®æç”»é–‹å§‹ä½ç½®
+	Vec2 materialElementHeldBegin{};  ///< —v‘f‚ÌŠ”ƒeƒLƒXƒg‚Ì•`‰æŠJnˆÊ’u
 
-	Vec2 materialElementRequiredBegin{};  ///< è¦ç´ ã®å¿…è¦æ•°ãƒ†ã‚­ã‚¹ãƒˆã®æç”»é–‹å§‹ä½ç½®
+	Vec2 materialElementRequiredBegin{};  ///< —v‘f‚Ì•K—v”ƒeƒLƒXƒg‚Ì•`‰æŠJnˆÊ’u
 
-	Vec2 materialElementSlashBegin{};  ///< è¦ç´ ã®æ‰€æŒæ•°ã¨å¿…è¦æ•°ã®é–“ã«æç”»ã•ã‚Œã‚‹ã‚¹ãƒ©ãƒƒã‚·ãƒ¥ã®æç”»é–‹å§‹ä½ç½®
+	Vec2 materialElementSlashBegin{};  ///< —v‘f‚ÌŠ”‚Æ•K—v”‚ÌŠÔ‚É•`‰æ‚³‚ê‚éƒXƒ‰ƒbƒVƒ…‚Ì•`‰æŠJnˆÊ’u
 
-	std::vector<ItemAllInfo> craftableItems;  ///< ã‚¯ãƒ©ãƒ•ãƒˆå¯èƒ½ãªã‚¢ã‚¤ãƒ†ãƒ ã®é…åˆ—
+	std::vector<ItemAllInfo> craftableItems;  ///< ƒNƒ‰ƒtƒg‰Â”\‚ÈƒAƒCƒeƒ€‚Ì”z—ñ
 
-	std::unordered_map<ItemId, std::vector<RecipeMaterial>> recipeUIMap;  ///< ItemIdâ†’ãƒ¬ã‚·ãƒ”
+	std::unordered_map<ItemId, std::vector<RecipeMaterial>> recipeUIMap;  ///< ItemId¨ƒŒƒVƒs
 
-	GameObject objPlayer{};                            ///< ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
-	PlayerJobType playerJobType{ PlayerJobType_Max };  ///< ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ã‚¸ãƒ§ãƒ–
+	GameObject objPlayer{};                            ///< ƒvƒŒƒCƒ„[‚ÌƒIƒuƒWƒFƒNƒg
+	PlayerJobType playerJobType{ PlayerJobType_Max };  ///< ƒvƒŒƒCƒ„[‚ÌƒWƒ‡ƒu
 
-	GameObject objChatTextLog{};  ///< ãƒ†ã‚­ã‚¹ãƒˆãƒãƒ£ãƒƒãƒˆUI
+	GameObject objChatTextLog{};  ///< ƒeƒLƒXƒgƒ`ƒƒƒbƒgUI
 };
 
-/// @brief ã‚¯ãƒ©ãƒ•ãƒˆã®UIã‚’è¡¨ç¤ºã™ã‚‹ã‚¯ãƒ©ã‚¹
+/// @brief ƒNƒ‰ƒtƒg‚ÌUI‚ğ•\¦‚·‚éƒNƒ‰ƒX
 struct CraftUI : ObjectBase<CraftUIData>
 {
 	using ObjectBase<CraftUIData>::ObjectBase;
 	void Start() override;
 	void Update() override;
-	/// @brief UIã‚’æ›´æ–°ã™ã‚‹
+	/// @brief UI‚ğXV‚·‚é
 	/// @return
 	ItemId UpdateUI();
-	/// @brief UIã®è¡¨ç¤º/éè¡¨ç¤ºã‚’åˆ‡ã‚Šæ›¿ãˆã‚‹
+	/// @brief UI‚Ì•\¦/”ñ•\¦‚ğØ‚è‘Ö‚¦‚é
 	/// @param _isActive
 	void SetActiveAll(const bool _isActive);
 
   private:
 	void SetTextObjectFromJson(const nlohmann::json& _json, const GameObject& _obj);
 	void SetImageObjectFromJson(const nlohmann::json& _json, const GameObject& _obj);
-	/// @brief ã‚¯ãƒ©ãƒ•ãƒˆç´ æã®å¿…è¦æ•°ã«åŸºã¥ã„ã¦å¿…è¦ç´ æã®UIã‚’æ›´æ–°
-	/// @param _requirements ã‚¯ãƒ©ãƒ•ãƒˆç´ æã®å¿…è¦æ¡ä»¶ã®ä¸€è¦§
-	/// @param _recipeMaterial æ›´æ–°å¯¾è±¡ã¨ãªã‚‹å¿…è¦ç´ æã®ä¸€è¦§
+	/// @brief ƒNƒ‰ƒtƒg‘fŞ‚Ì•K—v”‚ÉŠî‚Ã‚¢‚Ä•K—v‘fŞ‚ÌUI‚ğXV
+	/// @param _requirements ƒNƒ‰ƒtƒg‘fŞ‚Ì•K—vğŒ‚Ìˆê——
+	/// @param _recipeMaterial XV‘ÎÛ‚Æ‚È‚é•K—v‘fŞ‚Ìˆê——
 	void UpdateRequirementUI(
 	    const std::vector<CraftMaterialRequirement>& _requirements,
 	    std::vector<RecipeMaterial>& _recipeMaterial);
-	/// @brief å¿…è¦ç´ æã®UIã®è¡¨ç¤º/éè¡¨ç¤ºã‚’åˆ‡ã‚Šæ›¿ãˆã‚‹
-	/// @param _recipes å¿…è¦ç´ æã®UIã®é…åˆ—
-	/// @param _isActive trueãªã‚‰è¡¨ç¤ºã€falseãªã‚‰éè¡¨ç¤º
+	/// @brief •K—v‘fŞ‚ÌUI‚Ì•\¦/”ñ•\¦‚ğØ‚è‘Ö‚¦‚é
+	/// @param _recipes •K—v‘fŞ‚ÌUI‚Ì”z—ñ
+	/// @param _isActive true‚È‚ç•\¦Afalse‚È‚ç”ñ•\¦
 	void SetRecipeUIActive(std::vector<RecipeMaterial>& _recipes, const bool _isActive);
-	/// @brief ã‚¢ã‚¤ãƒ†ãƒ ã‚’è¿½åŠ ã™ã‚‹ç”¨ã®ãƒ‡ãƒãƒƒã‚°ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦
+	/// @brief ƒAƒCƒeƒ€‚ğ’Ç‰Á‚·‚é—p‚ÌƒfƒoƒbƒOƒEƒBƒ“ƒhƒE
 	void DrawDebugItemAddWindow();
 };

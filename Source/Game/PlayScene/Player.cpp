@@ -12,6 +12,7 @@
 #include <Game/PlayScene/PlayScene.h>
 #include <Game/PlayScene/PlayerBag.h>
 #include <Game/PlayScene/UI/HotBar.h>
+#include <Game/PlayScene/UI/CarouselHotBar.h>
 #include <string>
 #include "PlayerHand.h"
 #include "Player/IPlayerJobController.h"
@@ -56,20 +57,21 @@ void Player::Start()
 
 	// バッグ作成
 	objPlayerBag = GetScene().Instantiate<PlayerBag>();
-
-	// ホットバー作成
-	objHotbar = GetScene().Instantiate<HotBar>();
-
+	// バッグ追加
+	Get<PlayerBag>(objPlayerBag).AddItem(19, 1);
+	//  ホットバー作成
+	objSlideHotBar = GetScene().Instantiate<CarouselHotBar>(objPlayerBag);
 	// ホットバーが選択するアイテムが切り替わった際に呼ばれるコールバックをセット
-	Get<HotBar>(objHotbar).SetOnChangedSelectedItemCallback(
-	    [this]()
-	    {
-		    // 選択中のアイテムをプレイヤーの手にセット
-		    HotBar& hotbar = Get<HotBar>(objHotbar);
-		    Get<PlayerHand>(objPlayerHand).SetItem(hotbar.GetSelectedItemId());
-		    VCU_LOG("change selected item");
-	    });
 
+	Get<CarouselHotBar>(objSlideHotBar)
+	    .SetOnChangedSelectedItemCallback(
+	        [this]()
+	        {
+		        // 選択中のアイテムをプレイヤーの手にセット
+		        CarouselHotBar& hotbar = Get<CarouselHotBar>(objSlideHotBar);
+		        Get<PlayerHand>(objPlayerHand).SetItem(hotbar.GetSelectedItemId());
+		        VCU_LOG("change selected item");
+	        });
 	// ジョブ割り振り
 	if (!isJobAssigned)
 	{
@@ -114,6 +116,16 @@ void Player::Update()
 	{
 		ClearAllItem();
 	}
+
+	static ItemId id = { 2 };
+	ImGui::DragInt("ID", &id);
+	if (ImGui::Button("Discard Item"))
+	{
+		if (Get<PlayerBag>(objPlayerBag).DiscardItem(id))
+		{
+			SpawnItem(id);
+		}
+	}
 	ImGui::DragInt("anim", &animIndex, 1, 0);
 	ImGui::DragInt("jobType", &jobType, 1, 0, 3);
 	ImGui::DragFloat("animSpeed", &animSpeed, 1.0f, 0.0f);
@@ -122,7 +134,7 @@ void Player::Update()
 	ImGui::Text("プレイヤー名：%s", playerName.c_str());
 	ImGui::Separator();
 	ImGui::DragFloat3("offset", transform.position.v, 0.0001f);
-	ImGui::Checkbox("無敵", &isInvincible);
+	ImGui::Checkbox("無敵モード", &isInvincible);
 #endif
 
 	Vec3 angles = transform.rotation.ToEuler();
@@ -226,18 +238,21 @@ void Player::Update()
 
 	if (isOpenCraftUI == false)
 	{
-		HotBar& hotbar = Get<HotBar>(objHotbar);
+		CarouselHotBar& hotbar = Get<CarouselHotBar>(objSlideHotBar);
 		// 選択スロットのアイテムを投げ捨てる ギフトリクエスト選択がされていない状態なら可能！
 		if (Get<AbstructInputSystem>().GetPlayerInput()->IsInteractBegin() && !IsShownGiftRequestSelector())
 		{
 			if (hotbar.CanRemoveSelectedItem())
 			{
 				ItemId selectedItemId = hotbar.GetSelectedItemId();
-				hotbar.RemoveSelectedItem();
-				SpawnItem(selectedItemId);
+				if (selectedItemId != EMPTY_ITEM_ID)
+				{
+					hotbar.RemoveSelectedItem();
+					SpawnItem(selectedItemId);
 
-				// アイテムを捨てたときのSE
-				Get<AudioManager>().Play(lostWeaponSE);
+					// アイテムを捨てたときのSE
+					Get<AudioManager>().Play(lostWeaponSE);
+				}
 			}
 		}
 
@@ -266,7 +281,7 @@ void Player::Update()
 		Respawn(maxHP);
 	}
 
-	UpdateGiftRequestSelector();
+	// UpdateGiftRequestSelector();
 
 	if (!objJobController.IsEmpty())
 	{
@@ -437,22 +452,22 @@ void Player::SetHelthState(
 	{
 		if (hasReviveChance)
 		{
-			HotBar& hotBar = Get<HotBar>(objHotbar);
-			if (hotBar.CanRemoveConsumableItem() && hotBar.GetConsumableItemId() == ITEM_ID_MEDICAL_KIT)
-			{
-				// 医療キッドを持っているなら1個消費して復活
-				hasReviveChance = false;  // 次のチャンスなし
-				hotBar.RemoveConsumableItem();
+			CarouselHotBar& hotBar = Get<CarouselHotBar>(objSlideHotBar);
+			// if (hotBar.CanRemoveConsumableItem() && hotBar.GetConsumableItemId() == ITEM_ID_MEDICAL_KIT)
+			//{
+			//	// 医療キッドを持っているなら1個消費して復活
+			//	hasReviveChance = false;  // 次のチャンスなし
+			//	hotBar.RemoveConsumableItem();
 
-				hp = 100;  // hp100にして生き返る
-				SetHelthState(HelthState_Live);
+			//	hp = 100;  // hp100にして生き返る
+			//	SetHelthState(HelthState_Live);
 
-				// 自動復活時のSE（重ねて再生）
-				Get<AudioManager>().Play(resuscitationSE);
-				Get<AudioManager>().Play(healSE, 0.3f);
+			//	// 自動復活時のSE（重ねて再生）
+			//	Get<AudioManager>().Play(resuscitationSE);
+			//	Get<AudioManager>().Play(healSE, 0.3f);
 
-				return;  // 生き返る
-			}
+			//	return;  // 生き返る
+			//}
 		}
 
 		// 死亡時のSE
@@ -831,10 +846,10 @@ void Player::UpdatePickNearestItem()
 	}
 	GameObject objPick = Get<EntitySystem>().PickNearest(transform.position, entityPickupRadius);
 
-	if (!objPick.IsEmpty() && IsShownGiftRequestSelector())
-	{
-		ShowGiftRequestSelector();
-	}
+	// if (!objPick.IsEmpty() && IsShownGiftRequestSelector())
+	//{
+	//	ShowGiftRequestSelector();
+	// }
 }
 
 void Player::TryAddItem(
@@ -858,30 +873,6 @@ void Player::TryAddItem(
 	/// ---------------------------
 	/// ホットバーに追加できるか確認
 	/// ---------------------------
-
-	ItemStack itemStack{};
-	HotBar& hotbar = Get<HotBar>(objHotbar);
-
-	if (hotbar.TrySetItem(_id, _count))
-	{
-		// アイテム入手SE
-		Get<AudioManager>().Play(obtainItemSE);
-		return;
-	}
-	else if (hotbar.SwapItem(itemStack, _id, _count))
-	{
-		if (itemStack.id != EMPTY_ITEM_ID)
-		{
-			for (int i = 0; i < itemStack.count; i++)
-			{
-				SpawnItem(itemStack.id);
-			}
-		}
-
-		// アイテム入手SE
-		Get<AudioManager>().Play(obtainItemSE);
-		return;
-	}
 
 	/// ---------------------------
 	/// バッグに追加できるか確認
@@ -987,8 +978,8 @@ void Player::ShowGiftRequestSelector()
 
 std::vector<ItemStack> Player::GetHavingItem()
 {
-	auto bagItems    = Get<PlayerBag>(objPlayerBag).GetItemStacks();
-	auto hotBarItems = Get<HotBar>(objHotbar).GetAllSlotItem();
+	auto bagItems    = Get<PlayerBag>(objPlayerBag).GetMaterialItemStacks();
+	auto hotBarItems = Get<CarouselHotBar>(objSlideHotBar).GetAllSlotItem();
 	bagItems.insert(bagItems.end(), hotBarItems.begin(), hotBarItems.end());
 	return bagItems;
 }
@@ -996,5 +987,4 @@ std::vector<ItemStack> Player::GetHavingItem()
 void Player::ClearAllItem()
 {
 	Get<PlayerBag>(objPlayerBag).ClearItems();
-	Get<HotBar>(objHotbar).ClearAllSlotItem();
 }
