@@ -4,6 +4,8 @@
 
 namespace cha
 {
+	/// @brief リソース
+	/// @tparam ResourceTypeV リソースの種類
 	template <ResourceType ResourceTypeV> class Resource
 	{
 		// Traitsから対応する型を取得
@@ -12,7 +14,9 @@ namespace cha
 		using RegistryLoadConfigT = ResourceRegistryLoadConfig_t<ResourceTypeV>;
 
 	  public:
+		/// @brief コンストラクタ
 		inline Resource();
+		/// @brief デストラクタ
 		inline ~Resource() = default;
 
 		// リソースはコピーもムーブも許可
@@ -65,10 +69,10 @@ namespace cha
 		}
 
 	  private:
-		Handle handle_{ INVALID_HANDLE };  // リソースのハンドル
+		Handle handle_{ INVALID_HANDLE };  ///< リソースのハンドル
 
 	  private:
-		static Handle handleCounter_;  // ハンドルのカウンタ
+		static Handle handleCounter_;  ///< ハンドルのカウンタ
 	};
 }  // namespace cha
 

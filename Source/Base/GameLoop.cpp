@@ -13,6 +13,8 @@
 #include "Manager/IssueManager.h"
 #include "Manager/ImGuiManager.h"
 #include "Manager/LightManager.h"
+#include "Manager/ReflectionRenderManager.h"
+#include "Manager/FogManager.h"
 #include "Manager/RawMouseInputManager.h"
 #include "Manager/UIManager.h"
 #include "Manager/D2DManager.h"
@@ -36,7 +38,9 @@
 
 #include "ManagerRegistry.h"
 
-#include "Game/Manager/AudioManager.h"
+#include "Base/Manager/AudioManager.h"
+
+#include <gemilib/ServerProcesser.h>
 
 cha::GameLoop::GameLoop(
     const ClientConfig _clientConfig) :
@@ -109,7 +113,9 @@ void cha::GameLoop::Run(
 		return;
 	}
 
-	LightManager& lightManager = ManagerRegistry::Add<LightManager>(dx11Manager);
+	LightManager& lightManager                       = ManagerRegistry::Add<LightManager>(dx11Manager);
+	FogManager& fogManager                           = ManagerRegistry::Add<FogManager>(dx11Manager);
+	ReflectionRenderManager& reflectionRenderManager = ManagerRegistry::Add<ReflectionRenderManager>(dx11Manager);
 
 	UIManager& uiManager = ManagerRegistry::Add<UIManager>();
 
@@ -167,6 +173,8 @@ void cha::GameLoop::Run(
 	AudioManager& audioManager = ManagerRegistry::Add<AudioManager>();
 	audioManager.Start();
 
+	gemilib::ServerProcesser serverProcesser{ L"../CalServer/CalServer.exe" };
+
 	while (true)
 	{
 		if (issueManager.HasError())
@@ -217,6 +225,9 @@ void cha::GameLoop::Run(
 		// ライトの更新
 		lightManager.Update();
 
+		// 霧の更新
+		fogManager.Update();
+
 		audioManager.LateUpdate(ManagerRegistry::Ref<DeltaTime>());
 #pragma endregion
 
@@ -249,6 +260,12 @@ void cha::GameLoop::Run(
 		callableSceneManager.Draw(false);
 
 		dx11Manager.UnbindShadowMap();
+
+		if (reflectionRenderManager.BeginRender())
+		{
+			callableSceneManager.Draw(false);
+			reflectionRenderManager.EndRender();
+		}
 
 #pragma endregion
 

@@ -2,6 +2,7 @@
 #include <Game/Game.h>
 #include <chrono>
 
+/// @brief ハーベスタブルオブジェクト破壊中に表示する耐久値ゲージのデータ
 struct HarvestableGaugeData
 {
 	// ゲージを表示する対象の採取オブジェクト
@@ -32,6 +33,7 @@ struct HarvestableGaugeData
 	std::chrono::steady_clock::time_point lastHitTime{ std::chrono::steady_clock::now() };
 };
 
+/// @brief ハーベスタブルオブジェクト破壊中に表示する耐久値ゲージ
 struct HarvestableGauge : ObjectBase<HarvestableGaugeData>
 {
 	using ObjectBase<HarvestableGaugeData>::ObjectBase;

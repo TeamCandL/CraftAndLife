@@ -59,6 +59,10 @@ struct NetworkActorServerData
 	float enemyStateSyncTimer{ 0.0f };
 	/// @brief 全同期フラグ
 	bool isFullSync{ false };
+
+	int expectedEnemyCount{ 0 };
+	int registeredEnemyCount{ 0 };
+	bool isEnemyRegistrationCompleted{ false };
 };
 
 /// @brief サーバー側のネットワークアクター
@@ -102,6 +106,8 @@ struct NetworkActorServer : ObjectBase<NetworkActorServerData>
 	{
 		Data().isPlayerStateRegistered = value;
 	}
+
+	void AddRegisteredEnemy();
 
 	/// @brief 死亡通知の送信登録完了を記録
 	void MarkDeathQueued(int32_t actorId);

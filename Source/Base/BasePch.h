@@ -51,6 +51,11 @@
 #include <DirectXTex/DirectXTex.h>
 #pragma comment(lib, "DirectXTex.lib")
 
+// MawnScript用
+#pragma comment(lib, "mawn.lib")
+
+#pragma comment(lib, "MTBinLibrary.lib")
+
 // 整数値型
 #include <cstdint>
 
@@ -128,6 +133,7 @@ using Microsoft::WRL::ComPtr;
 template <class...> constexpr std::false_type dependent_false{};
 
 #include <nlohmann-json/json.hpp>
+#include <vdi/MawnScript.h>
 
 /// @brief nlohmann::jsonの省略系 json!
 using json = nlohmann::json;
@@ -136,6 +142,7 @@ using json = nlohmann::json;
 #include <imgui/imgui.h>
 #include <imgui/imgui_impl_win32.h>
 #include <imgui/imgui_impl_dx11.h>
+#include <imgui/imgui_stdlib.h>
 
 // Effekseer
 #include <Effekseer/Effekseer.h>

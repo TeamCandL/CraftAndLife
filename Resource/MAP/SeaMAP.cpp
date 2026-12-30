@@ -4,6 +4,7 @@
 
 #include <Game/Common/GameManager.h>
 #include <Game/Common/Sky.h>
+#include <Base/Manager/ReflectionRenderManager.h>
 #include <Game/Tool/DebugCamera.h>
 #include <Game/Terrain/TerrainMaterial.h>
 #include <Game/PlayScene/TerrainSystem.h>
@@ -499,6 +500,10 @@ void SEAMAP::Update() {}
 
 void SEAMAP::Draw()
 {
+	if (Get<ReflectionRenderManager>().IsReflectionRenderering())
+	{
+		return;  // 反射描画中は無視する
+	}
 	Dx11Manager& DX11 = Get<Dx11Manager>();
 
 	DX11.SetMaterial(transform.GetMaterial());

@@ -28,14 +28,14 @@ struct PlayerData
 	Resource<Shader> shadowShader{ "Shader/ShadowMap.hlsl" };
 
 	std::array<Resource<ModelFbx>, PlayerJobType_Max> models{
-		"Model/kenny/kenney_mini-characters/Models/FBX format/character-female-b.fbx",  // Healer
-		"Model/kenny/kenney_mini-characters/Models/FBX format/character-male-b.fbx",    // Tank
-		"Model/kenny/kenney_mini-characters/Models/FBX format/character-male-f.fbx",    // Fighter
-		"Model/kenny/kenney_mini-characters/Models/FBX format/character-female-f.fbx",  // Archer
+		"Model/kenney/kenney_mini-characters/Models/FBX format/character-female-b.fbx",  // Healer
+		"Model/kenney/kenney_mini-characters/Models/FBX format/character-male-b.fbx",    // Tank
+		"Model/kenney/kenney_mini-characters/Models/FBX format/character-male-f.fbx",    // Fighter
+		"Model/kenney/kenney_mini-characters/Models/FBX format/character-female-f.fbx",  // Archer
 	};
-	// Resource<Model> model{ "Model/kenny/kenney_mini-characters/Models/FBX format/character-female-a.fbx" };
+	// Resource<Model> model{ "Model/kenney/kenney_mini-characters/Models/FBX format/character-female-a.fbx" };
 
-	Component<Transform> transform{ Vec3{ -88.0, 0.0, -91.0 } };
+	Component<Transform> transform{ Vec3{ -88.0, 0.0, -91.0 } };  // Playerの初期位置
 	Component<TransformAnimator> transformAnimator{};  ///< FBXではなくTransformコンポーネントのアニメーションするやつ
 	bool isAnimPreviewingDebug{};                      ///< アニメーションテスト用ふらぐ
 	Component<RigidBody> rigidBody{};
@@ -224,8 +224,8 @@ struct Player : ObjectBase<PlayerData>, IPlayer
 	float GetAngleY() const override;
 
 	void UpdatePickNearestItem();
-	void TryAddItem(ItemId _id);
-	void SpawnItem(ItemId _id);
+	void TryAddItem(ItemId _id, int _count = 1);
+	void SpawnItem(ItemId _id, int _count = 1);
 
 	void UpdateGiftRequestSelector();
 	void ShowGiftRequestSelector();

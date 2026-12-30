@@ -82,7 +82,7 @@ ItemSystemData::ItemSystemData()
 
 	                        0.6f,
 	                        15,
-	                        0,
+	                        5,
 	                        0,
 
 	                        PlayerJobType_Max });
@@ -244,7 +244,8 @@ ItemSystemData::ItemSystemData()
 	                            1,
 	                            1,
 	                            1,
-	                        } });
+	                        },
+	                        3 });
 	craft.clear();
 	craft.push_back({ 7, 3 });
 	craft.push_back({ 8, 10 });
@@ -385,14 +386,14 @@ ItemSystemData::ItemSystemData()
 	                        "じゅえる",
 	                        {},
 	                        {},
+
 	                        false,
 	                        craft,
+
 	                        0.0f,
 	                        0,
 	                        0,
-	                        0,
-	                        PlayerJobType_Max,
-	                        Vec3{ 1, 1, 1 } });
+	                        0 });
 	allItemList.push_back({ 26,
 	                        ItemType::EnemyAttack,
 	                        "火ィ攻撃",
@@ -438,6 +439,37 @@ ItemSystemData::ItemSystemData()
 	                        0,
 	                        PlayerJobType_Max,
 	                        Vec3{ 1, 1, 1 } });
+	allItemList.push_back({ 29,
+	                        ItemType::Materials,
+	                        "草",
+	                        "Image/Item/IconGrass.png",
+	                        "Model/HandMaterial/HandGrass.fbx",
+
+	                        false,
+	                        craft,
+
+	                        1.0f,
+	                        0,
+	                        0,
+	                        0,
+	                        PlayerJobType_Max });
+	craft.clear();
+	craft.push_back({ 29, 3 });
+	allItemList.push_back({ 30,
+	                        ItemType::Consumables,
+	                        "薬草",
+	                        "Image/Item/IconHerbs.png",
+	                        "Model/HandFood/HandHerbs.fbx",
+
+	                        false,
+	                        craft,
+
+	                        1.0f,
+	                        0,
+	                        0,
+	                        0,
+	                        PlayerJobType_Max });
+	craft.clear();
 }
 
 ItemInfo ItemSystem::GetInfo(
@@ -456,8 +488,9 @@ ItemInfo ItemSystem::GetInfo(
 	info._damageForEnemy  = allItemList[id]._damageForEnemy;
 	info._damageForObject = allItemList[id]._damageForObject;
 
-	info.canUseJobType = allItemList[id].canUseJobType;
-	info.colliderSize  = allItemList[id].colliderSize;
+	info.canUseJobType     = allItemList[id].canUseJobType;
+	info.colliderSize      = allItemList[id].colliderSize;
+	info._craftOutputCount = allItemList[id]._craftOutputCount;
 	return info;
 }
 

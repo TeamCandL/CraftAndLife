@@ -4,8 +4,8 @@
 #include "../PlayerHand.h"
 #include "../EntitySystem.h"
 #include "../MainCamera.h"
-#include "../UI/CarouselHotBar.h"
-#include <Game/Manager/AudioManager.h>
+#include <Game/PlayScene/PlayerBag.h>
+#include <Base/Manager/AudioManager.h>
 
 /// @brief 弓を発射する
 void ItemActionWeaponBow::Action(
@@ -16,16 +16,16 @@ void ItemActionWeaponBow::Action(
 	EntitySystem& entitySystem = Get<EntitySystem>();
 	Vec3 firePositionFrom      = _playerHandData.transform.WorldPosition();
 	Vec3 firePositionTo        = Get<MainCamera>(_playerData.objMainCamera).GetFocusPosition();
-	CarouselHotBar& hotBar     = Get<CarouselHotBar>(_playerData.objSlideHotBar);
+	PlayerBag& bag             = Get<PlayerBag>(_playerData.objPlayerBag);
 
 	if (stringTimeSec >= tripleFireTimeThresholdSec)
 	{
 		Vec3 right = _playerData.transform.Right();
 
 		// 矢を1本以上発射できるか確認
-		if (!hotBar.CanRemoveItem(_itemId))
+		if (!bag.CanDiscardItem(ITEM_ID_PLAYER_ATTACK_ARROW))
 			return;
-		hotBar.RemoveItem(_itemId);
+		bag.DiscardItem(ITEM_ID_PLAYER_ATTACK_ARROW);
 
 		// 中央の矢
 		entitySystem.Spawn(
@@ -37,9 +37,9 @@ void ItemActionWeaponBow::Action(
 		Get<AudioManager>().Play(shootArrowSE);
 
 		// 左側の矢
-		if (!hotBar.CanRemoveItem(_itemId))
+		if (!bag.CanDiscardItem(ITEM_ID_PLAYER_ATTACK_ARROW))
 			return;
-		hotBar.RemoveItem(_itemId);
+		bag.DiscardItem(ITEM_ID_PLAYER_ATTACK_ARROW);
 
 		entitySystem.Spawn(
 		    ITEM_ID_PLAYER_ATTACK_ARROW,
@@ -47,24 +47,24 @@ void ItemActionWeaponBow::Action(
 		    (firePositionTo - firePositionFrom + right * -TRIPLE_FIRE_DISTANCEX).Normalize() * FIRE_SPEED_PER_SEC);
 
 		// 右側の矢
-		if (!hotBar.CanRemoveItem(_itemId))
+		if (!bag.CanDiscardItem(ITEM_ID_PLAYER_ATTACK_ARROW))
 			return;
-		hotBar.RemoveItem(_itemId);
+		bag.DiscardItem(ITEM_ID_PLAYER_ATTACK_ARROW);
 
 		entitySystem.Spawn(
 		    ITEM_ID_PLAYER_ATTACK_ARROW,
 		    firePositionFrom,
 		    (firePositionTo - firePositionFrom + right * TRIPLE_FIRE_DISTANCEX).Normalize() * FIRE_SPEED_PER_SEC);
 
-		VCU_LOG("3本");
+		// VCU_LOG("3本");
 	}
 	else
 	{
-		if (!hotBar.CanRemoveItem(_itemId))
+		if (!bag.CanDiscardItem(ITEM_ID_PLAYER_ATTACK_ARROW))
 			return;
-		hotBar.RemoveItem(_itemId);
+		bag.DiscardItem(ITEM_ID_PLAYER_ATTACK_ARROW);
 
-		VCU_LOG("1本");
+		// VCU_LOG("1本");
 
 		entitySystem.Spawn(
 		    ITEM_ID_PLAYER_ATTACK_ARROW,
@@ -111,7 +111,7 @@ void ItemActionWeaponBow::Update(
 			_playerHandData.transformAnimator.playToLoop    = false;
 			_playerHandData.transformAnimator.playAnimation = "idle";
 
-			VCU_LOG("アクション！");
+			// VCU_LOG("アクション！");
 
 			// 矢を発射
 			Action(_itemId, _playerData, _playerHandData);

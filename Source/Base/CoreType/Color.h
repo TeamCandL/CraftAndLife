@@ -6,7 +6,8 @@ namespace cha
 	/// @brief 色構造体
 	struct Color
 	{
-		enum
+		/// @brief カラー成分
+		enum AT_
 		{
 			AT_R,    ///< 赤成分
 			AT_G,    ///< 緑成分
@@ -39,8 +40,10 @@ namespace cha
 		}
 
 #pragma region データ本体
+		/// @brief 各成分へのアクセス用
 		union
 		{
+			/// @brief 各成分の構造体
 			struct
 			{
 				float r;  ///< 赤色成分

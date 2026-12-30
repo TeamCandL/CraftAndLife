@@ -10,6 +10,7 @@
 #include "pch\pch.h"
 #include <Game/Common/GameManager.h>
 #include <Game/Common/Sky.h>
+#include <Game/Common/Sea.h>
 #include <Game/Terrain/Terrain.h>
 #include "DayController.h"
 #include "OtherEnemy.h"
@@ -24,22 +25,27 @@
 #include "UI/DeathUI.h"
 #include "UI/CraftUI.h"
 #include "HarvestableController.h"
-#include <Game/Manager/AudioManager.h>
+#include <Base/Manager/AudioManager.h>
 #include "ClearSceneTrigger.h"
 #include "ClearFade.h"
 #include "Tutorial/TutorialFirstStep.h"
 #include <../Resource/MAP/MAP_Island.h>
 #include "../../Resource/MAP/SeaMAP.h"
 #include "../../Resource/MAP/SeaMAP_Island.h"
+#include "NPC/NPCRobo.h"
+#include "Seabirds/SeabirdsController.h"
+#include <Base/Manager/FogManager.h>
 
 void PlayScene::Start()
 {
+
 	// タイトルBGMを停止
 	ManagerRegistry::Ref<AudioManager>().SetBGMStop();
 
 	Instantiate<GameManager>();
 
 	GameObject objSky = Instantiate<Sky>();
+	objSea            = Instantiate<Sea>();
 
 	GameObject objHarvestableController = Instantiate<HarvestableController>();
 	GameObject objTerrain               = Instantiate<MAP>(objHarvestableController);
@@ -58,7 +64,7 @@ void PlayScene::Start()
 	Instantiate<DeathUI>(objPlayer, true);
 
 	// プレイ画面UIを生成
-	GameObject objPlaySceneUIController =
+	objPlaySceneUIController =
 	    Instantiate<PlaySceneUIController>(objPlayer, objOtherPlayerController, objDayController);
 	// ホスト判定オブジェクトを生成
 	GameObject objNetworkActorServer =
@@ -85,8 +91,12 @@ void PlayScene::Start()
 	GameObject objClearFade = Instantiate<ClearFade>();
 
 	// クリア・ゲームオーバー切り替え判定
-	Instantiate<ClearSceneTrigger>(objDayController, objClearFade, objNetworkActorServer);
+	Instantiate<ClearSceneTrigger>(objDayController, objClearFade, objNetworkActorServer, objPlaySceneUIController);
 
 	// チュートリアル最初のステップ
 	Instantiate<TutorialFirstStep>(objPlaySceneUIController, objPlayer, objMainCamera);
+
+	GameObject obj = Instantiate<NPCRobo>();
+
+	Instantiate<SeabirdsController>(obj);
 }

@@ -8,6 +8,8 @@
 #include <Game/PlayScene/TerrainSystem.h>
 #include <Game/PlayScene/EntitySystem.h>
 #include <Game/Manager/SessionManager.h>
+#include <Game/Common/Sea.h>
+#include <Game/PlayScene/PlayScene.h>
 #include <Game/PlayScene/PlayerBag.h>
 #include <Game/PlayScene/UI/HotBar.h>
 #include <Game/PlayScene/UI/CarouselHotBar.h>
@@ -19,7 +21,7 @@
 #include "Player/PlayerJobControllerFighter.h"
 #include "Player/PlayerJobControllerArcher.h"
 #include "StateRegistry.h"
-#include <Game/Manager/AudioManager.h>
+#include <Base/Manager/AudioManager.h>
 #include <Game/Manager/SessionManager/SessionStateReader.h>
 #include <Game/PlayScene/DebugPoint.h>
 #include <shigaLibrary/SgRandom.h>
@@ -56,7 +58,7 @@ void Player::Start()
 	// バッグ作成
 	objPlayerBag = GetScene().Instantiate<PlayerBag>();
 	// バッグ追加
-	Get<PlayerBag>(objPlayerBag).AddItem(19);
+	Get<PlayerBag>(objPlayerBag).AddItem(19, 1);
 	//  ホットバー作成
 	objSlideHotBar = GetScene().Instantiate<CarouselHotBar>(objPlayerBag);
 	// ホットバーが選択するアイテムが切り替わった際に呼ばれるコールバックをセット
@@ -287,6 +289,13 @@ void Player::Update()
 	}
 
 	Get<LightManager>().SetPosition(transform.position);
+
+	Get<Sea>(GetScene<PlayScene>().objSea)
+	    .AddWaveSource({
+	        .position = transform.position,
+	        .radius   = 0.5f,
+	        .velocity = rigidBody.velocity.Length() * -0.001f,
+	    });
 }
 
 void Player::Draw()
@@ -844,7 +853,8 @@ void Player::UpdatePickNearestItem()
 }
 
 void Player::TryAddItem(
-    ItemId _id)
+    ItemId _id,
+    int _count)
 {
 	/// ----------------------------------------------
 	/// 今のjobで、引数のアイテムを追加できるか確認
@@ -872,7 +882,7 @@ void Player::TryAddItem(
 
 	if (bag.CanAddItem(_id))
 	{
-		bag.AddItem(_id);
+		bag.AddItem(_id, _count);
 
 		// アイテム入手SE
 		Get<AudioManager>().Play(obtainItemSE);
@@ -885,12 +895,16 @@ void Player::TryAddItem(
 }
 
 void Player::SpawnItem(
-    ItemId _id)
+    ItemId _id,
+    int _count)
 {
-	Get<EntitySystem>().Spawn(
-	    _id,
-	    transform.position + Vec3::Up() * 2.0f,
-	    transform.Forward() * 3.0f + Vec3::Up() * 2.0f);
+	for (int i = 0; i < _count; i++)
+	{
+		Get<EntitySystem>().Spawn(
+		    _id,
+		    transform.position + Vec3::Up() * 2.0f,
+		    transform.Forward() * 3.0f + Vec3::Up() * 2.0f);
+	}
 
 	VCU_LOG("objPawn");
 }

@@ -38,11 +38,20 @@ void OtherEnemyController::Update()
 	}
 
 	int enemyStateSize = sessionManager.GetEnemyStateSize();
+
+	if (enemySpawnList.size() < enemyStateSize)
+	{
+		PlaySceneUIController& uiController = Get<PlaySceneUIController>(Data().objPlaySceneUIController);
+
+		Get<MiniMap>(uiController.Data().objMiniMap).SetEnemyRegistrationCompleted(false);
+	}
+
 	while (enemySpawnList.size() < enemyStateSize)
 	{
 		int listSize = enemySpawnList.size();
 		enemySpawnList.push_back({ listSize });
 		VCU_LOG("呼ばれたぜよ");
+		allEnemyCount++;
 	}
 
 	// セッション内の敵情報をもとにほかプレイヤー側の敵を管理
@@ -124,6 +133,22 @@ void OtherEnemyController::Update()
 			    idToObjOtherEnemyHpBar[enemyId] = hpBar;  // 生成したHPバーを敵IDと紐づけて登録
 		    }
 	    });
+
+	// 敵の登録完了判定
+	if (enemyStateSize > 0 && allEnemyCount == enemyStateSize && idToObjOtherEnemyHpBar.size() == enemyStateSize)
+	{
+		VCU_LOG("===== 敵登録完了 =====");
+		VCU_LOG("EnemyStateSize={}", enemyStateSize);
+		VCU_LOG("OtherEnemyCount={}", idToObjOtherEnemy.size());
+
+		for (auto& [enemyId, obj] : idToObjOtherEnemy)
+		{
+			VCU_LOG("EnemyID={}", enemyId);
+		}
+		PlaySceneUIController& uiController = Get<PlaySceneUIController>(Data().objPlaySceneUIController);
+
+		Get<MiniMap>(uiController.Data().objMiniMap).SetEnemyRegistrationCompleted(true);
+	}
 }
 
 bool OtherEnemyController::IsBossEnemy(
@@ -142,4 +167,19 @@ bool OtherEnemyController::IsBossEnemy(
 	}
 	VCU_LOG("OtherEnemyIDinIsboss: isBoss={}", _isBoss);
 	return _isBoss;
+}
+
+std::vector<std::pair<int, GameObject>> OtherEnemyController::GetAllOtherEnemies()
+{
+	std::vector<std::pair<int, GameObject>> enemies;
+	for (const auto& [enemyId, obj] : Data().idToObjOtherEnemy)
+	{
+		// 空のオブジェクトは無視する
+		if (!obj)
+		{
+			continue;
+		}
+		enemies.emplace_back(enemyId, obj);
+	}
+	return enemies;
 }

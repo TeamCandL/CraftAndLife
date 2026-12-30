@@ -1,6 +1,7 @@
 #pragma once
 #include <Game/Game.h>
 
+/// @brief ボスのHP表示UI（数値）のデータ
 struct BossHpData
 {
 	BossHpData(
@@ -18,9 +19,10 @@ struct BossHpData
 	Component<UITransform> transform{ Vec2{ 672, 50 }, Vec2{ 547, 38 } };
 	Component<UIText> text{ font, Color::WHITE };
 
-	GameObject objBossInfo{};  ///< ボスの情報
+	GameObject objBossInfo{};  ///<	ボスの情報保管オブジェクト
 };
 
+/// @brief ボスのHP表示UI（数値）
 struct BossHp : ObjectBase<BossHpData>
 {
 	using ObjectBase<BossHpData>::ObjectBase;

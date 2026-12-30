@@ -1,8 +1,10 @@
 #pragma once
 #include "../INetworkMessage.h"
 
+/// @brief 通信プロトコル
 namespace Protocol
 {
+	/// @brief プロトコル : プレイヤーがリスポーンしたことが確定
 	struct PlayerRespawned : INetworkMessage
 	{
 		ProtocolType GetProtocolType() const override

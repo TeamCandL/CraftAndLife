@@ -5,10 +5,12 @@
 #include <Game/UI/TextObject.h>
 #include <limits>
 
+/// @brief バッグ内のアイテムスタック
 struct BagItemStack
 {
-	// バッグ内における、空のアイテム枠のID。バッグをソートする都合上、ItemId型の最大値に設定している。
-	static constexpr ItemId EMPTY_STACK_ITEM_ID{ std::numeric_limits<ItemId>::max() };
+	static constexpr ItemId EMPTY_STACK_ITEM_ID{
+		std::numeric_limits<ItemId>::max()
+	};  ///< バッグ内における、空のアイテム枠のID。バッグをソートする都合上、ItemId型の最大値に設定している。
 	ItemId id{ EMPTY_STACK_ITEM_ID };
 	int count{ 0 };
 	// アイテムの最大スタック数
@@ -26,21 +28,28 @@ struct BagItemStack
 	{
 		return id == _other.id && count == _other.count;
 	}
+	/// @brief 空のアイテムスタックを返す
+	/// @return
+	static BagItemStack EmptyStack()
+	{
+		return BagItemStack{};
+	}
 	void CreateUI(SceneBase& _sceneBase);
 	GameObject backgroundImage{};
 	GameObject itemIconImage{};
 	GameObject itemCountText{};
 };
 
-// クラフト時の、素材の充足状況(足りているか、いくら入っているか)をまとめた構造体
+/// @brief  クラフト時の、素材の充足状況(足りているか、いくら入っているか)をまとめた構造体
 struct CraftMaterialRequirement
 {
-	ItemId id;          // アイテムのID
-	bool isSufficient;  // 個数が足りているか
-	int ownedCount;     // バッグに入っている個数
-	int requiredCount;  // クラフトに必要な個数
+	ItemId id;          ///< アイテムのID
+	bool isSufficient;  ///< 個数が足りているか
+	int ownedCount;     ///< バッグに入っている個数
+	int requiredCount;  ///< クラフトに必要な個数
 };
 
+/// @brief プレイヤーのバッグのデータ
 struct PlayerBagData
 {
 	PlayerBagData();
@@ -74,12 +83,15 @@ struct PlayerBagData
 	Resource<Texture> emptyItemIconTexture{ "Image/EmptyItem.png" };
 };
 
+/// @brief プレイヤーのバッグ
 struct PlayerBag : ObjectBase<PlayerBagData>
 {
 	PlayerBag();
 	void Start() override;
 	void Update() override;
 
+	/// @brief バッグ内のアイテムを返す
+	/// @return
 	std::vector<BagItemStack> GetBagItems()
 	{
 		return items;
@@ -87,10 +99,6 @@ struct PlayerBag : ObjectBase<PlayerBagData>
 
 	std::vector<ItemStack> GetMaterialItemStacks();
 	std::vector<ItemStack> GetUsableItemStacks();
-
-	/// @brief バッグの容量を拡張
-	/// @param _capacity 拡張する容量
-	void ExpansionCapacity(const unsigned int _capacity);
 
 	/// @brief アイテムがクラフト可能かどうか判定
 	/// @param _id クラフトしたいアイテムのID
@@ -108,14 +116,14 @@ struct PlayerBag : ObjectBase<PlayerBagData>
 
 	/// @brief バッグにアイテムを追加する
 	/// @param _id 追加するID
-	/// @param _count 追加するアイテムの個数
-	void AddItem(const ItemId _id);
+	void AddItem(const ItemId _id, const int _count);
 
 	/// @brief 指定したアイテムのクラフトに必要な素材の充足状況の配列を返す
 	/// @param _craftItemId
 	/// @return ItemInfoの vector<CraftInfo> _craftInfoと同じ順番で格納された、素材の充足状況
 	std::vector<CraftMaterialRequirement> GetCraftRequirements(const ItemId _craftItemId);
 
+	bool CanDiscardItem(const ItemId _id);
 	/// @brief 指定したIdのアイテムを破棄する。破棄する個数は一つ
 	/// @param _id
 	/// @return 破棄に成功した場合true/失敗した場合false
@@ -142,6 +150,6 @@ struct PlayerBag : ObjectBase<PlayerBagData>
 	void CalculateUIWorld(BagItemStack& _stack);
 	void SetActiveAll(const bool _active);
 
-	void AddItemLane(std::vector<BagItemStack>& _lane, const ItemId _id);
+	void AddItemLane(std::vector<BagItemStack>& _lane, const ItemId _id, const int _count);
 	bool DiscardLaneItem(std::vector<BagItemStack>& _lane, const ItemId _id);
 };

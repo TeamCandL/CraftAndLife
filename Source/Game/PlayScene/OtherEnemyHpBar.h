@@ -3,6 +3,7 @@
 #include <DirectXMath.h>
 #include <Game/Component/UI/UIWorldBinder.h>
 
+/// @brief ゲスト用の敵のHPバーのデータ
 struct OtherEnemyHpBarData
 {
 	OtherEnemyHpBarData() = default;
@@ -24,6 +25,8 @@ struct OtherEnemyHpBarData
 		{
 			hpRatio = static_cast<float>(hp) / static_cast<float>(maxHp);
 		}
+
+		targetHpRatio = hpRatio;
 	}
 
 	const int32_t BAR_WIDTH{ 200 };  // ゲージの最大幅
@@ -42,11 +45,13 @@ struct OtherEnemyHpBarData
 	int32_t hp{};
 	int32_t maxHp{ 100 };
 	float hpRatio{ 1.0f };  // HPの割合（0.0f〜1.0f）
+	float targetHpRatio{ 1.0f };
 
 	Vec3 m_worldPosition{ 0.0f, 0.0f, 0.0f };
 	Vec3 m_offset{ 0.0f, 2.2f, 0.0f };  // 頭上の高さ
 };
 
+/// @brief ゲスト用の敵のHPバー
 struct OtherEnemyHpBar : ObjectBase<OtherEnemyHpBarData>
 {
 	using ObjectBase<OtherEnemyHpBarData>::ObjectBase;

@@ -24,18 +24,19 @@ struct OtherPlayerData
 	Component<Transform> transform{ Vec3::Zero(), Vec3::One() * 200.0f };
 	Component<StaticOBB> obb{};
 	Component<OBBRenderer> obbRenderer{};
+	Component<RigidBody> rigidBody{};  ///< 剛体コンポーネント
 
 	std::array<Resource<Model>, PlayerRoleType_Max> models{
-		"Model/kenny/kenney_mini-characters/Models/FBX format/character-female-b.fbx",
-		"Model/kenny/kenney_mini-characters/Models/FBX format/character-male-b.fbx",
-		"Model/kenny/kenney_mini-characters/Models/FBX format/character-male-f.fbx",
-		"Model/kenny/kenney_mini-characters/Models/FBX format/character-female-f.fbx",
+		"Model/kenney/kenney_mini-characters/Models/FBX format/character-female-b.fbx",
+		"Model/kenney/kenney_mini-characters/Models/FBX format/character-male-b.fbx",
+		"Model/kenney/kenney_mini-characters/Models/FBX format/character-male-f.fbx",
+		"Model/kenney/kenney_mini-characters/Models/FBX format/character-female-f.fbx",
 	};
 	std::array<Resource<ModelFbx>, PlayerRoleType_Max> modelsFbx{
-		"Model/kenny/kenney_mini-characters/Models/FBX format/character-female-b.fbx",
-		"Model/kenny/kenney_mini-characters/Models/FBX format/character-male-b.fbx",
-		"Model/kenny/kenney_mini-characters/Models/FBX format/character-male-f.fbx",
-		"Model/kenny/kenney_mini-characters/Models/FBX format/character-female-f.fbx",
+		"Model/kenney/kenney_mini-characters/Models/FBX format/character-female-b.fbx",
+		"Model/kenney/kenney_mini-characters/Models/FBX format/character-male-b.fbx",
+		"Model/kenney/kenney_mini-characters/Models/FBX format/character-male-f.fbx",
+		"Model/kenney/kenney_mini-characters/Models/FBX format/character-female-f.fbx",
 	};
 
 	Resource<Shader> shadowShader{ "Shader/ShadowMap.hlsl" };

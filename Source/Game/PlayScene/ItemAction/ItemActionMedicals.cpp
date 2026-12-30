@@ -7,8 +7,12 @@
 #include "../OtherPlayer.h"
 #include "../UI/CarouselHotBar.h"
 #include "../OtherPlayerController.h"
-#include <Game/Manager/AudioManager.h>
+#include <Base/Manager/AudioManager.h>
 #include <Game/Common/EffectObject.h>
+#include "../UI/ReticleCircle.h"
+#include <Game/PlayScene/PlayScene.h>
+#include "../PlaySceneUIController.h"
+
 void ItemActionMedicals::Start()
 {
 	objHealingEffect = GetScene().Instantiate<EffectObject>("Effect/Resurrecting.efkefc");
@@ -75,6 +79,11 @@ void ItemActionMedicals::Action(
 							{
 								Get<AudioManager>().PlayResuscitation(resuscitationSE);
 								isResuscitationSEPlayed = true;
+
+								PlaySceneUIController& uiContrller =
+								    Get<PlaySceneUIController>(GetScene<PlayScene>().objPlaySceneUIController);
+
+								Get<ReticleCircle>(uiContrller.Data().objReticleCircle).SetTime(HEAL_TIME);
 							}
 
 							// エフェクト再生
@@ -137,6 +146,10 @@ void ItemActionMedicals::Update(
 			_playerHandData.transformAnimator.playToLoop = false;
 
 			Get<EffectObject>(objHealingEffect).Stop();
+			PlaySceneUIController& uiContrller =
+			    Get<PlaySceneUIController>(GetScene<PlayScene>().objPlaySceneUIController);
+
+			Get<ReticleCircle>(uiContrller.Data().objReticleCircle).SetTime(0.0f);
 		}
 	}
 

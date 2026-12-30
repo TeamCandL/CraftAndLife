@@ -2,11 +2,13 @@
 #include <Game/Game.h>
 #include "Harvestable.h"
 
+/// @brief ハーベスタブルオブジェクトを操作するやつのデータ
 struct HarvestableControllerData
 {
-	std::vector<GameObject> objs{};
+	std::vector<GameObject> objs{};  ///< ハーベスタブルオブジェクトたち
 };
 
+/// @brief ハーベスタブルオブジェクトを操作するやつ
 struct HarvestableController : ObjectBase<HarvestableControllerData>
 {
 	/// @brief ハーベスタブルオブジェクトを追加する

@@ -62,7 +62,7 @@ struct SEAMAP_IslandData
 
 	// 砂浜専用のラスタライザー設定
 	inline static const RasterizerConfig BEACH_RASTERIZER_CONFIG{
-		D3D11_CULL_NONE,   // 表面・裏面の両方を描画
+		D3D11_CULL_NONE,  // 表面・裏面の両方を描画
 		D3D11_FILL_SOLID,  // 塗りつぶし
 		true               // 反時計回りを表面と判定
 	};

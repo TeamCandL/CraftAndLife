@@ -9,8 +9,12 @@
 void EnemyHpBar::Start()
 {
 	Enemy& enemy = Get<Enemy>(ownerEnemy);
-	hp = maxHp    = enemy.GetHp();
+	hp = maxHp = enemy.GetHp();
+
+	targetHpRatio = hpRatio;
+
 	objBackGround = GetScene().Instantiate<EnemyHpBarBg>(ToGameObject(), m_worldPosition);
+
 	// 初期化処理
 }
 
@@ -23,11 +27,19 @@ void EnemyHpBar::Update()
 		SetTargetPosition(enemy.GetPosition());
 		SetHp(enemy.Data().hp);
 
-		// if (maxHp > 0)
-		//{
-		//	hpRatio = static_cast<float>(hp) / static_cast<float>(maxHp);
-		//	hpRatio = std::clamp(hpRatio, 0.0f, 1.0f);
-		// }
+		// HPゲージを滑らかに変化させる
+		float speed = 5.0f;
+		float t     = speed * Get<DeltaTime>();
+
+		if (t > 1.0f)
+			t = 1.0f;
+
+		hpRatio += (targetHpRatio - hpRatio) * t;
+
+		if (abs(targetHpRatio - hpRatio) < 0.001f)
+			hpRatio = targetHpRatio;
+
+		barTransform.scale.x = BAR_WIDTH * hpRatio;
 	}
 
 	if (hp <= 0)
@@ -58,14 +70,15 @@ void EnemyHpBar::SetHp(
     const int32_t _hp)
 {
 	hp = _hp;
+
 	if (maxHp > 0)
 	{
-		hpRatio = static_cast<float>(hp) / static_cast<float>(maxHp);
+		targetHpRatio = static_cast<float>(hp) / static_cast<float>(maxHp);
 	}
 	else
 	{
-		hpRatio = 1.0f;
+		targetHpRatio = 1.0f;
 	}
-	hpRatio              = std::clamp(hpRatio, 0.0f, 1.0f);
-	barTransform.scale.x = BAR_WIDTH * hpRatio;
+
+	targetHpRatio = std::clamp(targetHpRatio, 0.0f, 1.0f);
 }

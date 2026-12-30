@@ -41,6 +41,7 @@ namespace cha
 		bool TryLoad(ShaderProLoadConfig&& _config, ShaderProResource& _out) override;
 	};
 
+	/// @brief 型トレイツ: シェーダプロ
 	template <> struct ResourceTraits<ResourceType::ShaderPro>
 	{
 		using DataT       = ShaderProResource;

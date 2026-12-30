@@ -2,8 +2,9 @@
 #include <Game/Game.h>
 #include "../ItemId.h"
 
+/// @brief ギフトリクエストで表示するアイテムの情報
 struct GiftRequestSelectItemInfo
 {
-	ItemId itemId{};
-	int32_t count{};
+	ItemId itemId{};  ///< アイテムのId
+	int32_t count{};  ///< アイテム数
 };

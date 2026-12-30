@@ -4,6 +4,7 @@
 
 #include <Game/Common/GameManager.h>
 #include <Game/Common/Sky.h>
+#include <Base/Manager/ReflectionRenderManager.h>
 #include <Game/Tool/DebugCamera.h>
 #include <Game/Terrain/TerrainMaterial.h>
 #include <Game/PlayScene/TerrainSystem.h>
@@ -20,6 +21,7 @@
 #include <sstream>
 #include <string>
 #include <stdexcept>
+#include "MapHeightView.h"
 
 // ============================================================
 // マップ内部設定
@@ -702,6 +704,12 @@ void MAP::Start()
 	// 4:Mushroom 5:Wood 6:Stone
 	// --------------------------------------------------------
 	LoadMapPlacementCSV();
+
+	// ========================================================
+	// 高さマップを生成
+	// ========================================================
+
+	MapHeightView::Save(*this, "MapHeight.bmp");
 }
 
 // ============================================================
@@ -754,7 +762,7 @@ void MAP::LoadMapPlacementCSV()
 				const int32_t value = std::stoi(cell, &parsedLength);
 
 				// 数字以外が混ざっているセルは無効
-				if (parsedLength != cell.size() || value < 0 || value > 6)
+				if (parsedLength != cell.size() || value < 0 || value > 8)
 				{
 					isValidRow = false;
 					break;
@@ -842,6 +850,14 @@ void MAP::PlaceMapObject(
 		Get<EntitySystem>().Spawn(7, position, Vec3());
 		break;
 
+	case 7:  // Grass（地面アイテム）
+		Get<HarvestableController>(objHarvestableController).AddHarvestable(HarvestableType::Grass, position, 2.0f);
+		break;
+
+	case 8:  // Campfire（地面アイテム）
+		Get<HarvestableController>(objHarvestableController).AddHarvestable(HarvestableType::Campfire, position, 4.0f);
+		break;	
+
 	default:
 		break;
 	}
@@ -859,6 +875,11 @@ void MAP::Update() {}
 
 void MAP::Draw()
 {
+	if (Get<ReflectionRenderManager>().IsReflectionRenderering())
+	{
+		return;  // 反射描画中は無視する
+	}
+
 	Dx11Manager& DX11 = Get<Dx11Manager>();
 
 	DX11.SetMaterial(transform.GetMaterial());

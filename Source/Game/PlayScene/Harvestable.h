@@ -11,7 +11,9 @@ enum class HarvestableType : int32_t
 	Tree,      // 通常の木
 	TreeHigh,  // 背の高い木
 	Rock,      // 岩
-	Mushroom   // キノコ
+	Mushroom,  // キノコ
+	Grass,     // 草
+	Campfire   // キャンプファイヤー
 };
 
 /// @brief 採取可能なもののデータ
@@ -20,6 +22,7 @@ struct HarvestableData
 	const ItemId ITEM_ID_ROCK{ 7 };       ///< 石のアイテムId
 	const ItemId ITEM_ID_WOOD{ 8 };       ///< 木のアイテムId
 	const ItemId ITEM_ID_Mushroom{ 14 };  ///< キノコのアイテムId
+	const ItemId ITEM_ID_Grass{ 30 };     ///< 草の	アイテムId
 
 	// 木の破壊音
 	Resource<Audio> treeDestructionSE{ "BGM_SE/Tree destruction.mp3" };

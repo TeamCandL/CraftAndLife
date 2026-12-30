@@ -57,6 +57,7 @@ namespace cha
 		ShaderCompileConfig compileConfig_{};  // コンパイル時の設定
 	};
 
+	/// @brief 型トレイツ: シェーダ
 	template <> struct ResourceTraits<ResourceType::Shader>
 	{
 		using DataT       = ShaderResource;

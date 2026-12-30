@@ -5,6 +5,7 @@
 
 struct StateRegistry;
 
+/// @brief ゲスト用の敵のデータ
 struct OtherEnemyData
 {
 	OtherEnemyData(
@@ -65,6 +66,7 @@ struct OtherEnemyData
 	bool isFlameAttackCountInitialized{ false };
 };
 
+/// @brief ゲスト用の敵（表示とその同期のみを行う）
 struct OtherEnemy : ObjectBase<OtherEnemyData>
 {
 	using ObjectBase<OtherEnemyData>::ObjectBase;

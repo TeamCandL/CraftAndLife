@@ -22,6 +22,7 @@
 #include "UI/CraftUI.h"
 #include "UI/ChatTextLog.h"
 #include "UI/TutorialUI.h"
+#include "UI/ReticleCircle.h"
 
 void PlaySceneUIController::Start()
 {
@@ -47,4 +48,5 @@ void PlaySceneUIController::Start()
 	objBossGaugeR     = GetScene().Instantiate<BossGaugeR>(objBossInfo);
 	objBossGauge      = GetScene().Instantiate<BossGauge>(objBossInfo);
 	objTutorialUI     = GetScene().Instantiate<TutorialUI>();
+	objReticleCircle  = GetScene().Instantiate<ReticleCircle>();
 }

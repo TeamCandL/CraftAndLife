@@ -1,7 +1,7 @@
 #include "Enemy.h"
 #include "EnemyAttackColl.h"
 #include "pch\pch.h"
-#include <Game/Manager/AudioManager.h>
+#include <Base/Manager/AudioManager.h>
 #include <shigaLibrary/SgRandom.h>
 #include <shigaLibrary/SgMath.h>
 #include <Game/PlayScene/TerrainSystem.h>
@@ -193,6 +193,39 @@ void Enemy::Update()
 		VCU_LOG("[Enemy] DestroyMe 呼び出し完了 ID={}", enemyId);
 		return;
 	}
+}
+
+void Enemy::InitializeAI()
+{
+	using namespace Mawn;
+	commandBundles = Mawn::CommandBundlesBuilder::Make()
+	                     .Add(
+	                         "視認距離内のプレイヤーを検知",
+	                         [&](const Mawn::CallCmdAST& node,
+	                             Mawn::IEvaluator& evaluator,
+	                             const Mawn::Config& config) -> Mawn::Value
+	                         {
+		                         return false;
+	                         },
+	                         0)
+	                     .Build();
+
+	fs::path fileName{ "Script/AI/Enemy.mon" };
+	if (!fs::is_regular_file(fileName))
+	{
+		assert("指定のAIのScriptファイルが存在しません: {}", fileName.string());
+		return;
+	}
+
+	std::ifstream ifs{ fileName };
+	if (!ifs || !ifs.is_open())
+	{
+		assert("AIのScriptファイルを開けませんでした: {}", fileName.string());
+		return;
+	}
+
+	std::string content((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());
+	enemySource = content;
 }
 
 /// @brief ターゲットの方向に移動する

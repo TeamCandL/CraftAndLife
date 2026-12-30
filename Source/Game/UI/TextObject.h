@@ -1,6 +1,7 @@
 #pragma once
 #include <Game/Game.h>
 #include <nlohmann-json/json.hpp>
+/// @brief テキストを表示する用のオブジェクトのデータ
 struct TextObjectData
 {
 	TextObjectData() = default;
@@ -37,6 +38,7 @@ inline void from_json(
 	Resource<ResourceType::Font> font{ config };
 	_data.text.font = font;
 }
+/// @brief テキストを表示する用のオブジェクト
 struct TextObject : ObjectBase<TextObjectData>
 {
 	using ObjectBase<TextObjectData>::ObjectBase;

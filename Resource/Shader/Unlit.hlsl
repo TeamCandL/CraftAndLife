@@ -1,8 +1,10 @@
 #include "Camera.hlsli"
 #include "Transform.hlsli"
 #include "Material/ModelMaterial.hlsli"
+#include "Material/FogMaterial.hlsli"
 #include "ModelTransform.hlsli"
 #include "Vertex/ModelVertex.hlsli"
+#include "Material/ReflMaterial.hlsli"
 
 Texture2D g_texture : register(t0);
 SamplerState g_sampler : register(s0);
@@ -94,6 +96,12 @@ float GetBayerDitherValue(uint2 screenPos)
 
 float4 PS(VSOutput input) : SV_Target0
 {
+	// PS の先頭付近（ディザの前後はお好みで。反射時は水面下を捨てる）
+	if (ReflMaterial_IsRender_Level.x > 0.5f)
+	{
+		clip(input.worldPos.y - ReflMaterial_IsRender_Level.y);
+	}
+	
 	{  // ディザ透過処理
 		// カメラの位置を取得
 		float3 cameraPos = Camera_Position.xyz; // もしくはカメラインクルード内の変数
@@ -127,5 +135,8 @@ float4 PS(VSOutput input) : SV_Target0
 	{
 		diffuseColor = ModelMaterial_BaseColor;
 	}
+
+	diffuseColor.rgb = RenderFog(diffuseColor.rgb, input.worldPos, Camera_Position.xyz);
+	diffuseColor.rgb += ModelMaterial_AddColor.rgb;
 	return diffuseColor;
 }

@@ -25,6 +25,7 @@ namespace cha
 		FontAlignment_BottomRight,  ///< 右下
 	};
 
+	/// @brief フォントを読み込む設定
 	struct FontLoadConfig
 	{
 		FontLoadConfig(
@@ -41,6 +42,8 @@ namespace cha
 		{
 		}
 
+		/// @brief 設定のハッシュ値を取得する
+		/// @return 設定のハッシュ値
 		HashValue GetHash() const
 		{
 			if (isUniqueLoad)
@@ -60,66 +63,99 @@ namespace cha
 			return hashValue;
 		}
 
+		/// @brief フォントサイズを決める
+		/// @param _fontSize フォントサイズ
+		/// @return 自身の参照
 		FontLoadConfig& WithFontSize(
 		    const float _fontSize)
 		{
 			fontSize = _fontSize;
 			return *this;
 		}
+		/// @brief 幅を設定する
+		/// @param _weight 幅
+		/// @return 自身の参照
 		FontLoadConfig& WithWeight(
 		    const DWRITE_FONT_WEIGHT _weight)
 		{
 			weight = _weight;
 			return *this;
 		}
+		/// @brief フォントのスタイルを設定する
+		/// @param _style フォントスタイル
+		/// @return 自身の参照
 		FontLoadConfig& WithStyle(
 		    const DWRITE_FONT_STYLE _style)
 		{
 			style = _style;
 			return *this;
 		}
+		/// @brief フォントの強調を設定する
+		/// @param _stretch フォントの強調
+		/// @return 自身の参照
 		FontLoadConfig& WithStretch(
 		    const DWRITE_FONT_STRETCH _stretch)
 		{
 			stretch = _stretch;
 			return *this;
 		}
+		/// @brief フォントの横アラインメントを設定する
+		/// @param _textAlignment フォントの横アラインメント
+		/// @return 自身の参照
 		FontLoadConfig& WithTextAlignment(
 		    const DWRITE_TEXT_ALIGNMENT _textAlignment)
 		{
 			textAlignment = _textAlignment;
 			return *this;
 		}
+		/// @brief フォントの縦アラインメントを設定する
+		/// @param _paragraphAlignment フォントの縦アラインメント
+		/// @return 自身の参照
 		FontLoadConfig& WithParagraphAlignment(
 		    const DWRITE_PARAGRAPH_ALIGNMENT _paragraphAlignment)
 		{
 			paragraphAlignment = _paragraphAlignment;
 			return *this;
 		}
+		/// @brief フォントのインスタンスを新しく作るかを設定する
+		/// @param _isUniqueLoad フォントのインスタンスを新しく作る true / false
+		/// @return 自身の参照
 		FontLoadConfig& WithIsUniqueLoad(
 		    const bool _isUniqueLoad)
 		{
 			isUniqueLoad = _isUniqueLoad;
 			return *this;
 		}
+		/// @brief フォントファイルを設定する
+		/// @param _file フォントファイルのパス
+		/// @return 自身の参照
 		FontLoadConfig& WithFile(
 		    const fs::path& _file)
 		{
 			file = _file;
 			return *this;
 		}
+		/// @brief フォントファミリー名を設定する
+		/// @param _familyName フォントファミリー名
+		/// @return 自身の参照
 		FontLoadConfig& WithFamilyName(
 		    const std::wstring& _familyName)
 		{
 			familyName = _familyName;
 			return *this;
 		}
+		/// @brief フォントのローカル名を設定する
+		/// @param _localName フォントのローカル名
+		/// @return 自身の参照
 		FontLoadConfig& WithLocalName(
 		    const std::wstring& _localName)
 		{
 			localName = _localName;
 			return *this;
 		}
+		/// @brief フォント全体のアラインメントを設定する
+		/// @param _fontAlignment フォント全体のアラインメント
+		/// @return 自身の参照
 		FontLoadConfig& WithFontAlignment(
 		    const FontAlignment _fontAlignment)
 		{
@@ -175,6 +211,7 @@ namespace cha
 		bool TryLoad(FontLoadConfig&& _config, FontResource& _out) override;
 	};
 
+	/// @brief 型トレイツ: フォント
 	template <> struct ResourceTraits<ResourceType::Font>
 	{
 		using DataT       = FontResource;

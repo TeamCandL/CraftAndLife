@@ -152,6 +152,7 @@ namespace cha
 		bool TryCreateBoneBuffer(ComPtr<ID3D11Buffer>& _p) const;
 	};
 
+	/// @brief 型トレイツ: モデル
 	template <> struct ResourceTraits<ResourceType::Model>
 	{
 		using DataT       = ModelResource;

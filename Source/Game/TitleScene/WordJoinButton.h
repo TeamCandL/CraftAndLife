@@ -15,8 +15,8 @@ struct WordJoinButtonData
 
 	GameObject objButton{};                                              ///< ボタンオブジェクト
 	std::string_view imageFileName{ "Image/Title/WordJoinButton.png" };  ///< ボタン画像のファイルパス
-	Vec2 begin{ 720, 840 };                                              ///< ボタンの開始位置ピクセル
-	Vec2 scale{ 482, 142 };                                              ///< ボタンのサイズピクセル
+	Vec2 begin{ 638, 765 };                                              ///< ボタンの開始位置ピクセル
+	Vec2 scale{ 643, 161 };                                              ///< ボタンのサイズピクセル
 
 	bool isInputtingWord{ false };
 	std::string inputWord{};

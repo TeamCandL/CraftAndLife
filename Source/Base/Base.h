@@ -22,6 +22,7 @@
 #include "Core/Resource/Material.h"
 #include "Core/Resource/Surface.h"
 #include "Core/Resource/Texture.h"
+#include "Core/Resource/TextureWritable.h"
 #include "Core/Resource/Model.h"
 #include "Core/Resource/ModelFbx.h"
 #include "Core/Resource/ShaderPro.h"
@@ -30,6 +31,12 @@
 #include "Core/Resource/ShaderPro/ShaderProBuilder.h"
 
 #include "EntryPoint/EntryPoint.h"
+
+/// @brief ChaEngine
+namespace cha
+{
+
+}
 
 // JSONへの変換するやつ
 namespace cha

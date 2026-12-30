@@ -1,6 +1,6 @@
 #include "PlayerBag.h"
 #include <Game/Manager/SessionManager.h>
-#include <Game/Manager/AudioManager.h>
+#include <Base/Manager/AudioManager.h>
 
 #include <numeric>
 
@@ -27,14 +27,7 @@ PlayerBagData::PlayerBagData() {}
 
 PlayerBag::PlayerBag() {}
 
-void PlayerBag::Start()
-{
-	// items.resize(initialCapacity);
-	// for (int i = 0; i < items.size(); i++)
-	//{
-	//	items[i].CreateUI(GetScene());
-	// }
-}
+void PlayerBag::Start() {}
 
 void PlayerBag::Update()
 {
@@ -51,10 +44,6 @@ void PlayerBag::Update()
 #ifdef USE_IMGUI
 	// デバッグ用のUI
 	ImGui::Begin(std::format("Bag:{}", status.name.c_str()).c_str());
-	if (ImGui::Button("ExpansiionCapa"))
-	{
-		ExpansionCapacity(10);
-	}
 
 	// アイテム追加用のUI(デバッグ)
 	ImGui::InputInt("ID", &id);
@@ -63,7 +52,7 @@ void PlayerBag::Update()
 		auto lane = GetLane(id);
 		if (lane.has_value())
 		{
-			AddItem(id);
+			AddItem(id, 1);
 		}
 	}
 
@@ -143,18 +132,6 @@ std::vector<ItemStack> PlayerBag::GetUsableItemStacks()
 		}
 	}
 	return itemStacks;
-}
-
-void PlayerBag::ExpansionCapacity(
-    const unsigned _capacity)
-{
-	size_t sizePrev = items.size();
-	// バッグの容量を拡張。新規スロットは空の状態で追加する
-	items.resize(items.size() + _capacity);
-	for (int i = sizePrev - 1; i < items.size(); i++)
-	{
-		ResetItemStack(items[i]);
-	}
 }
 
 bool PlayerBag::CanCraft(
@@ -278,12 +255,13 @@ bool PlayerBag::TryCraft(
 }
 
 void PlayerBag::AddItem(
-    const ItemId _id)
+    const ItemId _id,
+    const int _count)
 {
 	auto lane = GetLane(_id);
 	if (lane.has_value())
 	{
-		AddItemLane(lane.value(), _id);
+		AddItemLane(lane.value(), _id, _count);
 	}
 }
 
@@ -324,6 +302,36 @@ std::vector<CraftMaterialRequirement> PlayerBag::GetCraftRequirements(
 	}
 
 	return craftMaterials;
+}
+
+bool PlayerBag::CanDiscardItem(
+    const ItemId _id)
+{
+	auto refWrapper = GetLane(_id);
+	if (refWrapper.has_value() == false)
+	{
+		return false;
+	}
+	auto& lane          = refWrapper.value().get();
+	auto foundItemStack = std::find_if(
+	    lane.begin(),
+	    lane.end(),
+	    [_id](const BagItemStack& _itemStack)
+	    {
+		    return _itemStack.id == _id;
+	    });
+	// 破棄したいアイテムを持っていない場合
+	if (foundItemStack == lane.end())
+	{
+		return false;
+	}
+	const int DISCARD_COUNT{ 1 };
+	// 破棄したい数より所持数が少ない場合
+	if (foundItemStack->count < DISCARD_COUNT)
+	{
+		return false;
+	}
+	return true;
 }
 
 bool PlayerBag::DiscardItem(
@@ -526,7 +534,8 @@ void PlayerBag::SetActiveAll(
 
 void PlayerBag::AddItemLane(
     std::vector<BagItemStack>& _lane,
-    const ItemId _id)
+    const ItemId _id,
+    const int _count)
 {
 	// 既に同じIDのアイテムが存在する場合は、スタック可能なスロットに追加する
 
@@ -549,7 +558,7 @@ void PlayerBag::AddItemLane(
 		{
 			stack.maxStack = 1;
 		}
-		stack.count = 1;
+		stack.count = _count;
 		stack.CreateUI(GetScene());
 		_lane.push_back(stack);
 		SortLane(_lane);
@@ -557,7 +566,7 @@ void PlayerBag::AddItemLane(
 	}
 
 	// 追加するアイテムの残り個数
-	int remain = 1;
+	int remain = _count;
 
 	// 同じIDのアイテムのスロットを走査
 	for (auto itr = begin; itr != end; itr++)

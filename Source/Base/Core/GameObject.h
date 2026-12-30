@@ -48,9 +48,10 @@ namespace cha
 	};
 }  // namespace cha
 
-// stdに追加する
+/// @brief stdに追加する
 namespace std
 {
+	/// @brief std::hashの拡張 ゲームオブジェクトへの対応
 	template <> struct hash<cha::GameObject>
 	{
 		size_t operator()(

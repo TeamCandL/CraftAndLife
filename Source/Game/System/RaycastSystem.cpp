@@ -60,6 +60,77 @@ bool RaycastSystem::Raycast(
 	return true;  // 当たった！
 }
 
+bool RaycastSystem::Raycast(
+    const Vec3 _origin,
+    const Vec3 _direction,
+    const float _length,
+    std::vector<GameObject> _objIgnore,
+    RaycastHitInfo* _pOut)
+{
+	auto viewStatic = GetView<Transform, StaticOBB>();
+
+	float minDistance{ FLT_MAX };
+	bool isHit{ false };
+	viewStatic.ForEach(
+	    [this, _pOut, &_origin, &_direction, _length, &_objIgnore, &isHit, &minDistance](
+	        IObject& _object,
+	        Transform& _transform,
+	        StaticOBB& _obb)
+	    {
+		    GameObject objTarget = _object.ToGameObject();
+		    if (std::any_of(
+		            _objIgnore.begin(),
+		            _objIgnore.end(),
+		            [&](const GameObject& _obj)
+		            {
+			            return _obj.GetId() == objTarget.GetId();
+		            }))
+		    {
+			    return;
+		    }
+
+		    // Transformを渡して、その場でワールド空間のOBBを作る
+		    DirectX::BoundingOrientedBox worldOBB = ConvertToDirectXOBB(_obb, _transform);
+
+		    // Raycast判定
+		    float dist = 0.0f;
+		    if (worldOBB.Intersects(_origin, _direction, dist))
+		    {
+			    if (dist > _length)
+			    {
+				    return;  // 距離が範囲外なら無視
+			    }
+
+			    if (dist < minDistance)
+			    {
+				    minDistance = dist;
+
+				    isHit = true;
+				    if (_pOut)
+				    {
+					    _pOut->pTransform = &_transform;
+					    _pOut->pOBB       = &_obb;
+					    _pOut->pObject    = &_object;
+				    }
+			    }
+		    }
+	    });
+
+	if (!isHit)
+	{
+		return false;  // 当たってない
+	}
+
+	if (_pOut)
+	{
+		// 当たった距離を測定
+		_pOut->hitDistance = minDistance;
+		// あたった場所も求められる
+		_pOut->hitPosition = _origin + _direction * _pOut->hitDistance;
+	}
+	return true;  // 当たった！
+}
+
 std::vector<RaycastHitInfo> RaycastSystem::RaycastAll(
     const Vec3 _origin,
     const Vec3 _direction,

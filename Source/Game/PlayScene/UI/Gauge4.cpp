@@ -87,5 +87,17 @@ void Gauge4::Update()
 	if (hpRate > 1.0f)
 		hpRate = 1.0f;
 
-	transform.scale.x = maxWidth * hpRate;
+	// HPゲージを滑らかに変化させる
+	float speed = 5.0f;
+	float t     = speed * Get<DeltaTime>();
+
+	if (t > 1.0f)
+		t = 1.0f;
+
+	rateOfHp += (hpRate - rateOfHp) * t;
+
+	if (abs(hpRate - rateOfHp) < 0.001f)
+		rateOfHp = hpRate;
+
+	transform.scale.x = maxWidth * rateOfHp;
 }

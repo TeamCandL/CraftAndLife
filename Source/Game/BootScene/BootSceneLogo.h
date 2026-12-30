@@ -16,7 +16,6 @@ struct BootSceneLogoData
 	float timeLeftSec{ fadeInTime + stayTime + fadeOutTime };  ///< 残りの表示時間(秒)
 };
 
-/// @brief 起動シーンのロゴ
 struct BootSceneLogo : ObjectBase<BootSceneLogoData>
 {
 	/// @brief 開始処理

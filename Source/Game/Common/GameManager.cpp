@@ -1,4 +1,3 @@
-
 #include "GameManager.h"
 #include "../System/InputSystem.h"
 #include "../System/DiscordSystem.h"
@@ -12,6 +11,8 @@
 #include "../System/ShaderTimeSystem.h"
 #include "../System/UITranslationSystem.h"
 #include "../System/AnimationSystem.h"
+#include "../System/GroundSystem.h"
+#include "../System/CharacterSystem.h"
 
 #include <Game/Common/Canvas.h>
 
@@ -19,6 +20,7 @@
 
 #include <Base/Manager/IssueManager.h>
 #include <Base/Manager/SceneManager.h>
+#include <Base/Manager/ReflectionRenderManager.h>
 #include <Game/System/IMESystem.h>
 #include <Game/System/PadInputSystem.h>
 #include <Game/System/YzMassSystem.h>
@@ -28,6 +30,10 @@
 #include <Game/PlayScene/EntitySystem.h>
 #include <Game/System/EffectSystem.h>
 #include <Game/PlayScene/TutorialSystem.h>
+
+float GameManager::backgroundCameraAngle = 0.0f;
+
+float GameManager::backgroundTimeSec = 0.0f;
 
 void GameManager::Start()
 {
@@ -59,6 +65,8 @@ void GameManager::Start()
 	GetScene().Instantiate<IMESystem>();
 
 	GetScene().Instantiate<TerrainSystem>();
+	GetScene().Instantiate<GroundSystem>();
+	GetScene().Instantiate<CharacterSystem>();
 	GetScene().Instantiate<ItemSystem>();
 	GetScene().Instantiate<EntitySystem>();
 	GetScene().Instantiate<TutorialSystem>();

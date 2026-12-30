@@ -2,6 +2,7 @@
 #include "IUIInput.h"
 #include "../AbstructInputSystem.h"
 
+/// @brief 普通のUI入力
 class NormalUIInput : public IUIInput
 {
   public:
@@ -32,7 +33,7 @@ class NormalUIInput : public IUIInput
 	bool UpdateAutoInput(const InputDirectionType _directionType, const bool _isOn);
 
   protected:
-	AbstructInputSystem& abstructInputSystem_;
+	AbstructInputSystem& abstructInputSystem_;  ///< 抽象入力システム
 
 	std::array<float, InputDirectionType_Max> autoInputWaitTimeLefts{
 		AUTO_INPUT_WAIT_THRESHOLD_SEC, AUTO_INPUT_WAIT_THRESHOLD_SEC, AUTO_INPUT_WAIT_THRESHOLD_SEC,

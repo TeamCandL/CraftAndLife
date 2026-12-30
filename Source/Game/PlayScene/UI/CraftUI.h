@@ -13,21 +13,22 @@ struct PlayerBag;
 
 struct RecipeMaterial
 {
-	GameObject objRecipeMaterialElementImage{};
-	GameObject objRecipeMaterialElementText{};
-	GameObject objRecipeHeldElement{};
-	GameObject objRecipeRequiredElement{};
-	GameObject objRecipeSlashElement{};
-	ItemId craftItemId{ EMPTY_ITEM_ID };
+	GameObject objRecipeMaterialElementImage{};  ///< ‰æ‘œ
+	GameObject objRecipeMaterialElementText{};   ///< –¼‘O
+	GameObject objRecipeHeldElement{};           ///< Š”
+	GameObject objRecipeRequiredElement{};       ///< •K—v”
+	GameObject objRecipeSlashElement{};          ///< ƒXƒ‰ƒbƒVƒ…
+	ItemId craftItemId{ EMPTY_ITEM_ID };         ///< ƒNƒ‰ƒtƒg‚³‚ê‚éƒAƒCƒeƒ€‚ÌId
 };
 
+/// @brief ƒNƒ‰ƒtƒg‚ÌUI‚ğ•\¦‚·‚éƒNƒ‰ƒX‚Ìƒf[ƒ^
 struct CraftUIData
 {
 	CraftUIData(GameObject _objPlayer, const GameObject _objTextChated);
 
   protected:
-	ItemId selectedItemId{ EMPTY_ITEM_ID };
-	GameObject objListBox{};
+	ItemId selectedItemId{ EMPTY_ITEM_ID };  ///< ‘I‘ğ’†‚ÌƒAƒCƒeƒ€‚ÌId
+	GameObject objListBox{};                 ///< ƒNƒ‰ƒtƒg‚·‚éƒAƒCƒeƒ€‚ğ‘I‚Ô—p‚ÌƒŠƒXƒgƒ{ƒbƒNƒX
 	Resource<Font> font{ FontLoadConfig{}
 		                     .WithFile("Font/Stick/Stick-Regular.ttf")
 		                     .WithFamilyName(L"Stick")
@@ -37,51 +38,68 @@ struct CraftUIData
 	Resource<ResourceType::Texture> backgroundTexture{ "Image/UI/craft_ui_background.png" };
 	Resource<ResourceType::Texture> craftPreviewbackgroundTexture{ "Image/UI/craft_preview.png" };
 
-	GameObject objCraftBackgroundImage{};
+	GameObject objCraftBackgroundImage{};  ///< ƒNƒ‰ƒtƒg‰æ–Ê‚Ì”wŒi
 
-	GameObject objSelectedItemImage{};
-	GameObject objSelectedItemText{};
-	GameObject objSelectedItemBackground{};
-	// é¸æŠä¸­ã®ã‚¢ã‚¤ãƒ†ãƒ ã¯ãã®ã‚¸ãƒ§ãƒ–å°‚ç”¨!ã£ã¦è¡¨ç¤ºã™ã‚‹ç”¨ã®ãƒ†ã‚­ã‚¹ãƒˆ
-	GameObject objSelectedItemOnlyJobLabel{};
+	GameObject objSelectedItemImage{};       ///< ‘I‘ğ’†‚ÌƒAƒCƒeƒ€‚Ì‰æ‘œ
+	GameObject objSelectedItemText{};        ///< ‘I‘ğ’†‚ÌƒAƒCƒeƒ€‚Ì–¼‘O
+	GameObject objSelectedItemBackground{};  ///< ‘I‘ğ’†‚ÌƒAƒCƒeƒ€‚Ì”wŒi‚É•\¦‚³‚ê‚é‰æ‘œ
 
-	// ãƒ¬ã‚·ãƒ”ç”»é¢
-	GameObject objRecipeMaterialLabel{};
-	GameObject objRecipeHeldLabel{};
-	GameObject objRecipeRequiredLabel{};
-	GameObject objRecipeSlashLabel{};
+	GameObject objSelectedItemOnlyJobLabel{};  ///< ‘I‘ğ’†‚ÌƒAƒCƒeƒ€‚Í‚»‚ÌƒWƒ‡ƒuê—p!‚Á‚Ä•\¦‚·‚é—p‚ÌƒeƒLƒXƒg
 
-	Vec2 materialElementImageBegin{};
-	Vec2 materialElementImageSize{};
-	Vec2 materialElementNameBegin{};
-	Vec2 materialElementHeldBegin{};
-	Vec2 materialElementRequiredBegin{};
-	Vec2 materialElementSlashBegin{};
+	// ƒŒƒVƒs‰æ–Ê
+	GameObject objRecipeMaterialLabel{};  ///< u‘fŞv
+	GameObject objRecipeHeldLabel{};      ///< uŠ”v
+	GameObject objRecipeRequiredLabel{};  ///< u•K—v”v
+	GameObject objRecipeSlashLabel{};     ///< u/v
 
-	std::vector<ItemAllInfo> craftableItems;
-	std::unordered_map<ItemId, std::vector<RecipeMaterial>> recipeUIMap;
+	Vec2 materialElementImageBegin{};  ///< —v‘f‚Ì‰æ‘œ‚Ì•`‰æŠJnˆÊ’u
 
-	GameObject objPlayer{};
-	PlayerJobType playerJobType{ PlayerJobType_Max };
+	Vec2 materialElementImageSize{};  ///< —v‘f‚Ì‰æ‘œ‚ÌƒTƒCƒY
 
-	GameObject objChatTextLog{};  ///< ãƒ†ã‚­ã‚¹ãƒˆãƒãƒ£ãƒƒãƒˆUI
+	Vec2 materialElementNameBegin{};  ///< —v‘f‚Ì–¼‘O‚Ì•`‰æŠJnˆÊ’u
+
+	Vec2 materialElementHeldBegin{};  ///< —v‘f‚ÌŠ”ƒeƒLƒXƒg‚Ì•`‰æŠJnˆÊ’u
+
+	Vec2 materialElementRequiredBegin{};  ///< —v‘f‚Ì•K—v”ƒeƒLƒXƒg‚Ì•`‰æŠJnˆÊ’u
+
+	Vec2 materialElementSlashBegin{};  ///< —v‘f‚ÌŠ”‚Æ•K—v”‚ÌŠÔ‚É•`‰æ‚³‚ê‚éƒXƒ‰ƒbƒVƒ…‚Ì•`‰æŠJnˆÊ’u
+
+	std::vector<ItemAllInfo> craftableItems;  ///< ƒNƒ‰ƒtƒg‰Â”\‚ÈƒAƒCƒeƒ€‚Ì”z—ñ
+
+	std::unordered_map<ItemId, std::vector<RecipeMaterial>> recipeUIMap;  ///< ItemId¨ƒŒƒVƒs
+
+	GameObject objPlayer{};                            ///< ƒvƒŒƒCƒ„[‚ÌƒIƒuƒWƒFƒNƒg
+	PlayerJobType playerJobType{ PlayerJobType_Max };  ///< ƒvƒŒƒCƒ„[‚ÌƒWƒ‡ƒu
+
+	GameObject objChatTextLog{};  ///< ƒeƒLƒXƒgƒ`ƒƒƒbƒgUI
 };
 
+/// @brief ƒNƒ‰ƒtƒg‚ÌUI‚ğ•\¦‚·‚éƒNƒ‰ƒX
 struct CraftUI : ObjectBase<CraftUIData>
 {
 	using ObjectBase<CraftUIData>::ObjectBase;
 	void Start() override;
 	void Update() override;
+	/// @brief UI‚ğXV‚·‚é
+	/// @return
 	ItemId UpdateUI();
+	/// @brief UI‚Ì•\¦/”ñ•\¦‚ğØ‚è‘Ö‚¦‚é
+	/// @param _isActive
 	void SetActiveAll(const bool _isActive);
 
   private:
 	void SetTextObjectFromJson(const nlohmann::json& _json, const GameObject& _obj);
 	void SetImageObjectFromJson(const nlohmann::json& _json, const GameObject& _obj);
+	/// @brief ƒNƒ‰ƒtƒg‘fŞ‚Ì•K—v”‚ÉŠî‚Ã‚¢‚Ä•K—v‘fŞ‚ÌUI‚ğXV
+	/// @param _requirements ƒNƒ‰ƒtƒg‘fŞ‚Ì•K—vğŒ‚Ìˆê——
+	/// @param _recipeMaterial XV‘ÎÛ‚Æ‚È‚é•K—v‘fŞ‚Ìˆê——
 	void UpdateRequirementUI(
 	    const std::vector<CraftMaterialRequirement>& _requirements,
 	    std::vector<RecipeMaterial>& _recipeMaterial);
+	/// @brief •K—v‘fŞ‚ÌUI‚Ì•\¦/”ñ•\¦‚ğØ‚è‘Ö‚¦‚é
+	/// @param _recipes •K—v‘fŞ‚ÌUI‚Ì”z—ñ
+	/// @param _isActive true‚È‚ç•\¦Afalse‚È‚ç”ñ•\¦
 	void SetRecipeUIActive(std::vector<RecipeMaterial>& _recipes, const bool _isActive);
-
+	/// @brief ƒAƒCƒeƒ€‚ğ’Ç‰Á‚·‚é—p‚ÌƒfƒoƒbƒOƒEƒBƒ“ƒhƒE
 	void DrawDebugItemAddWindow();
 };

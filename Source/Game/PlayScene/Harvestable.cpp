@@ -1,7 +1,8 @@
 #include "pch/pch.h"
 #include "Harvestable.h"
 #include "EntitySystem.h"
-#include <Game/Manager/AudioManager.h>
+#include <Base/Manager/AudioManager.h>
+#include <Game/System/GroundSystem.h>
 
 /// @brief 初期化
 void Harvestable::Start()
@@ -33,6 +34,18 @@ void Harvestable::Start()
 		obb.scale     = { 0.5f, 1.0f, 0.5f };
 		break;
 
+	case HarvestableType::Grass:
+		model         = Resource<Model>{ "Model/Harvestable/Grass.fbx" };
+		maxDurability = 10;
+		obb.scale     = { 0.5f, 0.5f, 0.5f };
+		break;
+
+	case HarvestableType::Campfire:
+		model         = Resource<Model>{ "Model/Harvestable/campfire-pit.fbx" };
+		maxDurability = 10;
+		obb.scale     = { 0.5f, 0.5f, 0.5f };
+		break;
+
 	default:
 		// 未定義の種類は通常の木にする
 		model         = Resource<Model>{ "Model/Harvestable/Tree.fbx" };
@@ -42,6 +55,16 @@ void Harvestable::Start()
 
 	// 耐久値を初期値に戻す
 	durability = maxDurability;
+
+	Vec3 normal = Get<GroundSystem>().GetNormal(transform.position.x, transform.position.z);
+
+	normal.y *= -1.0f;
+	std::swap(normal.x, normal.y);
+
+	if (normal.Length() > FLT_EPSILON)
+	{
+		transform.rotation = Quaternion::FromLookAtQuaternion(Vec3::Zero(), normal, Vec3::Up());
+	}
 }
 
 /// @brief 更新
@@ -200,6 +223,11 @@ void Harvestable::OnBroken()
 	case HarvestableType::Mushroom:
 
 		Get<EntitySystem>().Spawn(ITEM_ID_Mushroom, transform.position + Vec3::Up(), Vec3::Up() * 0.05f);
+		break;
+
+	case HarvestableType::Grass:
+
+		Get<EntitySystem>().Spawn(ITEM_ID_Grass, transform.position + Vec3::Up(), Vec3::Up() * 0.05f);
 
 		break;
 	}

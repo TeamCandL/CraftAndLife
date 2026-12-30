@@ -20,7 +20,7 @@ struct PlayerAttackCollData
 	}
 
 	Resource<Shader> shader{ "Shader/Unlit.hlsl" };
-	Resource<Model> model{ "Model/kenny/kenney_mini-characters/Models/FBX format/aid-defibrillator-green.fbx" };
+	Resource<Model> model{ "Model/kenney/kenney_mini-characters/Models/FBX format/aid-defibrillator-green.fbx" };
 
 	Component<Transform> transform{};
 	Component<RigidBody> rigidBody{};

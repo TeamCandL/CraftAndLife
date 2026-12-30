@@ -17,6 +17,7 @@ struct EnemySpawnState
 	}
 };
 
+/// @brief ゲスト用の敵のコントローラーのデータ
 struct OtherEnemyControllerData
 {
 	OtherEnemyControllerData(
@@ -30,10 +31,11 @@ struct OtherEnemyControllerData
 	std::vector<EnemySpawnState> enemySpawnList{};                 ///< OtherEnemyが生成済みかの一覧
 	GameObject objPlaySceneUIController{};                         ///< プレイシーンのUIコントローラー
 
-	std::vector<GameObject> objOtherEnemyHpBar;
+	std::vector<GameObject> objOtherEnemyHpBar;  ///< 生成したOtherEnemyのHPバーオブジェクトの一覧
+	int allEnemyCount{ 0 };                      ///< 敵の総数
 };
 
-/// @brief ほか敵オブジェクトを操作する
+/// @brief ゲスト用の敵オブジェクトを操作する
 struct OtherEnemyController : ObjectBase<OtherEnemyControllerData>
 {
 	using ObjectBase<OtherEnemyControllerData>::ObjectBase;
@@ -43,5 +45,9 @@ struct OtherEnemyController : ObjectBase<OtherEnemyControllerData>
 	/// @brief 更新処理
 	void Update() override;
 
+	/// @brief 指定の敵IDがボスかどうかを判定する
 	bool IsBossEnemy(const int _id);
+
+	///  @brief ほかの敵オブジェクトを全て取得する
+	std::vector<std::pair<int, GameObject>> GetAllOtherEnemies();
 };

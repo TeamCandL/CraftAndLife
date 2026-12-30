@@ -29,10 +29,17 @@ namespace EnemyParam
 	const std::vector<int32_t> DropItemId{ 9, 25, 10, 11, 12 };                          ///< ドロップアイテムID
 	const std::vector<int32_t> DropMinCount{ 1, 1, 1, 1, 2 };                            ///< ドロップアイテム最小個数
 	const std::vector<int32_t> DropMaxCount{ 1, 1, 3, 2, 3 };                            ///< ドロップアイテム最大個数
+
+	const std::vector<Float4> AddContlastColor{ Float4{ 0.0f, 0.0f, 0.0f, 0.0f },
+		                                        Float4{ 0.0f, 0.0f, 0.0f, 0.0f },
+		                                        Float4{ 0.0f, 0.0f, 0.0f, 0.0f },
+		                                        Float4{ 0.0f, 0.0f, 0.0f, 0.0f },
+		                                        Float4{ 0.1f, 0.1f, 0.1f, 0.0f } };  ///< コントラストカラー
 }  // namespace EnemyParam
 
 struct StateRegistry;
 
+/// @brief 敵のデータ
 struct EnemyData
 {
 	Component<Name> nameDEB{};
@@ -156,7 +163,7 @@ struct EnemyData
 		dropMaxCount        = EnemyParam::DropMaxCount[enemyType_];
 		transform.scale     = Vec3::One() * scale;
 	}
-	/// @brief
+	/// @brief　ほぼボス生成用
 	/// @param position_	生成位置
 	/// @param enemyType_	敵の種類
 	/// @param isBoss_	ボスかどうか
@@ -215,7 +222,7 @@ struct EnemyData
 	};*/
 	Resource<Shader> shader{ "Shader/Unlit.hlsl", RasterizerConfig{ .cullMode = D3D11_CULL_FRONT } };  ///< シェーダ
 	// Resource<Model> model{
-	//     "Model/kenny/kenney_mini-characters/Models/FBX format/aid-defibrillator-green.fbx"}; ///< モデル
+	//     "Model/kenney/kenney_mini-characters/Models/FBX format/aid-defibrillator-green.fbx"}; ///< モデル
 
 	// Resource<Model> model{"Model/Enemy/Bat.fbx"};
 
@@ -281,6 +288,9 @@ struct EnemyData
 	float rotationAnglePerSec{};          ///< 回転速度
 	float torque{};                       ///< 回転力
 
+	std::vector<Mawn::CommandBundle> commandBundles{};  ///< NPC用コマンドバンドル
+	std::string enemySource{};                          ///< 敵のAIスクリプト
+
 	int32_t dropItemID{};    ///< ドロップアイテムのID
 	int32_t dropMinCount{};  ///< ドロップアイテムの最小個数
 	int32_t dropMaxCount{};  ///< ドロップアイテムの最大個数
@@ -301,9 +311,11 @@ struct Enemy : ObjectBase<EnemyData>
 
 	/// @brief 開始処理
 	void Start() override;
-
 	/// @brief 更新処理
 	void Update() override;
+	///	@brief AIの初期化
+	void InitializeAI();
+
 	/// @brief 移動処理
 	/// @param vecX_ X軸の移動量
 	/// @param vecZ_ Z軸の移動量
@@ -326,14 +338,20 @@ struct Enemy : ObjectBase<EnemyData>
 	{
 		return transform.position;
 	}
+	/// @brief 向きを返すよ
+	/// @return
 	float GetAngleY() const
 	{
 		return angleY;
 	}
+	/// @brief IDを返すよ
+	/// @return
 	int32_t GetID() const
 	{
 		return id;
 	}
+	/// @brief ステータスを返すよ
+	/// @return
 	EnemyStatus GetStatus() const
 	{
 		return { id, enemyType, transform.position, angleY };
@@ -374,6 +392,8 @@ struct Enemy : ObjectBase<EnemyData>
 	{
 		return alive;
 	}
+	/// @brief ボスかどうか
+	/// @return
 	bool IsBoss() const
 	{
 		return isBoss;
@@ -386,6 +406,8 @@ struct Enemy : ObjectBase<EnemyData>
 	/// @brief 徘徊時のチェックポイント設定
 	void SetWanderingCheckPoint(Vec3 position_);
 
+	/// @brief IDを設定
+	/// @param id_
 	void SetID(
 	    int32_t id_)
 	{
@@ -399,11 +421,15 @@ struct Enemy : ObjectBase<EnemyData>
 		return hp;
 	}
 
+	/// @brief アイテムをドロップする
 	void DropItem();
 
+	/// @brief Server側でステートを登録する
+	/// @param registry
 	void RegisterStates(StateRegistry& registry) const;
 
+	/// @brief 死亡アニメーションを開始する
 	void StartDeathAnimation();
-
+	/// @brief 死亡アニメーションの更新処理
 	void UpdateDeathAnimation();
 };

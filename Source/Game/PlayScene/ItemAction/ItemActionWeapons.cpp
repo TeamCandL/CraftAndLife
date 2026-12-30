@@ -9,7 +9,10 @@
 #include <Game/Common/EffectObject.h>
 #include "../Enemy.h"
 #include "../EntitySystem.h"
-#include <Game/Manager/AudioManager.h>
+#include <Base/Manager/AudioManager.h>
+#include "../UI/ReticleCircle.h"
+#include <Game/PlayScene/PlayScene.h>
+#include "../PlaySceneUIController.h"
 
 void ItemActionWeapons::Update(
     const ItemId _itemId,
@@ -71,6 +74,10 @@ void ItemActionWeapons::Action(
     PlayerData& _playerData,
     PlayerHandData& _playerHandData)
 {
+	PlaySceneUIController& uiContrller = Get<PlaySceneUIController>(GetScene<PlayScene>().objPlaySceneUIController);
+
+	Get<ReticleCircle>(uiContrller.Data().objReticleCircle).SetTime(0.4);
+
 	const float ACTION_RANGE  // アイテムアクションの届く範囲
 	    { _itemId == ITEM_ID_SWORD_BIG ? swordBigItemRange : standardItemRange };
 
@@ -84,7 +91,7 @@ void ItemActionWeapons::Action(
 		    _itemId == ITEM_ID_SWORD_BIG ? ITEM_ID_PLAYER_ATTACK_SWORD_BIG : ITEM_ID_PLAYER_ATTACK_SWORD,
 		    _playerData.transform.position + (_playerData.transform.Forward() * (ACTION_RANGE * 0.5f)),
 		    _playerData.transform.Forward() * 20.0f);
-		return;
+		// return;
 	}
 
 	// 斧・ハンマーの攻撃音
@@ -179,6 +186,23 @@ void ItemActionWeapons::Action(
 							}
 						}
 						break;
+
+					case HarvestableType::Grass:
+						if (_itemId == ITEM_ID_SWORD || _itemId == ITEM_ID_SWORD_BIG || _itemId == ITEM_ID_AXE)
+						{
+							harvestable.TakeDamage(ITEM_INFO._damageForObject);
+							GetScene().Instantiate<OnceEffectObject>("Effect/Hit.efkefc", hitInfo.hitPosition);
+							// ゲージがまだ生成されていなければ生成
+							if (harvestableGauge.IsEmpty())
+							{
+								harvestableGauge = GetScene().Instantiate<HarvestableGauge>(objHit);
+							}
+							else
+							{
+								// 既存のゲージの表示対象を変更
+								Get<HarvestableGauge>(harvestableGauge).SetTarget(objHit);
+							}
+						}
 
 					default:
 						break;

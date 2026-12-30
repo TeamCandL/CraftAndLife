@@ -9,7 +9,7 @@ struct ItemActionWeaponBowData
 	float stringTimeSec{ 0.0f };               ///< 弓を引いている秒数
 	float tripleFireTimeThresholdSec{ 1.0f };  ///< 3本発射の切り替え秒数
 
-	const ItemId ITEM_ID_PLAYER_ATTACK_ARROW{ 24 };  ///< 矢のアイテムId
+	const ItemId ITEM_ID_PLAYER_ATTACK_ARROW{ 15 };  ///< 矢のアイテムId
 	const float FIRE_SPEED_PER_SEC{ 30.0f };         ///< 矢の初速
 	const float TRIPLE_FIRE_DISTANCEX{ 0.3f };       ///< 3本射出するときの真ん中の矢からの左右の幅
 

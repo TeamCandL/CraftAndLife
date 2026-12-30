@@ -3,6 +3,7 @@
 #include "IItemAction.h"
 #include "../ItemId.h"
 
+/// @brief アイテムの動作 : 消費類
 struct ItemActionConsumables : ObjectBase<>, IItemAction
 {
 	// IItemAction を介して継承されました

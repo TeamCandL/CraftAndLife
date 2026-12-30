@@ -1,8 +1,10 @@
 #pragma once
 #include "../INetworkMessage.h"
 
+/// @brief 通信プロトコル
 namespace Protocol
 {
+	/// @brief プロトコル : エンティティがスポーンが確定
 	struct EntitySpawned : INetworkMessage
 	{
 		ProtocolType GetProtocolType() const override

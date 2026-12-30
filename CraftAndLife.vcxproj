@@ -36,7 +36,7 @@
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <PlatformToolset>v145</PlatformToolset>
-    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <WholeProgramOptimization>false</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
@@ -49,7 +49,7 @@
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <PlatformToolset>v145</PlatformToolset>
-    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <WholeProgramOptimization>false</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
@@ -118,6 +118,10 @@
       <Command>pip install pre-commit
 pre-commit install</Command>
     </PreBuildEvent>
+    <PostBuildEvent>
+      <Command>
+      </Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
@@ -137,7 +141,7 @@ pre-commit install</Command>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
-      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <GenerateDebugInformation>false</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(ProjectDir)Library\$(Configuration)</AdditionalLibraryDirectories>
     </Link>
     <ResourceCompile>
@@ -157,6 +161,10 @@ pre-commit install</Command>
       <Command>pip install pre-commit
 pre-commit install</Command>
     </PreBuildEvent>
+    <PostBuildEvent>
+      <Command>
+      </Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -195,6 +203,10 @@ pre-commit install</Command>
       <Command>pip install pre-commit
 pre-commit install</Command>
     </PreBuildEvent>
+    <PostBuildEvent>
+      <Command>
+      </Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -214,7 +226,7 @@ pre-commit install</Command>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
-      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <GenerateDebugInformation>false</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(ProjectDir)Library\$(Configuration)</AdditionalLibraryDirectories>
     </Link>
     <ResourceCompile>
@@ -234,6 +246,10 @@ pre-commit install</Command>
       <Command>pip install pre-commit
 pre-commit install</Command>
     </PreBuildEvent>
+    <PostBuildEvent>
+      <Command>
+      </Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Library\enet\enet.c">
@@ -377,6 +393,7 @@ pre-commit install</Command>
       </ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="Resource\MAP\MAP.cpp" />
+    <ClCompile Include="Resource\MAP\MapHeightView.cpp" />
     <ClCompile Include="Resource\MAP\MAP_Island.cpp" />
     <ClCompile Include="Resource\MAP\SeaMAP.cpp" />
     <ClCompile Include="Resource\MAP\SeaMAP_Island.cpp" />
@@ -408,10 +425,13 @@ pre-commit install</Command>
     <ClCompile Include="Source\Base\Core\Resource\ShaderPro\ShaderProStepPixel.cpp" />
     <ClCompile Include="Source\Base\Core\Resource\ShaderPro\ShaderProStepVertex.cpp" />
     <ClCompile Include="Source\Base\Core\Resource\Texture.cpp" />
+    <ClCompile Include="Source\Base\Core\Resource\TextureWritable.cpp" />
     <ClCompile Include="Source\Base\Core\SceneBase.cpp" />
     <ClCompile Include="Source\Base\EntryPoint\EntryPoint.cpp" />
     <ClCompile Include="Source\Base\GameLoop.cpp" />
     <ClCompile Include="Source\Base\ManagerRegistry.cpp" />
+    <ClCompile Include="Source\Base\Manager\AudioManager.cpp" />
+    <ClCompile Include="Source\Base\Manager\AudioManager\AudioPlayer.cpp" />
     <ClCompile Include="Source\Base\Manager\D2DManager.cpp" />
     <ClCompile Include="Source\Base\Manager\Dx11Manager.cpp" />
     <ClCompile Include="Source\Base\Manager\Dx11Manager\BlendStater.cpp" />
@@ -419,6 +439,7 @@ pre-commit install</Command>
     <ClCompile Include="Source\Base\Manager\ImGuiManager.cpp" />
     <ClCompile Include="Source\Base\Manager\LightManager.cpp" />
     <ClCompile Include="Source\Base\Manager\RawMouseInputManager.cpp" />
+    <ClCompile Include="Source\Base\Manager\ReflectionRenderManager.cpp" />
     <ClCompile Include="Source\Base\Manager\SceneManager.cpp" />
     <ClCompile Include="Source\Base\Manager\UIManager.cpp" />
     <ClCompile Include="Source\Base\Manager\WinMessageManager.cpp" />
@@ -434,8 +455,10 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\Common\EffectObject.cpp" />
     <ClCompile Include="Source\Game\Common\GameManager.cpp" />
     <ClCompile Include="Source\Game\Common\ScoreManager.cpp" />
+    <ClCompile Include="Source\Game\Common\Sea.cpp" />
     <ClCompile Include="Source\Game\Common\Sky.cpp" />
     <ClCompile Include="Source\Game\Common\Stage\StageLoader.cpp" />
+    <ClCompile Include="Source\Game\Common\SurfacePlane.cpp" />
     <ClCompile Include="Source\Game\Common\UI\Button.cpp" />
     <ClCompile Include="Source\Game\Common\UI\Image.cpp" />
     <ClCompile Include="Source\Game\Common\VirtualInputManager.cpp" />
@@ -456,7 +479,7 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\LobbyScene\LobbyUI.cpp" />
     <ClCompile Include="Source\Game\LobbyScene\MemberElement.cpp" />
     <ClCompile Include="Source\Game\LobbyScene\MemberList.cpp" />
-    <ClCompile Include="Source\Game\Manager\FogManager.cpp" />
+    <ClCompile Include="Source\Base\Manager\FogManager.cpp" />
     <ClCompile Include="Source\Game\Manager\SessionManager.cpp" />
     <ClCompile Include="Source\Game\Manager\SessionManager\SessionStateReader.cpp" />
     <ClCompile Include="Source\Game\MapTestScene\MapTestScene.cpp" />
@@ -468,6 +491,7 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\Network\MessageConverter.cpp" />
     <ClCompile Include="Source\Game\Network\MessageRegistry.cpp" />
     <ClCompile Include="Source\Game\Network\NetworkSessionManager.cpp" />
+    <ClCompile Include="Source\Game\PlayScene\AllPlayerRederence.cpp" />
     <ClCompile Include="Source\Game\PlayScene\Animal.cpp" />
     <ClCompile Include="Source\Game\PlayScene\ClearFade.cpp" />
     <ClCompile Include="Source\Game\PlayScene\ClearSceneTrigger.cpp" />
@@ -495,6 +519,9 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\PlayScene\OtherEnemyHpBar.cpp" />
     <ClCompile Include="Source\Game\PlayScene\OtherEnemyHpBarBg.cpp" />
     <ClCompile Include="Source\Game\PlayScene\OtherPlayerHand.cpp" />
+    <ClCompile Include="Source\Game\PlayScene\Seabirds\Seabird.cpp" />
+    <ClCompile Include="Source\Game\PlayScene\Seabirds\SeabirdBullet.cpp" />
+    <ClCompile Include="Source\Game\PlayScene\Seabirds\SeabirdsController.cpp" />
     <ClCompile Include="Source\Game\PlayScene\StateRegistry.cpp" />
     <ClCompile Include="Source\Game\PlayScene\Entity.cpp" />
     <ClCompile Include="Source\Game\PlayScene\Harvestable.cpp" />
@@ -529,7 +556,6 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\PlayScene\UI\BossGauge.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\BossHp.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\BossInfo.cpp" />
-    <ClCompile Include="Source\Game\PlayScene\UI\BossInfoText.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\BossName.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\CarouselHotBar.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\ChatTextLog.cpp" />
@@ -543,7 +569,11 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\PlayScene\UI\HotBar.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\ListBox.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\MiniMap.cpp" />
-    <ClCompile Include="Source\Game\PlayScene\UI\MiniMapPoint.cpp" />
+    <ClCompile Include="Source\Game\PlayScene\UI\MiniMapBackground.cpp" />
+    <ClCompile Include="Source\Game\PlayScene\UI\MiniMapBacksand.cpp" />
+    <ClCompile Include="Source\Game\PlayScene\UI\MiniMapIconDir.cpp" />
+    <ClCompile Include="Source\Game\PlayScene\UI\MiniMapIconEnemy.cpp" />
+    <ClCompile Include="Source\Game\PlayScene\UI\MiniMapIconOtherPlayer.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\MyGauge.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\MyName.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\Name1.cpp" />
@@ -554,9 +584,13 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\PlayScene\UI\OtherPlayerIcon.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\PlayerName.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\Reticle.cpp" />
+    <ClCompile Include="Source\Game\PlayScene\UI\ReticleCircle.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\SelfInfo.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\TaskBackground.cpp" />
     <ClCompile Include="Source\Game\PlayScene\UI\TutorialUI.cpp" />
+    <ClCompile Include="Source\Game\SeabirdWarScene\SeabirdPlayer.cpp" />
+    <ClCompile Include="Source\Game\SeabirdWarScene\SeabirdRecorder.cpp" />
+    <ClCompile Include="Source\Game\SeabirdWarScene\SeabirdWarScene.cpp" />
     <ClCompile Include="Source\Game\System\AbstructInputSystem.cpp" />
     <ClCompile Include="Source\Game\System\AbstructInputSystem\NormalPlayerInput.cpp" />
     <ClCompile Include="Source\Game\System\AbstructInputSystem\NormalUIInput.cpp" />
@@ -565,9 +599,8 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\System\AbstructInputSystem\TutorialPlayerInput.cpp" />
     <ClCompile Include="Source\Game\System\AbstructInputSystem\TutorialUIInput.cpp" />
     <ClCompile Include="Source\Game\System\AnimationSystem.cpp" />
-    <ClCompile Include="Source\Game\Manager\AudioManager.cpp" />
-    <ClCompile Include="Source\Game\Manager\AudioManager\AudioPlayer.cpp" />
     <ClCompile Include="Source\Game\System\CameraSystem.cpp" />
+    <ClCompile Include="Source\Game\System\CharacterSystem.cpp" />
     <ClCompile Include="Source\Game\System\CursorSystem.cpp" />
     <ClCompile Include="Source\Game\System\DebugSystems\ImGuiRenderingSystem.cpp" />
     <ClCompile Include="Source\Game\System\DiscordSystem.cpp" />
@@ -589,6 +622,7 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\TestScene\LifeChecker.cpp" />
     <ClCompile Include="Source\Game\TestScene\SceneTester.cpp" />
     <ClCompile Include="Source\Game\TestScene\TestScene.cpp" />
+    <ClCompile Include="Source\Game\TitleScene\BackgroundDayController.cpp" />
     <ClCompile Include="Source\Game\TitleScene\CreatePlayerName.cpp" />
     <ClCompile Include="Source\Game\TitleScene\GameStart.cpp" />
     <ClCompile Include="Source\Game\TitleScene\GameStartGuide.cpp" />
@@ -603,6 +637,7 @@ pre-commit install</Command>
     <ClCompile Include="Source\Game\TitleScene\TeamSelect.cpp" />
     <ClCompile Include="Source\Game\TitleScene\TeamSelectStartGuide.cpp" />
     <ClCompile Include="Source\Game\TitleScene\TitleBGM.cpp" />
+    <ClCompile Include="Source\Game\TitleScene\TitleCamera.cpp" />
     <ClCompile Include="Source\Game\TitleScene\TitleLogo.cpp" />
     <ClCompile Include="Source\Game\TitleScene\TitleLogoStartGuide.cpp" />
     <ClCompile Include="Source\Game\TitleScene\TitleNetworkController.cpp" />
@@ -627,6 +662,7 @@ pre-commit install</Command>
     <ClInclude Include="Library\DirectXTex\DirectXTex.h" />
     <ClInclude Include="Library\dr_lib\dr_mp3.h" />
     <ClInclude Include="Library\enet\enet.h" />
+    <ClInclude Include="Library\gemilib\ServerProcesser.h" />
     <ClInclude Include="Library\imgui\imconfig.h" />
     <ClInclude Include="Library\imgui\imgui.h" />
     <ClInclude Include="Library\imgui\imgui_impl_dx11.h" />
@@ -643,7 +679,9 @@ pre-commit install</Command>
     <ClInclude Include="Library\shigaLibrary\SgMath.h" />
     <ClInclude Include="Library\shigaLibrary\SgRandom.h" />
     <ClInclude Include="Library\ufbx\ufbx.h" />
+    <ClInclude Include="Library\vdi\MawnScript.h" />
     <ClInclude Include="Resource\MAP\MAP.h" />
+    <ClInclude Include="Resource\MAP\MapHeightView.h" />
     <ClInclude Include="Resource\MAP\MAP_Island.h" />
     <ClInclude Include="Resource\MAP\SeaMAP.h" />
     <ClInclude Include="Resource\MAP\SeaMAP_Island.h" />
@@ -723,12 +761,15 @@ pre-commit install</Command>
     <ClInclude Include="Source\Base\Core\Resource\Shader\ShaderCompileConfig.h" />
     <ClInclude Include="Source\Base\Core\Resource\Surface.h" />
     <ClInclude Include="Source\Base\Core\Resource\Texture.h" />
+    <ClInclude Include="Source\Base\Core\Resource\TextureWritable.h" />
     <ClInclude Include="Source\Base\Core\SceneBase.h" />
     <ClInclude Include="Source\Base\Core\SystemObjectBase.h" />
     <ClInclude Include="Source\Base\Core\SystemRegistry.h" />
     <ClInclude Include="Source\Base\EntryPoint\EntryPoint.h" />
     <ClInclude Include="Source\Base\GameLoop.h" />
     <ClInclude Include="Source\Base\ManagerRegistry.h" />
+    <ClInclude Include="Source\Base\Manager\AudioManager.h" />
+    <ClInclude Include="Source\Base\Manager\AudioManager\AudioPlayer.h" />
     <ClInclude Include="Source\Base\Manager\D2DManager.h" />
     <ClInclude Include="Source\Base\Manager\DeltaTime.h" />
     <ClInclude Include="Source\Base\Manager\Dx11Manager.h" />
@@ -746,6 +787,8 @@ pre-commit install</Command>
     <ClInclude Include="Source\Base\Manager\LightManager\LightMaterial.h" />
     <ClInclude Include="Source\Base\Manager\RawMouseInputManager.h" />
     <ClInclude Include="Source\Base\Manager\RawMouseInput\MouseCode.h" />
+    <ClInclude Include="Source\Base\Manager\ReflectionRenderManager.h" />
+    <ClInclude Include="Source\Base\Manager\ReflectionRenderManager\ReflMaterial.h" />
     <ClInclude Include="Source\Base\Manager\SceneManager.h" />
     <ClInclude Include="Source\Base\Manager\ScreenSize.h" />
     <ClInclude Include="Source\Base\Manager\UIManager.h" />
@@ -772,11 +815,16 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\Common\PerlinNoise.h" />
     <ClInclude Include="Source\Game\Common\SceneType.h" />
     <ClInclude Include="Source\Game\Common\ScoreManager.h" />
+    <ClInclude Include="Source\Game\Common\Sea.h" />
+    <ClInclude Include="Source\Game\Common\Sea\SeaCameraMaterial.h" />
+    <ClInclude Include="Source\Game\Common\Sea\SeaMaterial.h" />
     <ClInclude Include="Source\Game\Common\Sky.h" />
     <ClInclude Include="Source\Game\Common\Sky\SkyMaterial.h" />
     <ClInclude Include="Source\Game\Common\Stage\BlockType.h" />
     <ClInclude Include="Source\Game\Common\Stage\StageLoader.h" />
     <ClInclude Include="Source\Game\Common\UIImageRectClipMaterial.h" />
+    <ClInclude Include="Source\Game\Common\SurfacePlane.h" />
+    <ClInclude Include="Source\Game\Component\Character.h" />
     <ClInclude Include="Source\Game\Component\Tag.h">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
@@ -788,10 +836,11 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\Component\UI\UIImageCircle.h" />
     <ClInclude Include="Source\Game\Component\UI\UIImageRectClip.h" />
     <ClInclude Include="Source\Game\Component\UI\UIWorldBinder.h" />
+    <ClInclude Include="Source\Game\Interface\ITerrain.h" />
     <ClInclude Include="Source\Game\LobbyScene\LobbyPlayerRoleSelectButton.h" />
     <ClInclude Include="Source\Game\LobbyScene\LobbyUI.h" />
-    <ClInclude Include="Source\Game\Manager\FogManager.h" />
-    <ClInclude Include="Source\Game\Manager\FogManager\FogMaterial.h" />
+    <ClInclude Include="Source\Base\Manager\FogManager.h" />
+    <ClInclude Include="Source\Base\Manager\FogManager\FogMaterial.h" />
     <ClInclude Include="Source\Game\Manager\SessionManager\SessionStateReader.h" />
     <ClInclude Include="Source\Game\Manager\SessionManager\StateTarget.h" />
     <ClInclude Include="Source\Game\MapTestScene\MapTestScene.h" />
@@ -817,6 +866,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\Network\Protocols\UpdateEntityRemove.h" />
     <ClInclude Include="Source\Game\Network\Protocols\UpdateEntitySpawn.h" />
     <ClInclude Include="Source\Game\Network\Protocols\UpdateEnemyDamage.h" />
+    <ClInclude Include="Source\Game\PlayScene\AllPlayerRederence.h" />
     <ClInclude Include="Source\Game\PlayScene\Animal.h" />
     <ClInclude Include="Source\Game\Network\Protocols\UpdatePlayerRole.h" />
     <ClInclude Include="Source\Game\PlayScene\ClearFade.h" />
@@ -846,6 +896,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\PlayScene\ItemAction\ItemActionWeaponBow.h" />
     <ClInclude Include="Source\Game\PlayScene\ItemAction\ItemActionWeapons.h" />
     <ClInclude Include="Source\Game\PlayScene\EntityNetworkData.h" />
+    <ClInclude Include="Source\Game\PlayScene\ItemInfo.h" />
     <ClInclude Include="Source\Game\PlayScene\NPC\AI\IAIReferenceDayController.h" />
     <ClInclude Include="Source\Game\PlayScene\NPC\AI\IAIReferenceEnemyController.h" />
     <ClInclude Include="Source\Game\PlayScene\NPC\AI\IAIReferenceHarvestableController.h" />
@@ -855,6 +906,10 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\PlayScene\OtherEnemyHpBar.h" />
     <ClInclude Include="Source\Game\PlayScene\OtherEnemyHpBarBg.h" />
     <ClInclude Include="Source\Game\PlayScene\Preloader.h" />
+    <ClInclude Include="Source\Game\PlayScene\Seabirds\Seabird.h" />
+    <ClInclude Include="Source\Game\PlayScene\Seabirds\SeabirdBullet.h" />
+    <ClInclude Include="Source\Game\PlayScene\Seabirds\SeabirdRecordData.h" />
+    <ClInclude Include="Source\Game\PlayScene\Seabirds\SeabirdsController.h" />
     <ClInclude Include="Source\Game\PlayScene\Tutorial\ITutorialObserver.h" />
     <ClInclude Include="Source\Game\PlayScene\OtherPlayerHand.h" />
     <ClInclude Include="Source\Game\PlayScene\PlayerRespawnedNetworkData.h" />
@@ -870,7 +925,6 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\PlayScene\IPlayer.h" />
     <ClInclude Include="Source\Game\PlayScene\ItemId.h" />
     <ClInclude Include="Source\Game\PlayScene\ItemSystem.h" />
-    <ClInclude Include="Source\Game\PlayScene\ITerrain.h" />
     <ClInclude Include="Source\Game\PlayScene\NetworkActorServer.h" />
     <ClInclude Include="Source\Game\PlayScene\OtherEnemy.h" />
     <ClInclude Include="Source\Game\PlayScene\OtherEnemyController.h" />
@@ -897,7 +951,6 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\PlayScene\UI\BossGauge.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\BossHp.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\BossInfo.h" />
-    <ClInclude Include="Source\Game\PlayScene\UI\BossInfoText.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\BossName.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\CarouselHotBar.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\ChatTextLog.h" />
@@ -913,7 +966,11 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\PlayScene\UI\IMiniMapIcon.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\ListBox.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\MiniMap.h" />
-    <ClInclude Include="Source\Game\PlayScene\UI\MiniMapPoint.h" />
+    <ClInclude Include="Source\Game\PlayScene\UI\MiniMapBackground.h" />
+    <ClInclude Include="Source\Game\PlayScene\UI\MiniMapBacksand.h" />
+    <ClInclude Include="Source\Game\PlayScene\UI\MiniMapIconDir.h" />
+    <ClInclude Include="Source\Game\PlayScene\UI\MiniMapIconEnemy.h" />
+    <ClInclude Include="Source\Game\PlayScene\UI\MiniMapIconOtherPlayer.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\MyGauge.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\MyName.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\Name1.h" />
@@ -923,10 +980,17 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\PlayScene\UI\OtherInfo.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\OtherPlayerIcon.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\PlayerName.h" />
+    <ClInclude Include="Source\Game\PlayScene\UI\ReticleCircle.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\SelfInfo.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\TaskBackground.h" />
     <ClInclude Include="Source\Game\PlayScene\UI\TutorialUI.h" />
+    <ClInclude Include="Source\Game\PlayScene\Seabirds\SeabirdInputData.h" />
+    <ClInclude Include="Source\Game\SeabirdWarScene\SeabirdPlayer.h" />
+    <ClInclude Include="Source\Game\SeabirdWarScene\SeabirdRecorder.h" />
+    <ClInclude Include="Source\Game\SeabirdWarScene\SeabirdWarScene.h" />
     <ClInclude Include="Source\Game\System\AbstructInputSystem\IInput.h" />
+    <ClInclude Include="Source\Game\System\CharacterSystem.h" />
+    <ClInclude Include="Source\Game\System\GroundSystem.h" />
     <ClInclude Include="Source\Game\System\InputSystem\InputDirectionType.h" />
     <ClInclude Include="Source\Game\System\AbstructInputSystem\PadOnlyPlayerInput.h" />
     <ClInclude Include="Source\Game\System\EffectSystem.h" />
@@ -1012,8 +1076,6 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\System\AbstructInputSystem\IUIInput.h" />
     <ClInclude Include="Source\Game\System\AbstructInputSystem\NormalPlayerInput.h" />
     <ClInclude Include="Source\Game\System\AbstructInputSystem\NormalUIInput.h" />
-    <ClInclude Include="Source\Game\Manager\AudioManager.h" />
-    <ClInclude Include="Source\Game\Manager\AudioManager\AudioPlayer.h" />
     <ClInclude Include="Source\Game\System\CameraSystem.h" />
     <ClInclude Include="Source\Game\System\CameraSystem\CameraMaterialProperty.h" />
     <ClInclude Include="Source\Game\System\CursorSystem.h" />
@@ -1042,6 +1104,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\TestScene\LifeChecker.h" />
     <ClInclude Include="Source\Game\TestScene\SceneTester.h" />
     <ClInclude Include="Source\Game\TestScene\TestScene.h" />
+    <ClInclude Include="Source\Game\TitleScene\BackgroundDayController.h" />
     <ClInclude Include="Source\Game\TitleScene\CreatePlayerName.h" />
     <ClInclude Include="Source\Game\TitleScene\GameStart.h" />
     <ClInclude Include="Source\Game\TitleScene\GameStartGuide.h" />
@@ -1057,6 +1120,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Game\TitleScene\TeamSelect.h" />
     <ClInclude Include="Source\Game\TitleScene\TeamSelectStartGuide.h" />
     <ClInclude Include="Source\Game\TitleScene\TitleBGM.h" />
+    <ClInclude Include="Source\Game\TitleScene\TitleCamera.h" />
     <ClInclude Include="Source\Game\TitleScene\TitleLogo.h" />
     <ClInclude Include="Source\Game\TitleScene\TitleLogoStartGuide.h" />
     <ClInclude Include="Source\Game\TitleScene\TitleNetworkController.h" />
@@ -1073,6 +1137,7 @@ pre-commit install</Command>
     <ClInclude Include="Source\Library\Library.h" />
     <ClInclude Include="Source\Library\VCUAssert.h" />
     <ClInclude Include="Source\Library\VCULog.h" />
+    <ClInclude Include="Source\Library\VCUStream.h" />
     <ClInclude Include="Source\Library\VCUWide.h" />
     <ClInclude Include="Source\pch\pch.h" />
     <ClInclude Include="Source\Resource.h" />
@@ -1090,6 +1155,9 @@ pre-commit install</Command>
     <None Include="Resource\Shader\Material\FogMaterial.hlsli" />
     <None Include="Resource\Shader\Material\LightMaterial.hlsli" />
     <None Include="Resource\Shader\Material\ModelMaterial.hlsli" />
+    <None Include="Resource\Shader\Material\ReflMaterial.hlsli" />
+    <None Include="Resource\Shader\Material\SeaCameraMaterial.hlsli" />
+    <None Include="Resource\Shader\Material\SeaMaterial.hlsli" />
     <None Include="Resource\Shader\Material\ShadowMapMaterial.hlsli" />
     <None Include="Resource\Shader\Material\SkyMaterial.hlsli" />
     <None Include="Resource\Shader\Material\SpriteRendererMaterial.hlsli" />
@@ -1098,6 +1166,7 @@ pre-commit install</Command>
     <None Include="Resource\Shader\Material\UICircleImageMaterial.hlsli" />
     <None Include="Resource\Shader\Material\UIImageCircleMaterial.hlsli" />
     <None Include="Resource\Shader\ModelTransform.hlsli" />
+    <None Include="Resource\Shader\SeaRender.hlsli" />
     <None Include="Resource\Shader\ShadowMapTexture.hlsli" />
     <None Include="Resource\Shader\Transform.hlsli" />
     <None Include="Resource\Shader\UITransform.hlsli" />
@@ -1117,6 +1186,7 @@ pre-commit install</Command>
     <None Include="Source\Game\Manager\SessionManager\SessionStateReader.inl" />
     <None Include="Source\Game\Network\MessageRegistry.inl" />
     <None Include="Source\Game\Network\NetworkSessionManager.inl" />
+    <None Include="Resource\Script\AI\TestNPC.mon" />
     <None Include="Source\Game\System\AbstructInputSystem.inl" />
   </ItemGroup>
   <ItemGroup>
@@ -1130,6 +1200,20 @@ pre-commit install</Command>
     <FxCompile Include="Resource\Shader\DebugLine.hlsl" />
     <FxCompile Include="Resource\Shader\Entity.hlsl" />
     <FxCompile Include="Resource\Shader\EntityEdge.hlsl" />
+    <FxCompile Include="Resource\Shader\Sea.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+      </ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      </ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+      </ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Resource\Shader\SeaCamera.hlsl" />
+    <FxCompile Include="Resource\Shader\SeaCopy.hlsl" />
+    <FxCompile Include="Resource\Shader\SeaInput.hlsl" />
+    <FxCompile Include="Resource\Shader\SeaWave.hlsl" />
     <FxCompile Include="Resource\Shader\Toon.hlsl" />
     <FxCompile Include="Resource\Shader\ShadowMap.hlsl" />
     <FxCompile Include="Resource\Shader\SkyBox.hlsl" />
@@ -1147,7 +1231,31 @@ pre-commit install</Command>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </Library>
+    <Library Include="Library\Debug\mawn.lib">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </Library>
+    <Library Include="Library\Debug\MTBinLibrary.lib">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </Library>
     <Library Include="Library\Release\DirectXTex.lib">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </Library>
+    <Library Include="Library\Release\mawn.lib">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </Library>
+    <Library Include="Library\Release\MTBinLibrary.lib">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
     </Library>

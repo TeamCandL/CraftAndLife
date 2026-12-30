@@ -4,6 +4,8 @@
 #include "Player/HelthState.h"
 #include "OtherPlayerHand.h"
 #include "Player/PlayerAnimType.h"
+#include <Game/PlayScene/PlayScene.h>
+#include <Game/Common/Sea.h>
 
 void OtherPlayer::Start()
 {
@@ -186,6 +188,13 @@ void OtherPlayer::Update()
 
 		transform.rotation = Quaternion::Slerp(transform.rotation, targetRotation, t);
 	}
+
+	Get<Sea>(GetScene<PlayScene>().objSea)
+	    .AddWaveSource({
+	        .position = transform.position,
+	        .radius   = 0.5f,
+	        .velocity = rigidBody.velocity.Length() * -0.001f,
+	    });
 
 	/*transform.position = status.position;
 	transform.rotation = Quaternion::FromEuler(Vec3{ 0.0f, status.rotation.y, 0.0f });

@@ -3,7 +3,7 @@
 #include <Game/Game.h>
 #include <cstdint>
 #include <vector>
-#include <Game/PlayScene/ITerrain.h>
+#include <Game/Interface/ITerrain.h>
 #include <Game/PlayScene/ItemId.h>
 
 // ============================================================
@@ -81,7 +81,13 @@ struct SeaMapData
 	// 描画に使用するリソース
 	// --------------------------------------------------------
 
-	Resource<Shader> shader{ "Shader/Terrain.hlsl" };
+	Resource<Shader> shader{ "Shader/Terrain.hlsl",
+		                     RasterizerConfig{
+		                         D3D11_CULL_NONE,  // 表面・裏面の両方を描画
+		                         D3D11_FILL_SOLID,  // 塗りつぶし
+		                         true               // 反時計回りを表面と判定
+		                     }
+	};
 	Resource<Shader> shaderShadowMap{ "Shader/ShadowMap.hlsl" };
 
 	Resource<Texture> texture{ "Texture/Terrain/TileGrass.png", true };

@@ -1,9 +1,13 @@
 #pragma once
 #include <Game/Game.h>
 
+/// @brief 敵の徘徊時のチェックポイントのデータ
 struct EnemyCheckPointData
 {
+	/// @brief コンストラクタ
 	EnemyCheckPointData() {}
+	/// @brief 生成位置指定のコンストラクタ
+	/// @param position_
 	EnemyCheckPointData(
 	    const Vec3 position_) :
 	    transform{ position_ }
@@ -24,7 +28,7 @@ struct EnemyCheckPointData
 	const float OBB_SCALE{ 0.25f };       ///< OBBのスケール
 };
 
-/// @brief 敵
+/// @brief 敵の徘徊時のチェックポイント
 struct EnemyCheckPoint : ObjectBase<EnemyCheckPointData>
 {
 	using ObjectBase<EnemyCheckPointData>::ObjectBase;
@@ -35,10 +39,14 @@ struct EnemyCheckPoint : ObjectBase<EnemyCheckPointData>
 	/// @brief 更新処理
 	void Update() override;
 
+	/// @brief チェックポイント座標取得（Vec2）
+	/// @return x座標とz座標のみを返す
 	Vec2 GetPositionVec2()
 	{
 		return { transform.position.x, transform.position.z };
 	}
+	/// @brief チェックポイント座標取得（Vec3）
+	/// @return x,y,z座標を返す
 	Vec3 GetPositionVec3()
 	{
 		return transform.position;
